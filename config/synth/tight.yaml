@@ -243,6 +243,22 @@ traits:
     family: 0.7                    # 顾家程度：倾向相似
     adventure: 0.6                 # 爱冒险程度：倾向相似
     expressiveness: -0.3           # 情感表达：倾向互补
+# 隐藏特征对档案字段的弱影响（相关但不决定，仍有例外）。特征先于档案生成。
+trait_links:
+  family_wants_children: 0.7        # wants_children 的 yes 权重 × e^(k·顾家)，no 权重 × e^(−k·顾家)
+  family_goal: 0.7                  # relationship_goal 的 marriage 权重 × e^(k·顾家)，open_to_meet × e^(−k·顾家)
+  adventure_outdoor: 1.0            # 户外类兴趣的抽取权重 × e^(k·爱冒险)
+  extraversion_social: 1.0          # 社交类兴趣的抽取权重 × e^(k·外向)
+  ambition_income: 0.25             # 对数收入 + k·事业心
+  ambition_industry: 0.7            # 拼搏型行业权重 × e^(k·事业心)，安稳型行业 × e^(−k·事业心)
+  outdoor_interests: [hiking, camping, travel, cycling]
+  social_interests: [board_games, dancing, concerts, volunteering]
+  ambitious_industries: [finance, internet_tech, consulting, legal]
+  steady_industries: [government_public, education]
+# 兴趣与事实的硬性一致：这些情况下对应的兴趣标签不会被抽到
+interest_exclusions:
+  sport_interests: [running, gym, yoga, swimming, ball_sports, cycling]   # exercise 为 rarely 时排除
+  # accepts_pets 为 false 时排除 pets；drinking 为 never 时排除 wine_tasting
 texts_file: texts.yaml              # 短语库，相对本文件所在目录
 self_trait_count: [3, 4]            # 自我描述写几个维度（取 |取值| 最大的几个）
 wanted_trait_count: [2, 3]          # 理想对象写几个维度

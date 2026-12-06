@@ -3,6 +3,9 @@
 # 每个维度按取值分 4 档：very_low（≤ -0.5）、low（-0.5 到 -0.15）、high（0.15 到 0.5）、very_high（≥ 0.5）；
 # |取值| < 0.15 的维度不写进文字。同一档有多种措辞，不同档的措辞明显不同。
 # 约束（有测试检查）：同一个库里任何一条短语都不是另一条的子串；短语里不出现维度名称。
+# 文字不得与本人的结构化事实、本人的硬条件直接矛盾：可能矛盾的措辞在文件末尾的 conflicts 里列出
+# 它与哪些情况冲突，生成时跳过；同一档的措辞都冲突时，这一维不写，改写下一个维度。
+# 每一档至少有一条不带冲突条件的措辞（有测试检查）。
 
 self:
   extraversion:
@@ -24,7 +27,8 @@ self:
     very_high: [非常顾家，周末常回父母家吃饭, 理想的生活是早点成家，一家人热热闹闹, 很喜欢小孩，做饭收拾都在行]
     high: [比较顾家，重视和家人在一起的时间, 挺向往安稳的家庭生活, 会做几个拿手菜，喜欢在家招待朋友]
     low: [比较独立，和家里保持适当的距离, 更看重个人空间，不急着进入家庭生活, 一个人生活已经很习惯了]
-    very_low: [非常独立，很享受一个人的自由, 对家庭生活没有太多向往，更想先活成自己, 不太习惯被家务和家里的琐事绑住]
+    very_low: [非常独立，很享受一个人的自由, 对家庭生活没有太多向往，更想先活成自己, 不太习惯被家务和家里的琐事绑住,
+               习惯自己拿主意，不喜欢被家里安排]
   adventure:
     very_high: [很爱冒险，潜水、跳伞都想试试, 一有假期就去没去过的地方，越偏越好, 喜欢刺激，玩过攀岩和越野]
     high: [喜欢尝鲜，经常去新开的店打卡, 愿意尝试新东西，每年都会去一两个新地方, 好奇心重，什么都想试试]
@@ -51,7 +55,8 @@ wanted:
     very_high: [希望对方有事业心，对未来有规划, 欣赏在工作上拼劲十足的人, 想找个有野心、能一起奋斗的人]
     high: [希望对方上进, 喜欢对工作认真负责的人, 希望对方有一份自己在意的事业]
     low: [希望对方不要太工作狂，能留时间给生活, 喜欢工作和生活平衡的人, 希望对方节奏不要太卷]
-    very_low: [想找个淡泊名利、享受生活的人, 希望对方完全不卷，下班就能陪我, 喜欢佛系、不追求功名的人]
+    very_low: [想找个淡泊名利、享受生活的人, 希望对方完全不卷，下班就能陪我, 喜欢佛系、不追求功名的人,
+               希望对方心态平和，不和别人攀比]
   family:
     very_high: [希望对方特别顾家，以家庭为重, 想找个愿意早点成家、喜欢孩子的人, 希望对方把家放在第一位]
     high: [希望对方顾家、有责任心, 喜欢重视家人的人, 希望对方愿意一起经营一个小家]
@@ -67,3 +72,61 @@ wanted:
     high: [希望对方愿意沟通，有话直说, 喜欢会表达感受的人, 希望对方能常常分享心情]
     low: [希望对方踏实，不用太多甜言蜜语, 喜欢用行动表达关心的人, 希望对方含蓄稳重一些]
     very_low: [想找个安静内敛、不黏糊的人, 希望对方情绪稳定，不太外露, 喜欢话少但靠谱的人]
+
+# 措辞 → 冲突条件（满足任一条就不用这条措辞）。条件按本人的真实取值判断（档案里缺失的字段也按真实取值）：
+#   {fact: 字段, in: [取值...]}        本人这个字段的取值在列表里
+#   {interests_lack: 标签}              本人兴趣里没有这个标签
+#   {interests_any: [标签...]}          本人兴趣里有其中任一标签
+#   {hard: 字段}                        本人对这个字段有硬条件
+#   {hard_rejects: 字段, value: 取值}   本人对这个字段的硬条件不接受这个取值
+conflicts:
+  self:
+    有点社恐，比起聚会更喜欢在家看书:
+      - {interests_lack: reading}
+      - {interests_any: [board_games, dancing, concerts, volunteering]}
+    平时话很少，周末基本不出门见人:
+      - {interests_any: [board_games, dancing, concerts, volunteering, hiking, camping, travel, cycling]}
+    自律到朋友说我像闹钟:
+      - {fact: sleep_schedule, in: [late]}
+    作息挺规律，不太喜欢临时变卦:
+      - {fact: sleep_schedule, in: [late]}
+    理想的生活是早点成家，一家人热热闹闹:
+      - {fact: wants_children, in: ["no"]}
+      - {fact: relationship_goal, in: [open_to_meet]}
+    很喜欢小孩，做饭收拾都在行:
+      - {fact: wants_children, in: ["no"]}
+    挺向往安稳的家庭生活:
+      - {fact: relationship_goal, in: [open_to_meet]}
+    更看重个人空间，不急着进入家庭生活:
+      - {fact: relationship_goal, in: [marriage]}
+      - {fact: wants_children, in: ["yes"]}
+      - {fact: has_children, in: [true]}
+    一个人生活已经很习惯了:
+      - {fact: has_children, in: [true]}
+    非常独立，很享受一个人的自由:
+      - {fact: has_children, in: [true]}
+    对家庭生活没有太多向往，更想先活成自己:
+      - {fact: relationship_goal, in: [marriage]}
+      - {fact: wants_children, in: ["yes"]}
+      - {fact: has_children, in: [true]}
+    不太习惯被家务和家里的琐事绑住:
+      - {fact: has_children, in: [true]}
+    喜欢刺激，玩过攀岩和越野:
+      - {fact: exercise, in: [rarely]}
+    宁愿在家待着也不去陌生的地方:
+      - {interests_any: [travel, hiking, camping]}
+  wanted:
+    想找个愿意早点成家、喜欢孩子的人:
+      - {fact: wants_children, in: ["no"]}
+      - {fact: relationship_goal, in: [open_to_meet]}
+      - {hard_rejects: wants_children, value: "yes"}
+    想找个独立自由、不被家庭束缚的人:
+      - {fact: relationship_goal, in: [marriage]}
+      - {fact: wants_children, in: ["yes"]}
+      - {hard_rejects: relationship_goal, value: open_to_meet}
+    想找个淡泊名利、享受生活的人:
+      - {hard: income_wan}
+    希望对方完全不卷，下班就能陪我:
+      - {hard: income_wan}
+    喜欢佛系、不追求功名的人:
+      - {hard: income_wan}

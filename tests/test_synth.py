@@ -280,6 +280,10 @@ def test_text_bank_phrasings_are_distinct():
                     assert s1 not in s2, (s1, s2)
         for _, _, s in phrases:
             assert not any(label in s for label in TRAIT_DIMS.values()), s
+        conflicted = set((BANK.get("conflicts") or {}).get(part) or {})
+        for d, levels in BANK[part].items():
+            for lv, items in levels.items():
+                assert set(items) - conflicted, (part, d, lv)         # 每一档至少有一条无条件可用的措辞
 
 
 def _found(text, part):
@@ -368,3 +372,138 @@ def test_only_synth_and_bench_read_traits():
         if pattern.search(path.read_text(encoding="utf-8")):
             offenders.append(str(path))
     assert offenders == []
+
+
+# ---------------------------------------------------------------- 特征与档案字段的关联
+
+SPORT_TAGS = {"running", "gym", "yoga", "swimming", "ball_sports", "cycling"}
+OUTDOOR_TAGS = {"hiking", "camping", "travel", "cycling"}
+SOCIAL_TAGS = {"board_games", "dancing", "concerts", "volunteering"}
+AMBITIOUS_INDUSTRIES = {"finance", "internet_tech", "consulting", "legal"}
+
+
+def _known(p, key):
+    f = p.facts.get(key)
+    return f.value if f is not None and f.status == "known" else None
+
+
+def contradictions(p) -> list[str]:
+    """文字与本人已知的结构化事实、本人硬条件之间的直接矛盾（独立于生成器的关键词检查）。"""
+    me, ideal = p.texts.self_description, p.texts.ideal_partner
+    both = me + ideal
+
+    def has(text, *words):
+        return any(w in text for w in words)
+
+    wc, hc, goal = _known(p, "wants_children"), _known(p, "has_children"), _known(p, "relationship_goal")
+    sleep, ex, drink, smoke = (_known(p, k) for k in ("sleep_schedule", "exercise", "drinking", "smoking"))
+    pet, accepts = _known(p, "has_pet"), _known(p, "accepts_pets")
+    tags = set(_known(p, "interests") or [])
+    hard = {x.field: x for x in p.preferences if x.strength == "hard"}
+    anti_family = ("没有太多向往", "不急着进入家庭生活", "不被家庭束缚")
+    out = []
+    if wc == "no" and has(both, "小孩", "孩子", "早点成家", "一家人"):
+        out.append("不想要孩子，文字却喜欢孩子或想早成家")
+    if wc == "yes" and has(both, *anti_family):
+        out.append("想要孩子，文字却不向往家庭")
+    if hc is True and has(me, "一个人生活", "一个人的自由", "家里的琐事绑住", *anti_family):
+        out.append("有孩子，文字却是一个人生活")
+    if accepts is False and ("pets" in tags or pet is True):
+        out.append("不接受宠物，却养宠物或兴趣里有宠物")
+    if smoke in ("occasionally", "regularly") and has(me, "不抽烟"):
+        out.append("吸烟，文字却说不抽烟")
+    if smoke == "never" and re.search(r"(?<!不)抽烟", me):
+        out.append("不吸烟，文字却说抽烟")
+    if "smoking" in hard and has(ideal, "不介意抽烟", "抽烟也没关系"):
+        out.append("硬性要求对方不吸烟，文字却说不介意")
+    if drink == "never" and ("wine_tasting" in tags or has(me, "喝酒", "小酌")):
+        out.append("不喝酒，兴趣或文字里却有喝酒")
+    if "drinking" in hard and has(ideal, "不介意喝酒", "能陪我喝"):
+        out.append("硬性限制对方饮酒，文字却说不介意")
+    if sleep == "late" and has(me, "作息挺规律", "像闹钟", "早睡"):
+        out.append("夜猫子，文字却作息规律")
+    if sleep == "early" and has(me, "熬夜", "夜猫子", "很晚睡"):
+        out.append("早睡早起，文字却熬夜")
+    if ex == "rarely" and (tags & SPORT_TAGS or has(me, "攀岩", "越野")):
+        out.append("很少运动，兴趣或文字里却有运动")
+    if tags and has(me, "在家看书") and "reading" not in tags:
+        out.append("说在家看书，兴趣里没有阅读")
+    if has(me, "不去陌生的地方") and tags & {"travel", "hiking", "camping"}:
+        out.append("说不去陌生的地方，兴趣里却有旅行或户外")
+    if has(me, "不出门见人") and tags & (SOCIAL_TAGS | OUTDOOR_TAGS):
+        out.append("说不出门见人，兴趣里却有社交或户外")
+    if goal == "marriage" and has(both, *anti_family):
+        out.append("以结婚为目的，文字却不向往家庭")
+    if goal == "open_to_meet" and has(both, "早点成家"):
+        out.append("先从朋友做起，文字却想早点成家")
+    if "income_wan" in hard and has(ideal, "淡泊名利", "完全不卷", "不追求功名"):
+        out.append("硬性要求对方收入，文字却希望对方不追求事业")
+    wc_pref = hard.get("wants_children")
+    if wc_pref is not None and "yes" not in wc_pref.value and has(ideal, "喜欢孩子"):
+        out.append("硬性要求对方不要孩子，文字却希望对方喜欢孩子")
+    goal_pref = hard.get("relationship_goal")
+    if goal_pref is not None and "open_to_meet" not in goal_pref.value and has(ideal, "不被家庭束缚"):
+        out.append("硬性要求对方认真谈，文字却希望对方不被家庭束缚")
+    return out
+
+
+def test_contradiction_checker_catches_examples():
+    from tests.factories import make_profile
+    bad = make_profile("x", facts={"wants_children": "no", "drinking": "never", "interests": ["wine_tasting", "reading"]},
+                       texts={"self_description": "很喜欢小孩，做饭收拾都在行。", "ideal_partner": "希望对方顾家。"})
+    assert len(contradictions(bad)) == 2
+    ok = make_profile("y", facts={"wants_children": "yes"},
+                      texts={"self_description": "很喜欢小孩，做饭收拾都在行。", "ideal_partner": "希望对方顾家。"})
+    assert contradictions(ok) == []
+
+
+@pytest.mark.parametrize("name", list(POOLS))
+def test_texts_do_not_contradict_profile(name):
+    pool, _ = _named(name)
+    found = {p.user_id: c for p in pool if (c := contradictions(p))}
+    assert found == {}, list(found.items())[:5]
+
+
+def _quartiles(pool, traits, dim):
+    ranked = sorted(pool, key=lambda p: traits[p.user_id]["self"][dim])
+    q = len(ranked) // 4
+    return ranked[-q:], ranked[:q]          # (最高的四分之一, 最低的四分之一)
+
+
+def _share(ps, pred):
+    vals = [pred(p) for p in ps]
+    vals = [v for v in vals if v is not None]
+    return sum(vals) / len(vals)
+
+
+@pytest.mark.parametrize("name", ["loose", "tight"])
+def test_traits_weakly_shape_profile_fields(name):
+    pool, traits = _named(name)
+    top, bottom = _quartiles(pool, traits, "family")
+    wants = lambda p: None if _known(p, "wants_children") is None else _known(p, "wants_children") == "yes"
+    marriage = lambda p: _known(p, "relationship_goal") == "marriage"
+    assert _share(top, wants) > _share(bottom, wants) + 0.10
+    assert _share(top, marriage) > _share(bottom, marriage) + 0.05
+    assert 0 < _share(top, wants) < 1 and 0 < _share(bottom, wants) < 1       # 相关但不决定
+
+    def tag_count(tagset):
+        return lambda p: None if _known(p, "interests") is None else len(set(_known(p, "interests")) & tagset)
+    for dim, tagset in (("adventure", OUTDOOR_TAGS), ("extraversion", SOCIAL_TAGS)):
+        top, bottom = _quartiles(pool, traits, dim)
+        assert _share(top, tag_count(tagset)) > _share(bottom, tag_count(tagset)) + 0.2, dim
+        assert any(tag_count(tagset)(p) == 0 for p in top), dim
+
+    top, bottom = _quartiles(pool, traits, "ambition")
+    income = lambda ps: statistics.median(_known(p, "income_wan") for p in ps if _known(p, "income_wan") is not None)
+    assert income(top) > income(bottom) * 1.1
+    ambitious = lambda p: _known(p, "industry") in AMBITIOUS_INDUSTRIES
+    assert _share(top, ambitious) > _share(bottom, ambitious) + 0.05
+    assert 0 < _share(top, ambitious) < 1
+
+
+def test_traits_do_not_determine_fields():
+    _, traits = _named("loose")
+    pool = _named("loose")[0]
+    fam = [traits[p.user_id]["self"]["family"] for p in pool if _known(p, "wants_children") is not None]
+    yes = [float(_known(p, "wants_children") == "yes") for p in pool if _known(p, "wants_children") is not None]
+    assert 0.1 < statistics.correlation(fam, yes) < 0.6

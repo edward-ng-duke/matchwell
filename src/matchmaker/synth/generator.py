@@ -18,6 +18,7 @@ import yaml
 
 from matchmaker.describe import describe_condition, describe_rule
 from matchmaker.dictionary import FieldDictionary, Visibility
+from matchmaker.evaluate import _compare
 from matchmaker.paths import CONFIG_DIR, REPO_ROOT
 from matchmaker.profile import Fact, Preference, Profile, Rule, RuleEffect, Texts, Condition, validate_profile
 
@@ -116,6 +117,11 @@ def load_text_bank(path: Path) -> dict:
         for dim, levels in bank[part].items():
             if set(levels) != set(TRAIT_LEVELS) or not all(levels.values()):
                 raise SynthConfigError(f"{path} 的 {part}.{dim} 必须给 {list(TRAIT_LEVELS)} 每一档至少一种措辞")
+        known = {s for levels in bank[part].values() for items in levels.values() for s in items}
+        conflicts = (bank.get("conflicts") or {}).get(part) or {}
+        unknown = [s for s in conflicts if s not in known]
+        if unknown:
+            raise SynthConfigError(f"{path} 的 conflicts.{part} 里有短语库之外的措辞：{unknown}")
     return bank
 
 
@@ -134,9 +140,28 @@ class _Person:
         return f.value if f is not None and f.status == "known" else None
 
 
-def _make_facts(p: _Person, rng: random.Random, cfg: dict, d: FieldDictionary, as_of: date) -> None:
+def _tilt(weights: dict, up: list, down: list, x: float) -> dict:
+    """把 up 里的取值权重乘 e^x、down 里的乘 e^(−x)。"""
+    return {k: w * (math.exp(x) if k in up else math.exp(-x) if k in down else 1.0) for k, w in weights.items()}
+
+
+def _weighted_sample(rng: random.Random, weights: dict, k: int) -> set:
+    """按权重不放回地抽 k 个（权重为 0 的不抽）。每个选项消耗一个随机数，顺序固定。"""
+    keyed = []
+    for option, w in weights.items():
+        u = rng.random()
+        if w > 0:
+            keyed.append((u ** (1.0 / w), option))
+    keyed.sort(key=lambda t: t[0], reverse=True)
+    return {option for _, option in keyed[:k]}
+
+
+def _make_facts(p: _Person, rng: random.Random, cfg: dict, d: FieldDictionary, as_of: date,
+                own: dict[str, float]) -> None:
+    """own 是本人的隐藏特征：通过 cfg["trait_links"] 轻微影响部分字段的分布。"""
     g = p.gender
     v = p.values
+    links = cfg["trait_links"]
     a = cfg["age"]
     age = int(round(_trunc_normal(rng, a["mean"], a["sd"], a["min"], a["max"])))
     v["age"] = age
@@ -147,15 +172,18 @@ def _make_facts(p: _Person, rng: random.Random, cfg: dict, d: FieldDictionary, a
     bmi = rng.gauss(w[g]["bmi_mean"], w[g]["bmi_sd"])
     v["weight_kg"] = int(min(max(round(bmi * (v["height_cm"] / 100) ** 2), w["min"]), w["max"]))
     v["education"] = _wchoice(rng, cfg["education_weights"])
-    industry = _wchoice(rng, cfg["industry_weights"])
+    industry_weights = _tilt(cfg["industry_weights"], links["ambitious_industries"], links["steady_industries"],
+                             links["ambition_industry"] * own["ambition"])
+    industry = _wchoice(rng, industry_weights)
     while industry == "student" and age > cfg["student_max_age"]:
-        industry = _wchoice(rng, cfg["industry_weights"])
+        industry = _wchoice(rng, industry_weights)
     v["industry"] = industry
     v["occupation"] = rng.choice(cfg["occupations"][industry])
 
     inc = cfg["income_wan"]
     log_income = (math.log(inc["median"]) + inc["log_per_year"] * (age - inc["pivot_age"])
-                  + inc["education_log_offset"][v["education"]] + rng.gauss(0, inc["sigma"]))
+                  + inc["education_log_offset"][v["education"]] + links["ambition_income"] * own["ambition"]
+                  + rng.gauss(0, inc["sigma"]))
     v["income_wan"] = int(min(max(round(math.exp(log_income)), inc["min"]), inc["max"]))
     ast = cfg["assets_wan"]
     log_assets = (math.log(ast["median"]) + ast["log_per_year"] * (age - ast["pivot_age"])
@@ -169,14 +197,30 @@ def _make_facts(p: _Person, rng: random.Random, cfg: dict, d: FieldDictionary, a
     v["hometown"] = _wchoice(rng, hometown_weights)
     v["marital_status"] = _wchoice(rng, cfg["marital_status_weights"])
     v["has_children"] = rng.random() < cfg["has_children_rate"][v["marital_status"]]
-    v["relationship_goal"] = _wchoice(rng, cfg["relationship_goal_weights"])
+    v["relationship_goal"] = _wchoice(rng, _tilt(cfg["relationship_goal_weights"], ["marriage"], ["open_to_meet"],
+                                                 links["family_goal"] * own["family"]))
     for field, weights in cfg["option_weights"].items():
+        if field == "wants_children":
+            weights = _tilt(weights, ["yes"], ["no"], links["family_wants_children"] * own["family"])
         v[field] = _wchoice(rng, weights)
     if v["has_pet"]:
         v["accepts_pets"] = True
     k = _uniform_int(rng, [cfg["interests_count"]["min"], cfg["interests_count"]["max"]])
     options = d.get("interests").options
-    chosen = set(rng.sample(options, k))
+    excluded = set(cfg["interest_exclusions"]["sport_interests"]) if v["exercise"] == "rarely" else set()
+    if v["accepts_pets"] is False:
+        excluded.add("pets")
+    if v["drinking"] == "never":
+        excluded.add("wine_tasting")
+    interest_weights = {}
+    for o in options:
+        w = 0.0 if o in excluded else 1.0
+        if o in links["outdoor_interests"]:
+            w *= math.exp(links["adventure_outdoor"] * own["adventure"])
+        if o in links["social_interests"]:
+            w *= math.exp(links["extraversion_social"] * own["extraversion"])
+        interest_weights[o] = w
+    chosen = _weighted_sample(rng, interest_weights, k)
     v["interests"] = [o for o in options if o in chosen]
     v["nickname"] = (rng.choice(cfg["nickname_parts"]["prefix"]) + rng.choice(cfg["nickname_parts"]["core"])
                      + rng.choice(cfg["nickname_parts"]["suffix"]))
@@ -478,27 +522,60 @@ def trait_level(value: float) -> str | None:
     return "very_high"
 
 
-def describe_traits(values: dict[str, float], bank: dict, rng: random.Random, count: int) -> list[str]:
-    """取 |取值| 最大的 count 个维度（|取值| < 0.15 的跳过），每个维度按所在的档随机选一种措辞。
+def describe_traits(values: dict[str, float], bank: dict, rng: random.Random, count: int,
+                    usable: Callable[[str], bool] | None = None) -> list[str]:
+    """按 |取值| 从大到小写最多 count 个维度（|取值| < 0.15 的不写），每个维度在所在档里随机选一种措辞。
+    usable 给出时只用它认可的措辞；某一档的措辞都不能用时，这一维不写，改写下一个维度。
     同样的取值和同样状态的 rng 得到同样的结果。"""
     order = sorted(TRAIT_DIMS, key=lambda d: (-abs(values[d]), list(TRAIT_DIMS).index(d)))
     phrases = []
-    for d in order[:count]:
+    for d in order:
+        if len(phrases) >= count:
+            break
         level = trait_level(values[d])
-        if level is not None:
-            phrases.append(rng.choice(bank[d][level]))
+        if level is None:
+            continue
+        options = [s for s in bank[d][level] if usable is None or usable(s)]
+        if options:
+            phrases.append(rng.choice(options))
     return phrases
 
 
-def _make_texts(p: _Person, traits: Traits, rng: random.Random, cfg: dict, d: FieldDictionary) -> Texts:
+def _conflict_hit(cond: dict, p: _Person, prefs: list[Preference], d: FieldDictionary) -> bool:
+    v = p.values
+    if "fact" in cond:
+        return v.get(cond["fact"]) in cond["in"]
+    if "interests_lack" in cond:
+        return cond["interests_lack"] not in v["interests"]
+    if "interests_any" in cond:
+        return bool(set(cond["interests_any"]) & set(v["interests"]))
+    if "hard" in cond:
+        return any(x.strength == "hard" and x.field == cond["hard"] for x in prefs)
+    if "hard_rejects" in cond:
+        field = cond["hard_rejects"]
+        rank = (lambda x: d.option_rank(field, x)) if d.get(field).options else None
+        return any(x.strength == "hard" and x.field == field and not _compare(x.op, cond["value"], x.value, rank)
+                   for x in prefs)
+    raise SynthConfigError(f"不认识的冲突条件：{cond}")
+
+
+def _usable(part: str, p: _Person, prefs: list[Preference], cfg: dict, d: FieldDictionary) -> Callable[[str], bool]:
+    conflicts = (cfg["text_bank"].get("conflicts") or {}).get(part) or {}
+    return lambda s: not any(_conflict_hit(c, p, prefs, d) for c in conflicts.get(s, []))
+
+
+def _make_texts(p: _Person, prefs: list[Preference], traits: Traits, rng: random.Random, cfg: dict,
+                d: FieldDictionary) -> Texts:
     v = p.values
     bank = cfg["text_bank"]
     parts = [f"{v['occupation']}，住在{d.option_label('district', v['district'])}。"]
-    parts += [f"{s}。" for s in describe_traits(traits["self"], bank["self"], rng, _uniform_int(rng, cfg["self_trait_count"]))]
+    parts += [f"{s}。" for s in describe_traits(traits["self"], bank["self"], rng, _uniform_int(rng, cfg["self_trait_count"]),
+                                                  _usable("self", p, prefs, cfg, d))]
     interests = p.known("interests")
     if interests:
         parts.append(f"平时喜欢{d.display('interests', interests)}。")
-    wanted = describe_traits(traits["wanted"], bank["wanted"], rng, _uniform_int(rng, cfg["wanted_trait_count"]))
+    wanted = describe_traits(traits["wanted"], bank["wanted"], rng, _uniform_int(rng, cfg["wanted_trait_count"]),
+                             _usable("wanted", p, prefs, cfg, d))
     ideal = "".join(f"{s}。" for s in wanted) + cfg["goal_phrases"][v["relationship_goal"]]
     return Texts(self_description="".join(parts), ideal_partner=ideal)
 
@@ -509,8 +586,9 @@ def generate_pool_with_traits(n: int, seed: int, dictionary: FieldDictionary, as
                               config_path: Path = DEFAULT_SYNTH_PATH) -> tuple[list[Profile], dict[str, Traits]]:
     """生成 n 个已入池的虚拟用户和他们的隐藏特征（user_id → Traits）。同样的参数得到同样的结果。
 
-    档案的结构化部分用 seed 的随机流；隐藏特征用另一条由 seed 派生的随机流；每个人的文字用由
-    (seed, user_id) 派生的随机流，所以文字只取决于这个人的特征、事实和 seed。"""
+    隐藏特征用一条由 seed 派生的随机流，先于档案生成，并通过 trait_links 轻微影响部分字段的分布；
+    档案的结构化部分用 seed 的随机流；每个人的文字用由 (seed, user_id) 派生的随机流，所以文字只取决于
+    这个人的特征、事实、硬条件和 seed。文字跳过与本人真实取值或硬条件冲突的措辞（见 texts.yaml 的 conflicts）。"""
     cfg = load_synth_config(config_path, dictionary)
     rng = random.Random(seed)
     trait_rng = random.Random(f"{seed}:traits")
@@ -523,10 +601,10 @@ def generate_pool_with_traits(n: int, seed: int, dictionary: FieldDictionary, as
     for i, gender in enumerate(genders, start=1):
         user_id = f"s{i:04d}"
         person = _Person(gender)
-        _make_facts(person, rng, cfg, dictionary, as_of)
-        prefs, rules = _make_preferences(person, rng, cfg, dictionary)
         traits = _make_traits(trait_rng, cfg)
-        texts = _make_texts(person, traits, random.Random(f"{seed}:{user_id}:texts"), cfg, dictionary)
+        _make_facts(person, rng, cfg, dictionary, as_of, traits["self"])
+        prefs, rules = _make_preferences(person, rng, cfg, dictionary)
+        texts = _make_texts(person, prefs, traits, random.Random(f"{seed}:{user_id}:texts"), cfg, dictionary)
         profile = Profile(user_id=user_id, status="in_pool", facts=person.facts,
                           preferences=prefs, rules=rules, texts=texts)
         errors = validate_profile(profile, dictionary, as_of)
