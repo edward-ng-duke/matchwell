@@ -2,7 +2,8 @@
 
 评测：python -m matchmaker.bench.matching --matcher baseline --pool benchmarks/matching/pools/tight.json
       [--labels benchmarks/matching/label_sheet.csv] --as-of 2026-12-06 --out reports/matching-tight.json
-      （不给 --labels 时，两个标注指标显示"未标注"。标注表只对应 tight 池。）
+      （不给 --labels 时，两个标注指标显示"未标注"。标注表旁边的 label_sheet.meta.json 记录了导出时池子的哈希，
+      与 --pool 不一致或没有 meta 时，两个标注指标不计算，显示"标注表与池子不匹配"，其余指标照常，退出码不变。）
 导出标注表：python -m matchmaker.bench.matching --export-labels --pool <路径> [--label-dir <目录>]
       --as-of <日期> --seed <整数> [--n-focus 30] [--per-focus 20]
 """
@@ -21,6 +22,7 @@ from matchmaker.bench.matching import (
     MatchingReport,
     export_label_sheet,
     has_any_label,
+    labels_match_pool,
     load_labels,
     run,
 )
@@ -44,7 +46,8 @@ METRIC_NAMES = {
     "candidates_max": "每人可配异性数：最大",
     "unknown_hard_pair_share": "通过的配对中含未知硬条件的比例",
 }
-UNDEFINED_WHEN_NONE = {"precision_at_3": "未标注", "ndcg_at_5": "未标注"}
+LABEL_METRICS = ("precision_at_3", "ndcg_at_5")
+LABEL_STATUS_TEXT = {"none": "未标注", "matched": "未标注", "mismatched": "标注表与池子不匹配"}
 
 
 def _pad(text: str, width: int) -> str:
@@ -56,7 +59,7 @@ def format_report(report: MatchingReport, pool_size: int) -> str:
     lines = [f"匹配 benchmark：{report.matcher}（池子 {pool_size} 人，已标注 {report.labeled_pairs} 对）", ""]
     for key, value in report.metrics.items():
         if value is None:
-            shown = UNDEFINED_WHEN_NONE.get(key, "无")
+            shown = LABEL_STATUS_TEXT[report.label_status] if key in LABEL_METRICS else "无"
         elif key == "hard_violations":
             shown = f"{value}" + ("（必须为 0）" if value else "")
         elif key.startswith("candidates_"):
@@ -100,7 +103,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{csv_path} 里已经有人工标注，拒绝覆盖。如确需重新导出，请先备份并清空该文件。", file=sys.stderr)
             return 1
         export_label_sheet(pool, dictionary, args.as_of, n_focus=args.n_focus, per_focus=args.per_focus,
-                           seed=args.seed, csv_path=csv_path, cards_path=cards_path)
+                           seed=args.seed, csv_path=csv_path, cards_path=cards_path, pool_file=args.pool.name)
         with open(csv_path, encoding="utf-8") as fh:
             rows = sum(1 for _ in fh) - 1
         print(f"已导出 {rows} 行待标注配对 → {csv_path}")
@@ -109,9 +112,18 @@ def main(argv: list[str] | None = None) -> int:
 
     if not args.matcher or not args.out:
         parser.error("评测需要 --matcher 和 --out")
-    labels = load_labels(args.labels, pool) if args.labels else {}
+    status = "none"
+    labels = {}
+    if args.labels:
+        if labels_match_pool(args.labels, pool):
+            status, labels = "matched", load_labels(args.labels, pool)
+        else:
+            status = "mismatched"
+            print(f"注意：{args.labels} 不是从 {args.pool} 导出的（meta 缺失或池子哈希不一致），两个标注指标不计算。",
+                  file=sys.stderr)
     matcher = HardFilterOnlyMatcher(dictionary, load_params(args.params))
     report = run(pool, matcher, labels, dictionary, args.as_of)
+    report.label_status = status
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(asdict(report), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(format_report(report, len(pool)))

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import csv
+import hashlib
+import json
 import random
 from datetime import date
 from pathlib import Path
@@ -34,6 +36,30 @@ INSTRUCTIONS = """# 匹配 benchmark 标注卡片
 
 class LabelError(ValueError):
     """标注表不合法。"""
+
+
+# ---------------------------------------------------------------- 标注表与池子的对应关系
+
+def pool_hash(pool: Sequence[Profile]) -> str:
+    """池子内容的哈希：按档案内容计算（与 JSON 文件的排版无关），任何一个档案变了哈希就变。"""
+    data = json.dumps([p.model_dump(mode="json") for p in pool], ensure_ascii=False, sort_keys=True,
+                      separators=(",", ":"))
+    return hashlib.sha256(data.encode("utf-8")).hexdigest()
+
+
+def label_meta_path(csv_path: Path) -> Path:
+    """标注表旁边的 meta 文件：label_sheet.csv → label_sheet.meta.json。"""
+    csv_path = Path(csv_path)
+    return csv_path.with_name(f"{csv_path.stem}.meta.json")
+
+
+def labels_match_pool(csv_path: Path, pool: Sequence[Profile]) -> bool:
+    """标注表的 meta 记录的池子哈希与 pool 一致才算对应；没有 meta 或 meta 读不出时按不对应处理。"""
+    try:
+        meta = json.loads(label_meta_path(csv_path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(meta, dict) and meta.get("pool_sha256") == pool_hash(pool)
 
 
 # ---------------------------------------------------------------- 卡片
@@ -106,8 +132,10 @@ def _pick_focus(rng: random.Random, ids: list[str], cands: dict[str, list[str]],
 
 
 def export_label_sheet(pool: Sequence[Profile], dictionary: FieldDictionary, as_of: date, *, n_focus: int = 30,
-                       per_focus: int = 20, seed: int, csv_path: Path, cards_path: Path) -> None:
-    """按 seed 抽重点用户（男女各半），每人从与其双向通过硬条件的异性里按 seed 抽最多 per_focus 个候选人。"""
+                       per_focus: int = 20, seed: int, csv_path: Path, cards_path: Path,
+                       pool_file: str | None = None) -> None:
+    """按 seed 抽重点用户（男女各半），每人从与其双向通过硬条件的异性里按 seed 抽最多 per_focus 个候选人。
+    同时在标注表旁边写 <标注表名>.meta.json，记录池子文件名（pool_file）和池子内容的哈希。"""
     rng = random.Random(seed)
     by_id = {p.user_id: p for p in pool}
     cands = _passing_candidates(pool, dictionary, as_of)
@@ -143,6 +171,9 @@ def export_label_sheet(pool: Sequence[Profile], dictionary: FieldDictionary, as_
             lines += render_card(by_id[c], dictionary, as_of)
     cards_path.parent.mkdir(parents=True, exist_ok=True)
     cards_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    meta = {"pool_file": pool_file, "pool_sha256": pool_hash(pool), "seed": seed, "n_focus": n_focus,
+            "per_focus": per_focus, "as_of": as_of.isoformat()}
+    label_meta_path(csv_path).write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 # ---------------------------------------------------------------- 读取

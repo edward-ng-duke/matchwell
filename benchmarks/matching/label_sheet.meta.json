@@ -1,0 +1,8 @@
+{
+ "pool_file": "tight.json",
+ "pool_sha256": "164383758a1179e282381cac0af310df75fe0c40258f2380be5f782ec58e8339",
+ "seed": 20261206,
+ "n_focus": 30,
+ "per_focus": 20,
+ "as_of": "2026-12-06"
+}

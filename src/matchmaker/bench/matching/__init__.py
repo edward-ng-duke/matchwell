@@ -6,7 +6,15 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Sequence
 
-from matchmaker.bench.matching.labels import LabelError, export_label_sheet, has_any_label, load_labels
+from matchmaker.bench.matching.labels import (
+    LabelError,
+    export_label_sheet,
+    has_any_label,
+    label_meta_path,
+    labels_match_pool,
+    load_labels,
+    pool_hash,
+)
 from matchmaker.bench.matching.matchers import HardFilterOnlyMatcher, Matcher, ScoredPair, eligible, split_valid
 from matchmaker.bench.matching.metrics import (
     Labels,
@@ -28,6 +36,7 @@ class MatchingReport:
     metrics: dict[str, float | None]
     labeled_pairs: int
     invalid_profiles: list[str] = field(default_factory=list)   # 格式校验不通过、不参与匹配的用户 id
+    label_status: str = "none"     # none：没给标注表；matched：标注表与池子对应；mismatched：不对应，标注指标不计算
 
 
 def run(pool: Sequence[Profile], matcher: Matcher, labels: Labels, dictionary: FieldDictionary,
@@ -53,7 +62,8 @@ def run(pool: Sequence[Profile], matcher: Matcher, labels: Labels, dictionary: F
 
 
 __all__ = [
-    "LabelError", "export_label_sheet", "has_any_label", "load_labels",
+    "LabelError", "export_label_sheet", "has_any_label", "label_meta_path", "labels_match_pool", "load_labels",
+    "pool_hash",
     "HardFilterOnlyMatcher", "Matcher", "ScoredPair", "eligible", "split_valid",
     "Labels", "candidate_stats", "concentration", "coverage", "gini", "hard_violations", "ndcg_at_5", "precision_at_3",
     "MatchingReport", "run",

@@ -415,3 +415,84 @@ def test_cli_export_to_label_dir(tmp_path):
                      "2026-12-06", "--seed", "5", "--n-focus", "4", "--per-focus", "5"]) == 0
     assert (label_dir / "label_sheet.csv").exists() and (label_dir / "label_cards.md").exists()
     assert not (pool_path.parent / "label_sheet.csv").exists()
+
+
+# ---------------------------------------------------------------- 标注表与池子的对应关系
+
+from matchmaker.bench.matching import label_meta_path, labels_match_pool, pool_hash  # noqa: E402
+
+
+def _export(pool_path, seed=5):
+    assert cli_main(["--export-labels", "--pool", str(pool_path), "--as-of", "2026-12-06", "--seed", str(seed),
+                     "--n-focus", "4", "--per-focus", "5"]) == 0
+    sheet = pool_path.parent / "label_sheet.csv"
+    with open(sheet, encoding="utf-8", newline="") as fh:
+        rows = list(csv.reader(fh))
+    rows[1][2] = "2"
+    with open(sheet, "w", encoding="utf-8", newline="") as fh:
+        csv.writer(fh).writerows(rows)
+    return sheet
+
+
+def _evaluate(pool_path, sheet, out):
+    code = cli_main(["--matcher", "baseline", "--pool", str(pool_path), "--labels", str(sheet),
+                     "--as-of", "2026-12-06", "--out", str(out)])
+    return code, json.loads(out.read_text(encoding="utf-8"))
+
+
+def test_export_writes_label_meta(tmp_path):
+    pool = list(_pool(60, 11))
+    pool_path = tmp_path / "p.json"
+    save_pool(pool, pool_path)
+    sheet = _export(pool_path)
+    meta = json.loads(label_meta_path(sheet).read_text(encoding="utf-8"))
+    assert label_meta_path(sheet) == tmp_path / "label_sheet.meta.json"
+    assert meta["pool_file"] == "p.json" and meta["pool_sha256"] == pool_hash(pool)
+    assert labels_match_pool(sheet, pool) and not labels_match_pool(sheet, list(_pool(60, 12)))
+
+
+def test_labels_matching_pool_are_scored(tmp_path, capsys):
+    pool_path = tmp_path / "p.json"
+    save_pool(list(_pool(60, 11)), pool_path)
+    sheet = _export(pool_path)
+    code, report = _evaluate(pool_path, sheet, tmp_path / "r.json")
+    assert code == 0 and report["label_status"] == "matched"
+    assert report["labeled_pairs"] == 1 and report["metrics"]["precision_at_3"] is not None
+    assert "不匹配" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("break_it", ["other_pool", "edited_pool", "no_meta"])
+def test_labels_not_matching_pool_are_ignored(tmp_path, capsys, break_it):
+    pool_path = tmp_path / "p.json"
+    save_pool(list(_pool(60, 11)), pool_path)
+    sheet = _export(pool_path)
+    if break_it == "other_pool":
+        pool_path = tmp_path / "other" / "q.json"
+        save_pool(list(_pool(80, 13)), pool_path)
+    elif break_it == "edited_pool":
+        pool = list(_pool(60, 11))
+        save_pool([pool[0].model_copy(update={"status": "paused"}), *pool[1:]], pool_path)
+    else:
+        label_meta_path(sheet).unlink()
+    code, report = _evaluate(pool_path, sheet, tmp_path / "r.json")
+    assert code == 0 and report["label_status"] == "mismatched"
+    assert report["labeled_pairs"] == 0
+    assert report["metrics"]["precision_at_3"] is None and report["metrics"]["ndcg_at_5"] is None
+    assert report["metrics"]["hard_violations"] == 0 and report["metrics"]["coverage"] is not None
+    printed = capsys.readouterr().out
+    assert printed.count("标注表与池子不匹配") >= 2 and "覆盖率" in printed
+
+
+def test_cli_without_labels_reports_none_status(tmp_path):
+    pool_path = tmp_path / "p.json"
+    save_pool(list(_pool(60, 11)), pool_path)
+    assert cli_main(["--matcher", "baseline", "--pool", str(pool_path), "--as-of", "2026-12-06",
+                     "--out", str(tmp_path / "r.json")]) == 0
+    assert json.loads((tmp_path / "r.json").read_text(encoding="utf-8"))["label_status"] == "none"
+
+
+def test_committed_label_meta_matches_tight_pool():
+    meta = json.loads((MATCHING_DIR / "label_sheet.meta.json").read_text(encoding="utf-8"))
+    assert meta["pool_file"] == "tight.json"
+    assert labels_match_pool(MATCHING_DIR / "label_sheet.csv", load_pool(POOLS_DIR / "tight.json"))
+    assert not labels_match_pool(MATCHING_DIR / "label_sheet.csv", load_pool(POOLS_DIR / "loose.json"))

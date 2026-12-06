@@ -85,7 +85,7 @@ python -m matchmaker.synth --n 200 --seed 20261206 --as-of 2026-12-06 --config c
 
 每条命令同时在输出文件旁边写 `<池名>.traits.json`。
 
-评测（`--labels` 只对 tight 池给；其他池子不给，两个标注指标显示"未标注"）：
+评测（`--labels` 只对 tight 池给；其他池子不给，两个标注指标显示"未标注"；误把标注表用在别的池子上时显示"标注表与池子不匹配"）：
 
 ```bash
 python -m matchmaker.bench.matching --matcher baseline --pool benchmarks/matching/pools/tight.json --labels benchmarks/matching/label_sheet.csv --as-of 2026-12-06 --out reports/matching-tight.json
@@ -118,4 +118,4 @@ python -m matchmaker.bench.matching --matcher baseline --pool benchmarks/matchin
 python -m matchmaker.bench.matching --export-labels --pool benchmarks/matching/pools/tight.json --label-dir benchmarks/matching --as-of 2026-12-06 --seed 20261206 [--n-focus 30] [--per-focus 20]
 ```
 
-输出写到 `--label-dir` 指定的目录（不给时是池子文件所在目录）下的 `label_sheet.csv` 和 `label_cards.md`。如果 `label_sheet.csv` 里已经有人工标注，命令会拒绝覆盖。
+输出写到 `--label-dir` 指定的目录（不给时是池子文件所在目录）下的 `label_sheet.csv`、`label_cards.md` 和 `label_sheet.meta.json`。meta 记录池子文件名和池子内容的哈希；评测时如果 `--labels` 对应的 meta 与 `--pool` 的哈希不一致，或者没有 meta，两个标注指标不计算，显示"标注表与池子不匹配"，其余指标照常输出，退出码不变。如果 `label_sheet.csv` 里已经有人工标注，命令会拒绝覆盖。
