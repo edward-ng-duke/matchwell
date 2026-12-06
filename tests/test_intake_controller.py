@@ -297,7 +297,10 @@ def test_unconfirmed_waive_rule_is_confirmed_before_clarifying():
 
 
 def _softs(n):
-    return [P(f"p{i}", "height_cm", ">=", 160 + i, "soft") for i in range(1, n + 1)]
+    # 五个不同的字段（同一字段的两条不出取舍题）
+    specs = [("height_cm", ">=", 170), ("smoking", "==", "never"), ("drinking", "<=", "socially"),
+             ("education", ">=", "bachelor"), ("district", "in", ["xuhui"])]
+    return [P(f"p{i}", *specs[i - 1], strength="soft") for i in range(1, n + 1)]
 
 
 def test_tradeoff_count_is_capped_by_pairs_and_max():

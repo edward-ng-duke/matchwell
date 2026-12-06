@@ -42,7 +42,9 @@ def test_no_tradeoff_with_fewer_than_two_confirmed_soft():
 
 
 def test_tradeoff_stops_at_max():
-    five = profile(*[soft(f"p{i}", "height_cm", ">=", 160 + i, 3) for i in range(1, 6)])   # 10 对
+    specs = [("height_cm", ">=", 170), ("smoking", "==", "never"), ("drinking", "<=", "socially"),
+             ("education", ">=", "bachelor"), ("district", "in", ["xuhui"])]       # 五个不同字段，10 对
+    five = profile(*[soft(f"p{i}", *specs[i - 1], 3) for i in range(1, 6)])
     done: list[list[str]] = []
     while (q := next_tradeoff(five, done, D, PARAMS)) is not None:
         done.append([q.first_id, q.second_id])
@@ -63,3 +65,17 @@ def test_apply_tradeoff_clamps_weights():
     assert [x.weight for x in p.preferences] == [3, 3]          # 原档案不被修改
     # 其中一条已经不在了：不改
     assert apply_tradeoff(p, ["p1", "p9"], "a") == p
+
+
+def test_no_tradeoff_between_two_preferences_on_the_same_field():
+    # "A 满足身高≥180 但不满足身高≥175"是不可能的人（负责人决定 C）
+    p = profile(soft("p1", "height_cm", ">=", 175, 3), soft("p2", "height_cm", ">=", 180, 3),
+                soft("p3", "smoking", "==", "never", 5))
+    pairs = []
+    done = []
+    while (q := next_tradeoff(p, done, D, PARAMS)) is not None:
+        pairs.append({q.first_id, q.second_id})
+        done.append([q.first_id, q.second_id])
+    assert {"p1", "p2"} not in pairs and len(pairs) == 2
+    assert next_tradeoff(profile(soft("p1", "height_cm", ">=", 175, 3), soft("p2", "height_cm", "<=", 185, 3)),
+                         [], D, PARAMS) is None

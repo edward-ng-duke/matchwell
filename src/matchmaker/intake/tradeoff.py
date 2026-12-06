@@ -28,7 +28,9 @@ def next_tradeoff(profile: Profile, done: Sequence[Sequence[str]], dictionary: F
         return None
     soft = [p for p in profile.preferences if p.strength == "soft" and p.confirmed]
     asked = {frozenset(pair) for pair in done}
-    pairs = [(a, b) for a, b in combinations(soft, 2) if frozenset((a.id, b.id)) not in asked]
+    # 同一字段的两条不出题："满足身高≥180 但不满足身高≥175"的人不存在
+    pairs = [(a, b) for a, b in combinations(soft, 2)
+             if a.field != b.field and frozenset((a.id, b.id)) not in asked]
     if not pairs:
         return None
     a, b = min(pairs, key=lambda ab: (abs((ab[0].weight or 0) - (ab[1].weight or 0)), ab[0].id, ab[1].id))
