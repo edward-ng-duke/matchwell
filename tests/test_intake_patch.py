@@ -367,3 +367,17 @@ def test_text_facts_are_limited_to_50_chars():
     r = apply(base(), [SetFact(field="occupation", value="产" * 51), SetFact(field="height_cm", value=163)])
     assert len(r.rejected) == 1 and "50" in r.rejected[0].reason and "occupation" not in r.profile.facts
     assert r.profile.facts["height_cm"].value == 163
+
+
+def test_changing_a_preference_to_another_field_by_id_drops_its_rules():
+    # 带 id 把"年龄≤30"换成"身高≥175"：按先删后加处理，原来指向它的"资产≥1000 万时年龄放宽到 45"一并删除，
+    # 不能变成作用在身高上的"放宽到 45"
+    p = apply(with_age_pref(confirmed=True), [rule(None, ASSET_WHEN, "p1", "replace", SAID[1], value=45)]).profile
+    p.rules[0].confirmed = True
+    r = apply(p, [pref("p1", "height_cm", ">=", 175, "hard", "身高175以上")], said=SAID + ["身高175以上"])
+    assert r.rejected == () and r.profile.rules == []
+    (new,) = r.profile.preferences
+    assert (new.field, new.value, new.confirmed) == ("height_cm", 175, False)
+    # 只改值（字段和运算符不变）时规则保留
+    r = apply(p, [pref("p1", "age", "<=", 35, "hard", "我希望对方30岁以下")])
+    assert [x.id for x in r.profile.rules] == ["r1"]

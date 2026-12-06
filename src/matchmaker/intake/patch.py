@@ -295,6 +295,10 @@ def _apply_preference(p: Profile, op: UpsertPreference, said: Sequence[str], dic
             return f"偏好 {op.id} 不存在"
         if _pref_key(p.preferences[index]) == key:
             return None                       # 内容没变：不改回未确认
+        old = p.preferences[index]
+        if (old.field, Op(old.op)) != (op.field, Op(op.op)):
+            # 换了字段或运算符：按先删后加处理，指向原条目的规则（条件、放宽的值都是针对原条目的）一并删除
+            p.rules = [r for r in p.rules if r.then.target != op.id]
         p.preferences[index] = Preference(id=op.id, field=op.field, op=op.op, value=op.value, strength=op.strength,
                                           weight=weight, quote=op.quote.strip(), confirmed=False)
         return None
