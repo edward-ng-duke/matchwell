@@ -15,6 +15,7 @@ fields:
     type: enum
     options: [male, female]
     required_for_pool: true
+    option_labels: {male: 男, female: 女}
   birth_year:
     label: 出生年份
     type: number
@@ -45,6 +46,7 @@ fields:
     type: ordered_enum
     options: [high_school_or_below, associate, bachelor, master, doctorate]
     required_for_pool: true
+    option_labels: {high_school_or_below: 高中及以下, associate: 大专, bachelor: 本科, master: 硕士, doctorate: 博士}
   occupation:
     label: 职业
     type: text
@@ -68,6 +70,7 @@ fields:
       - student
       - other
     required_for_pool: true
+    option_labels: {internet_tech: 互联网/科技, finance: 金融, education: 教育, healthcare: 医疗健康, government_public: 政府/公共事业, manufacturing: 制造业, legal: 法律, media_creative: 媒体/创意, consulting: 咨询, real_estate_construction: 地产/建筑, retail_service: 零售/服务, self_employed: 自己创业/个体, student: 学生, other: 其他}
   income_wan:
     label: 年收入（万元）
     type: number
@@ -103,6 +106,7 @@ fields:
       - fengxian
       - chongming
     required_for_pool: true
+    option_labels: {huangpu: 黄浦, xuhui: 徐汇, changning: 长宁, jingan: 静安, putuo: 普陀, hongkou: 虹口, yangpu: 杨浦, minhang: 闵行, baoshan: 宝山, jiading: 嘉定, pudong: 浦东, jinshan: 金山, songjiang: 松江, qingpu: 青浦, fengxian: 奉贤, chongming: 崇明}
   hometown:
     label: 家乡
     type: enum
@@ -144,11 +148,13 @@ fields:
       - xianggang
       - aomen
       - overseas
+    option_labels: {beijing: 北京, tianjin: 天津, shanghai: 上海, chongqing: 重庆, hebei: 河北, shanxi: 山西, liaoning: 辽宁, jilin: 吉林, heilongjiang: 黑龙江, jiangsu: 江苏, zhejiang: 浙江, anhui: 安徽, fujian: 福建, jiangxi: 江西, shandong: 山东, henan: 河南, hubei: 湖北, hunan: 湖南, guangdong: 广东, hainan: 海南, sichuan: 四川, guizhou: 贵州, yunnan: 云南, shaanxi: 陕西, gansu: 甘肃, qinghai: 青海, taiwan: 台湾, neimenggu: 内蒙古, guangxi: 广西, xizang: 西藏, ningxia: 宁夏, xinjiang: 新疆, xianggang: 香港, aomen: 澳门, overseas: 海外}
   marital_status:
     label: 婚姻状况
     type: enum
     options: [never_married, divorced, widowed]
     required_for_pool: true
+    option_labels: {never_married: 未婚, divorced: 离异, widowed: 丧偶}
   has_children:
     label: 是否有孩子
     type: bool
@@ -157,11 +163,13 @@ fields:
     label: 是否想要孩子
     type: enum
     options: ["yes", "no", open]
+    option_labels: {"yes": 想要, "no": 不想要, open: 看情况}
   relationship_goal:
     label: 关系目标
     type: enum
     options: [open_to_meet, long_term, marriage]
     required_for_pool: true
+    option_labels: {open_to_meet: 先认识看看, long_term: 认真长期交往, marriage: 以结婚为目的}
   has_pet:
     label: 是否养宠物
     type: bool
@@ -178,19 +186,23 @@ fields:
     label: 吸烟
     type: ordered_enum
     options: [never, occasionally, regularly]
+    option_labels: {never: 不吸烟, occasionally: 偶尔吸, regularly: 经常吸}
   drinking:
     label: 饮酒
     type: ordered_enum
     options: [never, socially, regularly]
+    option_labels: {never: 不喝酒, socially: 社交场合喝, regularly: 经常喝}
   hukou:
     label: 户口
     type: enum
     options: [shanghai, other]
+    option_labels: {shanghai: 上海户口, other: 非上海户口}
   religion:
     label: 宗教信仰
     type: enum
     options: [none, buddhism, christianity, islam, taoism, other]
     default_visibility: ask_first
+    option_labels: {none: 无, buddhism: 佛教, christianity: 基督教, islam: 伊斯兰教, taoism: 道教, other: 其他}
   interests:
     label: 兴趣
     type: tags
@@ -221,11 +233,14 @@ fields:
       - crafts
       - investing
       - volunteering
+    option_labels: {hiking: 徒步, running: 跑步, gym: 健身, yoga: 瑜伽, swimming: 游泳, ball_sports: 球类运动, cycling: 骑行, travel: 旅行, photography: 摄影, cooking: 做饭, baking: 烘焙, coffee: 咖啡, wine_tasting: 品酒, reading: 阅读, movies: 看电影, music: 音乐, concerts: 看演出, museums: 逛展/博物馆, board_games: 桌游, video_games: 电子游戏, pets: 宠物, camping: 露营, dancing: 跳舞, crafts: 手工, investing: 投资理财, volunteering: 志愿活动}
   sleep_schedule:
     label: 作息
     type: enum
     options: [early, normal, late]
+    option_labels: {early: 早睡早起, normal: 作息正常, late: 夜猫子}
   exercise:
     label: 运动
     type: ordered_enum
     options: [rarely, sometimes, often]
+    option_labels: {rarely: 很少运动, sometimes: 偶尔运动, often: 经常运动}

@@ -69,3 +69,21 @@ def test_option_rank_rejects_non_ordered_and_unknown_option():
         d.option_rank("gender", "male")
     with pytest.raises(DictionaryError):
         d.option_rank("education", "phd")
+
+
+def test_option_labels_cover_every_option_and_display_helper():
+    d = load_dictionary()
+    for f in d.fields.values():
+        if f.options:
+            assert set(f.option_labels) == set(f.options), f.key
+    assert d.display("district", "xuhui") == "徐汇"
+    assert d.display("interests", ["coffee", "hiking"]) == "咖啡、徒步"
+    assert d.display("has_pet", True) == "是" and d.display("has_pet", False) == "否"
+    assert d.display("height_cm", 175) == "175" and d.display("income_wan", 30.5) == "30.5"
+
+
+def test_option_labels_must_name_real_options(tmp_path):
+    fields = {"gender": {"label": "性别", "type": "enum", "options": ["male", "female"],
+                         "option_labels": {"male": "男", "other": "其他"}}}
+    with pytest.raises(DictionaryError):
+        load_dictionary(_write(tmp_path, fields))

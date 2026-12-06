@@ -1,0 +1,229 @@
+# 虚拟用户的分布（阶段一计划 Task 6）。目标：看起来像上海 22 到 45 岁的单身人群。
+# 生成器只读这里的数值；改分布只改这个文件。所有随机都由命令行的 --seed 决定。
+
+male_share: 0.5                     # 男女各半（按人数精确切分，再打乱顺序）
+
+age:                                # 截断正态，集中在 26 到 34
+  min: 22
+  max: 45
+  mean: 30
+  sd: 4.5
+
+height_cm:
+  male:   {mean: 174, sd: 6, min: 158, max: 196}
+  female: {mean: 163, sd: 5, min: 148, max: 182}
+
+weight_kg:                          # 由身高按 BMI 推算
+  male:   {bmi_mean: 23.5, bmi_sd: 2.5}
+  female: {bmi_mean: 20.5, bmi_sd: 2.0}
+  min: 38
+  max: 130
+
+education_weights:                  # 由低到高：高中及以下、大专、本科、硕士、博士
+  high_school_or_below: 0.03
+  associate: 0.12
+  bachelor: 0.50
+  master: 0.30
+  doctorate: 0.05
+
+income_wan:                         # 对数正态，随年龄和学历上升；中位数约 25 万
+  median: 24
+  pivot_age: 30
+  log_per_year: 0.035               # 每大一岁，对数收入增加
+  education_log_offset:
+    high_school_or_below: -0.55
+    associate: -0.35
+    bachelor: 0.0
+    master: 0.25
+    doctorate: 0.40
+  sigma: 0.5
+  min: 3
+  max: 3000
+
+assets_wan:                         # 长尾分布，约 3% 的人 ≥ 1000 万
+  median: 120
+  pivot_age: 30
+  log_per_year: 0.07
+  income_log_coef: 0.6              # 资产与收入相关
+  sigma: 1.05
+  min: 0
+  max: 100000
+
+declined_rate: 0.10                 # 入池时会问、可以不答的字段（体重、收入、资产）各自拒绝回答的比例
+match_only_rate:                    # 这些事实设为"只用于匹配"的比例
+  income_wan: 0.2
+  assets_wan: 0.25
+  weight_kg: 0.15
+
+missing_rate:                       # 非必填字段缺失的比例（各 30% 到 60%）
+  hometown: 0.30
+  wants_children: 0.40
+  has_pet: 0.35
+  accepts_pets: 0.50
+  has_property: 0.40
+  has_car: 0.45
+  smoking: 0.35
+  drinking: 0.40
+  hukou: 0.45
+  religion: 0.55
+  interests: 0.30
+  sleep_schedule: 0.50
+  exercise: 0.45
+
+industry_weights:
+  internet_tech: 0.20
+  finance: 0.14
+  education: 0.08
+  healthcare: 0.07
+  government_public: 0.06
+  manufacturing: 0.07
+  legal: 0.04
+  media_creative: 0.06
+  consulting: 0.06
+  real_estate_construction: 0.05
+  retail_service: 0.07
+  self_employed: 0.05
+  student: 0.02
+  other: 0.03
+student_max_age: 30
+
+occupations:
+  internet_tech: [产品经理, 后端工程师, 前端工程师, 数据分析师, 交互设计师, 运营经理, 算法工程师, 测试工程师]
+  finance: [银行客户经理, 基金研究员, 投行分析师, 风控专员, 会计, 保险精算师]
+  education: [中学老师, 小学老师, 大学讲师, 留学顾问, 英语培训老师]
+  healthcare: [医生, 护士, 药剂师, 口腔医生, 医药代表]
+  government_public: [公务员, 事业单位职员, 社区工作者, 图书馆馆员]
+  manufacturing: [机械工程师, 质量经理, 采购经理, 供应链专员]
+  legal: [律师, 公司法务, 律师助理]
+  media_creative: [编辑, 摄影师, 广告策划, 视频剪辑师, 平面设计师]
+  consulting: [管理咨询顾问, 审计师, 人力资源顾问]
+  real_estate_construction: [建筑设计师, 工程项目经理, 室内设计师]
+  retail_service: [门店店长, 销售经理, 酒店前厅经理, 品牌市场专员]
+  self_employed: [咖啡店老板, 自由职业者, 电商创业者, 工作室主理人]
+  student: [在读研究生, 在读博士]
+  other: [健身教练, 自由撰稿人, 花艺师, 空乘]
+
+district_weights:
+  huangpu: 0.04
+  xuhui: 0.09
+  changning: 0.06
+  jingan: 0.07
+  putuo: 0.06
+  hongkou: 0.04
+  yangpu: 0.07
+  minhang: 0.13
+  baoshan: 0.07
+  jiading: 0.05
+  pudong: 0.20
+  jinshan: 0.01
+  songjiang: 0.05
+  qingpu: 0.03
+  fengxian: 0.02
+  chongming: 0.01
+
+district_groups:                    # 用于"希望离得近"的偏好：本人所在组加上一个相邻组
+  center_west: [xuhui, changning, jingan, huangpu]
+  center_north: [putuo, hongkou, yangpu, jingan]
+  east: [pudong, huangpu, yangpu]
+  southwest: [minhang, xuhui, songjiang]
+  north: [baoshan, jiading, putuo]
+  outer: [jinshan, songjiang, qingpu, fengxian, chongming]
+
+hometown_weights:                   # 未列出的省份平分剩下的权重
+  shanghai: 0.32
+  jiangsu: 0.12
+  zhejiang: 0.12
+  anhui: 0.07
+  shandong: 0.04
+  henan: 0.04
+  hubei: 0.03
+  hunan: 0.03
+  sichuan: 0.03
+  jiangxi: 0.03
+  fujian: 0.02
+  overseas: 0.01
+other_hometown_total: 0.14
+
+marital_status_weights:
+  never_married: 0.86
+  divorced: 0.13
+  widowed: 0.01
+has_children_rate:                  # 按婚姻状况
+  never_married: 0.01
+  divorced: 0.4
+  widowed: 0.4
+
+relationship_goal_weights:
+  open_to_meet: 0.2
+  long_term: 0.5
+  marriage: 0.3
+
+option_weights:                     # 其余非必填字段（出现时）的取值分布
+  wants_children: {"yes": 0.55, "no": 0.15, open: 0.30}
+  has_pet: {true: 0.25, false: 0.75}
+  accepts_pets: {true: 0.7, false: 0.3}
+  has_property: {true: 0.45, false: 0.55}
+  has_car: {true: 0.45, false: 0.55}
+  smoking: {never: 0.75, occasionally: 0.17, regularly: 0.08}
+  drinking: {never: 0.35, socially: 0.55, regularly: 0.10}
+  hukou: {shanghai: 0.5, other: 0.5}
+  religion: {none: 0.85, buddhism: 0.08, christianity: 0.04, islam: 0.01, taoism: 0.01, other: 0.01}
+  sleep_schedule: {early: 0.25, normal: 0.5, late: 0.25}
+  exercise: {rarely: 0.3, sometimes: 0.45, often: 0.25}
+interests_count: {min: 2, max: 6}
+
+# 每人的偏好数量
+hard_count_weights: {1: 0.30, 2: 0.35, 3: 0.25, 4: 0.10}
+soft_count_weights: {0: 0.10, 1: 0.15, 2: 0.25, 3: 0.25, 4: 0.15, 5: 0.10}
+rule_rate: 0.15                     # 带条件规则的人
+
+# 硬条件模板的抽取权重，按性别（模板不适用于本人时跳过，见 generator.py）
+hard_template_weights:
+  female: {age: 0.30, height_min: 0.22, education_min: 0.12, never_married: 0.08, no_children: 0.08,
+           district_near: 0.05, no_smoking: 0.06, income_min: 0.05, goal_compatible: 0.04}
+  male:   {age: 0.34, height_max: 0.06, education_min: 0.08, never_married: 0.10, no_children: 0.12,
+           district_near: 0.08, no_smoking: 0.08, goal_compatible: 0.06, accepts_pets: 0.08}
+
+soft_template_weights:
+  female: {height_min: 0.12, education_up: 0.10, interests: 0.14, exercise: 0.06, drinking: 0.06, sleep: 0.06,
+           property: 0.10, car: 0.06, hometown: 0.06, income_min: 0.10, age: 0.08, wants_children: 0.06}
+  male:   {height_max: 0.06, education_up: 0.08, interests: 0.16, exercise: 0.08, drinking: 0.08, sleep: 0.08,
+           hometown: 0.08, age: 0.12, weight_max: 0.08, wants_children: 0.08, no_smoking: 0.10}
+
+# 偏好的具体数值（相对本人）
+age_pref:                           # 年龄范围围绕本人年龄
+  female: {below: [1, 3], above: [3, 7]}
+  male:   {below: [4, 9], above: [1, 3]}
+  floor: 20
+height_min_pref:                    # 女性对身高的下限不低于本人身高
+  above_own: [3, 12]
+  round_to: 5
+height_max_pref:                    # 男性希望对方不比自己高太多
+  above_own: [0, 5]
+income_min_pref:                    # 对收入的下限相对本人收入
+  ratio: [0.5, 1.2]
+  floor: 10
+  round_to: 5
+weight_max_pref:
+  ratio_of_typical: [1.0, 1.15]     # 相对女性平均体重（由身高 165 推算）
+rule_templates:                     # 条件规则模板的抽取权重及其参数
+  weights: {relax_age_assets: 0.35, relax_age_income: 0.2, waive_education_income: 0.15,
+            downgrade_height_property: 0.2, waive_district_car: 0.1}
+  assets_threshold: [500, 1000, 2000]
+  income_threshold: [60, 80, 100]
+  age_relax_years: [6, 12]
+
+# 文字描述的片段
+nickname_parts:
+  prefix: [小, 阿, 大, ""]
+  core: [林, 鱼, 桃, 南, 木, 橙, 柚, 七, 安, 夏, 舟, 白, 墨, 一, 糖, 米, 叶, 风, 星, 禾]
+  suffix: ["", 子, 同学, 酱, 仔]
+personality: [慢热，熟了以后话很多, 性格开朗，朋友说我很好相处, 比较安静，喜欢听别人说话,
+              做事认真，有点小完美主义, 情绪稳定，不太会生气, 好奇心重，什么都想试试,
+              有点宅，但出门也能玩得很开心, 直来直去，有话就说]
+partner_traits: [情绪稳定, 有责任心, 有幽默感, 愿意沟通, 有自己的爱好, 生活规律, 上进, 真诚,
+                 懂得照顾人, 有耐心, 尊重彼此的空间, 对生活有热情]
+goal_phrases:
+  open_to_meet: 先从朋友做起，慢慢了解。
+  long_term: 希望认真谈一段长期的感情。
+  marriage: 以结婚为目的，希望遇到能一起过日子的人。

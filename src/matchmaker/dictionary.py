@@ -48,6 +48,7 @@ class FieldDef(BaseModel):
     label: str
     type: FieldType
     options: list[str] | None = None
+    option_labels: dict[str, str] | None = None   # 选项的中文名，用于展示
     min: float | None = None
     max: float | None = None
     tolerance: float | None = None          # 绝对容差
@@ -84,6 +85,24 @@ class FieldDictionary:
         except (KeyError, TypeError):
             raise DictionaryError(f"字段 {key} 没有选项 {option!r}") from None
 
+    def option_label(self, key: str, option: str) -> str:
+        """选项的中文名；没有中文名时原样返回选项。"""
+        labels = self.get(key).option_labels or {}
+        return labels.get(option, str(option))
+
+    def display(self, key: str, value: object) -> str:
+        """把某个字段的值写成给人看的中文。"""
+        field = self.get(key)
+        if isinstance(value, bool):
+            return "是" if value else "否"
+        if isinstance(value, list):
+            return "、".join(self.display(key, v) for v in value)
+        if field.options:
+            return self.option_label(key, value)  # type: ignore[arg-type]
+        if isinstance(value, float) and value.is_integer():
+            return str(int(value))
+        return str(value)
+
     def __contains__(self, key: object) -> bool:
         return key in self.fields
 
@@ -99,6 +118,10 @@ def _check_field(f: FieldDef, all_fields: dict[str, FieldDef]) -> list[str]:
             errors.append(f"字段 {f.key} 的 options 必须都是字符串")
     elif f.options is not None:
         errors.append(f"字段 {f.key}（{f.type.value}）不应有 options")
+    if f.option_labels is not None:
+        unknown = set(f.option_labels) - set(f.options or [])
+        if unknown:
+            errors.append(f"字段 {f.key} 的 option_labels 里有不存在的选项：{sorted(unknown)}")
     if f.type is not FieldType.NUMBER and (f.min is not None or f.max is not None):
         errors.append(f"字段 {f.key} 不是数值，不应有 min/max")
     if f.min is not None and f.max is not None and f.min > f.max:
