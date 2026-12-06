@@ -35,6 +35,7 @@ METRIC_NAMES = {
     "concentration": "集中度（基尼系数）",
     "scored_pairs": "通过硬条件的配对数",
     "assigned_pairs": "分配后的配对数",
+    "invalid_profiles": "格式不合法、被排除的档案数",
 }
 
 
@@ -55,6 +56,8 @@ def format_report(report: MatchingReport, pool_size: int) -> str:
         else:
             shown = str(value)
         lines.append(_pad(METRIC_NAMES.get(key, key), 26) + shown)
+    if report.invalid_profiles:
+        lines.append("被排除的档案：" + "、".join(report.invalid_profiles))
     return "\n".join(lines)
 
 

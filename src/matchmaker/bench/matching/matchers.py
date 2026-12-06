@@ -10,7 +10,7 @@ from typing import Protocol, Sequence
 from matchmaker.dictionary import FieldDictionary
 from matchmaker.evaluate import hard_filter
 from matchmaker.params import Params
-from matchmaker.profile import Profile
+from matchmaker.profile import Profile, validate_profile
 
 
 @dataclass(frozen=True)
@@ -52,6 +52,18 @@ def ordered_pair(x: str, y: str) -> tuple[str, str]:
     return (x, y) if x < y else (y, x)
 
 
+def split_valid(pool: Sequence[Profile], dictionary: FieldDictionary, as_of: date) -> tuple[list[Profile], list[str]]:
+    """PRD 9.5：参与匹配的档案必须先通过格式校验。返回 (通过校验的档案, 不通过的用户 id，已排序)。"""
+    valid: list[Profile] = []
+    invalid: list[str] = []
+    for p in pool:
+        if validate_profile(p, dictionary, as_of):
+            invalid.append(p.user_id)
+        else:
+            valid.append(p)
+    return valid, sorted(invalid)
+
+
 def assign_by_capacity(pairs: Sequence[ScoredPair], capacity: int) -> list[ScoredPair]:
     """按 (mutual 降序, a_id, b_id) 依次处理，双方已分配数都小于 capacity 才成立。"""
     used: Counter[str] = Counter()
@@ -65,7 +77,7 @@ def assign_by_capacity(pairs: Sequence[ScoredPair], capacity: int) -> list[Score
 
 
 class HardFilterOnlyMatcher:
-    """基线：通过硬条件的配对分数都是 1.0；分配时同分按用户编号。"""
+    """基线：通过硬条件的配对分数都是 1.0；分配时同分按用户编号。格式校验不通过的档案不参与配对。"""
     name = "hard_filter_only"
 
     def __init__(self, dictionary: FieldDictionary, params: Params):
@@ -73,7 +85,8 @@ class HardFilterOnlyMatcher:
         self.params = params
 
     def score_pairs(self, pool: Sequence[Profile], as_of: date) -> list[ScoredPair]:
-        people = sorted(pool, key=lambda p: p.user_id)
+        valid, _ = split_valid(pool, self.dictionary, as_of)
+        people = sorted(valid, key=lambda p: p.user_id)
         pairs: list[ScoredPair] = []
         for i, a in enumerate(people):
             for b in people[i + 1:]:

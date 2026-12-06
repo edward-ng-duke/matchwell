@@ -154,6 +154,29 @@ def test_assign_order_is_by_score_then_ids():
     assert [(p.a_id, p.b_id) for p in assigned] == [("a", "y"), ("b", "x")]
 
 
+def _bad_profile_pool():
+    # 女方的硬条件值类型不对（字符串当数字）：判断时是 UNKNOWN，会被放行，等于硬条件失效
+    bad = in_pool("w_bad", preferences=[{"id": "p1", "field": "height_cm", "op": ">=", "value": "190",
+                                         "strength": "hard"}])
+    good = in_pool("w_ok")
+    man = in_pool("m", facts={"gender": "male", "height_cm": 170})
+    return [bad, good, man]
+
+
+def test_invalid_profiles_do_not_take_part_in_matching():
+    pool = _bad_profile_pool()
+    m = HardFilterOnlyMatcher(D, Params())
+    assert [(p.a_id, p.b_id) for p in m.score_pairs(pool, AS_OF)] == [("m", "w_ok")]
+    assert [(p.a_id, p.b_id) for p in m.assign(pool, AS_OF)] == [("m", "w_ok")]
+
+
+def test_report_lists_excluded_invalid_profiles():
+    r = run(_bad_profile_pool(), HardFilterOnlyMatcher(D, Params()), {}, D, AS_OF)
+    assert r.metrics["invalid_profiles"] == 1 and r.invalid_profiles == ["w_bad"]
+    r = run(list(_pool(60, 11)), HardFilterOnlyMatcher(D, Params()), {}, D, AS_OF)
+    assert r.metrics["invalid_profiles"] == 0 and r.invalid_profiles == []
+
+
 def test_hard_violations_detects_a_bad_pair():
     w = in_pool("w", preferences=[{"id": "p1", "field": "height_cm", "op": ">=", "value": 180, "strength": "hard"}])
     m = in_pool("m", facts={"gender": "male", "height_cm": 170})
