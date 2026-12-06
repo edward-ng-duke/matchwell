@@ -36,3 +36,19 @@ __all__ = [
     "METRICS", "THRESHOLDS", "TRAP_HITS_MAX", "ExtractionReport", "score", "run",
     "IntakeReplayExtractor", "MeteredChatModel",
 ]
+
+# 放在最后：dynamic 依赖 intake 引擎。多模型对比在 matchmaker.bench.extraction.compare（命令行模块，不在这里导入，
+# 以免 python -m 运行它时被重复导入）
+from matchmaker.bench.extraction.dynamic import (  # noqa: E402
+    STYLES,
+    DynamicReport,
+    DynamicResult,
+    Persona,
+    SimulatedUser,
+    make_personas,
+    persona_case,
+    run_dynamic,
+)
+
+__all__ += ["STYLES", "DynamicReport", "DynamicResult", "Persona", "SimulatedUser", "make_personas",
+            "persona_case", "run_dynamic"]
