@@ -69,12 +69,15 @@ class CustomCheck(_Model):
     id: str
     question: str
     quote: str = ""
+    confirmed: bool = True      # 个人 agent 新增的写成 False，用户确认后才算数（和事实一样，旧数据视为已确认）
 
 
 class ExtraFact(_Model):
     topic: str
     answer: str
     visibility: Visibility = Visibility.SAYABLE
+    quote: str = ""
+    confirmed: bool = True      # 个人 agent 新增或改动的写成 False，确认前只用于匹配
 
 
 class Texts(_Model):
@@ -305,6 +308,7 @@ def pool_entry_gaps(profile: Profile, dictionary: FieldDictionary, photo_count: 
             gaps.append(key)
     gaps.extend(p.id for p in profile.preferences if not p.confirmed)
     gaps.extend(r.id for r in profile.rules if not r.confirmed)
+    gaps.extend(c.id for c in profile.custom_checks if not c.confirmed)
     if not profile.texts.self_description.strip():
         gaps.append("self_description")
     if not profile.texts.ideal_partner.strip():

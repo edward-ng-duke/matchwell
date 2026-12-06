@@ -106,7 +106,8 @@ def test_categories_and_thresholds_match_prd():
 def test_gold_echo_scores_perfect():
     cases = [case()]; r = run(cases, GoldEchoExtractor(cases), D)
     assert perfect(r) and all(r.passed.values())
-    assert set(r.metrics) == {*THRESHOLDS, "trap_hits"} and set(r.passed) == set(r.metrics)
+    assert set(r.metrics) == {*THRESHOLDS, "trap_hits", "unsupported_content"}
+    assert set(r.passed) == {*THRESHOLDS, "trap_hits"}
     assert r.failed_cases == [] and r.by_category["explicit"] == r.metrics
 
 
