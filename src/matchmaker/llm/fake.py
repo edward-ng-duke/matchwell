@@ -13,8 +13,10 @@ from matchmaker.llm.base import ChatMessage
 class FakeChatModel:
     """按顺序返回预先给定的回复，或者用一个函数根据消息生成回复。"""
 
-    def __init__(self, responses: list[str] | Callable[[list[ChatMessage]], str], name="fake"):
+    def __init__(self, responses: list[str] | Callable[[list[ChatMessage]], str], name="fake",
+                 *, allow_profile_data: bool = False):
         self.name = name
+        self.allow_profile_data = allow_profile_data
         self._responses = responses if callable(responses) else list(responses)
         self._index = 0
         self.calls: list[dict] = []

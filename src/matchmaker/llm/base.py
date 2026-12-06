@@ -13,6 +13,7 @@ class ChatMessage(TypedDict):
 
 class ChatModel(Protocol):
     name: str
+    allow_profile_data: bool
 
     def chat(self, messages: list[ChatMessage], *, json_mode: bool = False, temperature: float = 0.0) -> str: ...
 

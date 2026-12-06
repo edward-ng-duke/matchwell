@@ -30,14 +30,19 @@ def _entry(kind: str, name: str, path: Path) -> dict[str, Any]:
     return entry
 
 
-def get_chat_model(name: str, path: Path = DEFAULT_MODELS_PATH) -> ChatModel:
+def get_chat_model(name: str, path: Path = DEFAULT_MODELS_PATH, *, require_profile_data: bool = False) -> ChatModel:
     entry = _entry("chat", name, path)
+    allowed = entry.get("allow_profile_data", False)
+    if not isinstance(allowed, bool):
+        raise ValueError(f"模型 {name} 的 allow_profile_data 必须是布尔值")
+    if require_profile_data and not allowed:
+        raise ValueError(f"模型 {name} 必须设置 allow_profile_data: true 才能用于精排")
     provider = entry.get("provider")
     if provider == "fake":
         # 假模型没有预设回复；测试里需要回复时直接构造 FakeChatModel
-        return FakeChatModel([], name=name)
+        return FakeChatModel([], name=name, allow_profile_data=allowed)
     if provider == "openai_compat":
-        return OpenAICompatChatModel(name=name, **{k: entry[k] for k in _COMPAT_KEYS})
+        return OpenAICompatChatModel(name=name, allow_profile_data=allowed, **{k: entry[k] for k in _COMPAT_KEYS})
     raise ValueError(f"模型 {name} 的 provider {provider!r} 不受支持")
 
 

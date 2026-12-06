@@ -3,35 +3,49 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Annotated
 
 import yaml
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, NonNegativeInt, PositiveInt
 
 from matchmaker.paths import CONFIG_DIR
 
 DEFAULT_PARAMS_PATH = CONFIG_DIR / "params.yaml"
+UnitInterval = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
 
 
 class Params(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)   # 引擎按参数缓存结果，参数不能原地修改
 
-    max_active_matches: int = 3;        decision_hours: int = 48
-    owner_answer_hours: int = 24;       rematch_cooldown_days: int = 30
-    max_pairings_per_pair: int = 2;     alpha: float = 0.7
-    min_mutual_score: float = 0.6;      unknown_hard_penalty: float = 0.1
-    unknown_hard_penalty_floor: float = 0.5
-    wait_bonus_per_day: float = 0.01;   wait_bonus_cap: float = 0.1
-    pool_small_threshold: int = 10;     agent_turn_cap: int = 12
-    llm_rerank_enabled: bool = False;   llm_rerank_top_k: int = 20;  llm_rerank_beta: float = 0.5
-    min_pool_per_gender: int = 100
-    reliability_initial: float = 1.0;   reliability_min: float = 0.5
-    reliability_penalty: float = 0.1;   reliability_reward: float = 0.05
-    declined_soft_satisfaction: float = 0.25
-    unknown_soft_satisfaction: float = 0.5
-    ordered_enum_near_satisfaction: float = 0.5
-    semantic_reference_max_samples: int = 200_000
-    schedule_availability_hours: int = 48;  schedule_confirm_hours: int = 24
-    self_arranged_feedback_days: int = 7;   feedback_answer_hours: int = 72
+    max_active_matches: PositiveInt = 3
+    decision_hours: PositiveInt = 48
+    owner_answer_hours: PositiveInt = 24
+    rematch_cooldown_days: NonNegativeInt = 30
+    max_pairings_per_pair: PositiveInt = 2
+    alpha: UnitInterval = 0.7
+    min_mutual_score: UnitInterval = 0.6
+    unknown_hard_penalty: UnitInterval = 0.1
+    unknown_hard_penalty_floor: UnitInterval = 0.5
+    wait_bonus_per_day: UnitInterval = 0.01
+    wait_bonus_cap: UnitInterval = 0.1
+    pool_small_threshold: NonNegativeInt = 10
+    agent_turn_cap: PositiveInt = 12
+    llm_rerank_enabled: bool = False
+    llm_rerank_top_k: NonNegativeInt = 20
+    llm_rerank_beta: UnitInterval = 0.5
+    min_pool_per_gender: NonNegativeInt = 100
+    reliability_initial: UnitInterval = 1.0
+    reliability_min: UnitInterval = 0.5
+    reliability_penalty: UnitInterval = 0.1
+    reliability_reward: UnitInterval = 0.05
+    declined_soft_satisfaction: UnitInterval = 0.25
+    unknown_soft_satisfaction: UnitInterval = 0.5
+    ordered_enum_near_satisfaction: UnitInterval = 0.5
+    semantic_reference_max_samples: PositiveInt = 200_000
+    schedule_availability_hours: PositiveInt = 48
+    schedule_confirm_hours: PositiveInt = 24
+    self_arranged_feedback_days: NonNegativeInt = 7
+    feedback_answer_hours: PositiveInt = 72
 
 
 def load_params(path: Path | None = None) -> Params:

@@ -123,14 +123,25 @@ def test_cli_traits_vectors_need_traits_file(tmp_path):
                   "--as-of", "2026-12-06", "--out", str(tmp_path / "r.json")])
 
 
-def test_cli_rerank_model_enables_variant_c(tmp_path):
+@pytest.fixture
+def approved_fake_config(tmp_path):
+    path = tmp_path / "models.yaml"
+    path.write_text("chat:\n  fake: {provider: fake, allow_profile_data: true}\n", encoding="utf-8")
+    return path
+
+
+def test_cli_rerank_model_all_fallbacks_uses_engine_b(tmp_path, approved_fake_config):
     out = tmp_path / "r.json"
-    # models.yaml 里的 fake 聊天模型没有预设回复，每次调用都失败：所有配对保留原分数，但精排已打开
+    # 这个已显式授权的 fake 没有预设回复，所以所有尝试都回退。
     assert cli_main(["--matcher", "engine", "--vectors", "fake", "--rerank-model", "fake",
+                     "--models", str(approved_fake_config),
                      "--pool", str(POOLS_DIR / "launch.json"), "--as-of", "2026-12-06", "--out", str(out)]) == 0
     report = _report(out)
-    assert report["matcher"] == "engine-C"
-    assert report["metrics"]["hard_violations"] == 0
+    assert report["matcher"] == "engine-B"
+    metrics = report["metrics"]
+    assert metrics["hard_violations"] == 0
+    assert metrics["rerank_attempts"] == metrics["rerank_fallbacks"] > 0
+    assert metrics["rerank_successes"] == 0
 
 
 def _grid_inputs():
@@ -208,8 +219,8 @@ def test_tune_cli_writes_json_and_prints_table(tmp_path, capsys):
     assert json.loads(out2.read_text(encoding="utf-8"))["rows"] == json.loads(out3.read_text(encoding="utf-8"))["rows"]
 
 
-def test_cli_rerank_without_vectors_is_not_variant_c(tmp_path):
+def test_cli_rerank_without_vectors_is_not_variant_c(tmp_path, approved_fake_config):
     out = tmp_path / "r.json"
-    assert cli_main(["--matcher", "engine", "--rerank-model", "fake",
+    assert cli_main(["--matcher", "engine", "--rerank-model", "fake", "--models", str(approved_fake_config),
                      "--pool", str(POOLS_DIR / "launch.json"), "--as-of", "2026-12-06", "--out", str(out)]) == 0
-    assert _report(out)["matcher"] == "engine-A+rerank"
+    assert _report(out)["matcher"] == "engine-A"

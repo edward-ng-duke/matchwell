@@ -199,14 +199,14 @@ def _reference(pool, vectors, ctx, p):
         nu, nv = math.sqrt(sum(x * x for x in u)), math.sqrt(sum(x * x for x in v))
         return 0.0 if nu == 0 or nv == 0 else sum(x * y for x, y in zip(u, v)) / (nu * nv)
 
-    ref = sorted(cos(vectors[o.user_id].want_vec, vectors[t.user_id].self_vec)
+    ref = sorted(round(cos(vectors[o.user_id].want_vec, vectors[t.user_id].self_vec), 9)
                  for o in valid for t in valid
                  if o.user_id != t.user_id and o.user_id in vectors and t.user_id in vectors and opposite(o, t))
 
     def semantic(o, t):
         if o not in vectors or t not in vectors:
             return None
-        r = cos(vectors[o].want_vec, vectors[t].self_vec)
+        r = round(cos(vectors[o].want_vec, vectors[t].self_vec), 9)
         return (sum(x < r for x in ref) + 0.5 * sum(x == r for x in ref)) / len(ref) if ref else 0.5
 
     def slots(u):
@@ -246,8 +246,8 @@ def _reference(pool, vectors, ctx, p):
         return min(p.wait_bonus_cap, max(0, ctx.waiting_days.get(u, 0)) * p.wait_bonus_per_day)
 
     ranked = sorted(((m * min(rel(a), rel(b)) + max(bonus(a), bonus(b)), a, b)
-                     for (a, b), m in mutual.items() if m >= p.min_mutual_score),
-                    key=lambda x: (-x[0], x[1], x[2]))
+                     for (a, b), m in mutual.items() if round(m, 9) >= round(p.min_mutual_score, 9)),
+                    key=lambda x: (-round(x[0], 9), x[1], x[2]))
     used: dict[str, int] = {}
     assigned = []
     for _, a, b in ranked:

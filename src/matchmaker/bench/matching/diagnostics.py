@@ -7,16 +7,18 @@
 from __future__ import annotations
 
 import math
+from statistics import StatisticsError, correlation
 from typing import Mapping, Sequence
 
 from matchmaker.bench.matching.matchers import ScoredPair
 from matchmaker.matching.semantic import UserVectors, cosine
+from matchmaker.score_precision import quantize_score
 
 Traits = Mapping[str, Mapping[str, float]]        # {"self": {维度: 取值}, "wanted": {维度: 取值}}
 
 
 def _vec(values: Mapping[str, float]) -> tuple[float, ...]:
-    return tuple(float(values[k]) for k in sorted(values))
+    return tuple(values[k] for k in sorted(values))
 
 
 def trait_vectors(traits: Mapping[str, Traits]) -> dict[str, UserVectors]:
@@ -37,15 +39,12 @@ def pearson(xs: Sequence[float], ys: Sequence[float]) -> float | None:
     if len(xs) != len(ys):
         raise ValueError("两组数的个数不同")
     n = len(xs)
-    if n < 3:
+    if n < 3 or all(x == xs[0] for x in xs) or all(y == ys[0] for y in ys):
         return None
-    mx, my = sum(xs) / n, sum(ys) / n
-    sxy = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
-    sxx = sum((x - mx) ** 2 for x in xs)
-    syy = sum((y - my) ** 2 for y in ys)
-    if sxx <= 0 or syy <= 0:
+    try:
+        return correlation(xs, ys)
+    except StatisticsError:
         return None
-    return sxy / math.sqrt(sxx * syy)
 
 
 def trait_agreement(scored: Sequence[ScoredPair], traits: Mapping[str, Traits]) -> float | None:
@@ -53,8 +52,8 @@ def trait_agreement(scored: Sequence[ScoredPair], traits: Mapping[str, Traits]) 
     xs: list[float] = []
     ys: list[float] = []
     for p in scored:
-        if p.a_id in traits and p.b_id in traits:
-            xs.append(p.mutual)
+        if p.a_id in traits and p.b_id in traits and math.isfinite(p.mutual):
+            xs.append(quantize_score(p.mutual))
             ys.append(trait_compatibility(p.a_id, p.b_id, traits))
     return pearson(xs, ys)
 
@@ -84,4 +83,4 @@ def benchmark_vectors(option: str | None, pool, pool_path) -> dict[str, UserVect
         if not path.exists():
             raise FileNotFoundError(f"--vectors traits 需要池子旁边的特征文件 {path}，但它不存在")
         return trait_vectors(load_traits(path))
-    return load_vectors(Path(option))
+    return load_vectors(Path(option), pool)

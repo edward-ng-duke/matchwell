@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Mapping, Sequence
@@ -29,6 +30,7 @@ from matchmaker.bench.matching.metrics import (
 from matchmaker.dictionary import FieldDictionary
 from matchmaker.params import Params
 from matchmaker.profile import Profile
+from matchmaker.score_precision import quantize_score
 
 
 @dataclass
@@ -51,14 +53,21 @@ def run(pool: Sequence[Profile], matcher: Matcher, labels: Labels, dictionary: F
     """
     # 延迟导入：diagnostics 依赖 matchmaker.matching，而 matchmaker.matching 又依赖本包的子模块
     from matchmaker.bench.matching.diagnostics import trait_agreement
+    from matchmaker.matching.engine import MatchEngine
 
     _, invalid = split_valid(pool, dictionary, as_of)
-    scored = matcher.score_pairs(pool, as_of)
-    assigned = matcher.assign(pool, as_of)
+    rerank_metrics = {"rerank_attempts": 0, "rerank_successes": 0, "rerank_fallbacks": 0}
+    if isinstance(matcher, MatchEngine):
+        scored, assigned, matcher_name, rerank_metrics = matcher.score_and_assign(pool, as_of)
+    else:
+        scored = matcher.score_pairs(pool, as_of)
+        assigned = matcher.assign(pool, as_of)
+        matcher_name = getattr(matcher, "name", type(matcher).__name__)
     # 硬条件违反数同时检查打分的配对和分配后的配对
     checked = {(p.a_id, p.b_id): p for p in [*scored, *assigned]}
     params = getattr(matcher, "params", None)
-    threshold = (params if isinstance(params, Params) else Params()).min_mutual_score
+    threshold = quantize_score((params if isinstance(params, Params) else Params()).min_mutual_score)
+    mutual_scores = [quantize_score(p.mutual) for p in scored if math.isfinite(p.mutual)]
     metrics: dict[str, float | None] = {
         "hard_violations": hard_violations(list(checked.values()), pool, dictionary, as_of),
         "precision_at_3": precision_at_3(scored, labels),
@@ -69,11 +78,12 @@ def run(pool: Sequence[Profile], matcher: Matcher, labels: Labels, dictionary: F
         "assigned_pairs": len(assigned),
         "invalid_profiles": len(invalid),
         "trait_agreement": trait_agreement(scored, traits) if traits else None,
-        "mean_mutual": sum(p.mutual for p in scored) / len(scored) if scored else None,
-        "pairs_above_threshold": sum(p.mutual >= threshold for p in scored),
+        "mean_mutual": sum(mutual_scores) / len(mutual_scores) if mutual_scores else None,
+        "pairs_above_threshold": sum(score >= threshold for score in mutual_scores),
+        **rerank_metrics,
         **(dict(pool_stats) if pool_stats is not None else candidate_stats(pool, dictionary, as_of)),
     }
-    return MatchingReport(matcher=getattr(matcher, "name", type(matcher).__name__), metrics=metrics,
+    return MatchingReport(matcher=matcher_name, metrics=metrics,
                           labeled_pairs=sum(len(v) for v in labels.values()), invalid_profiles=invalid)
 
 

@@ -26,7 +26,7 @@ def man(birth_year, assets=None):                     # assets: 数字、"declin
 
 
 @pytest.mark.parametrize("birth_year, assets, passed, outcome, rule, pending", [
-    (1978, 1200, False, Tri.UNSAT,   None, ()),               # 48 岁，资产 1200 万：规则生效后仍不满足，并列取原样
+    (1978, 1200, False, Tri.UNSAT,   "r1", ()),               # 48 岁，资产 1200 万：并列取已生效的规则，仍不满足
     (1984, 1200, True,  Tri.SAT,     "r1", ()),               # 42 岁，资产 1200 万
     (1984, 500,  False, Tri.UNSAT,   None, ()),               # 42 岁，资产 500 万
     (1984, "declined", False, Tri.UNSAT, None, ()),           # 42 岁，拒绝回答资产
@@ -92,14 +92,14 @@ def test_rule_with_multiple_when_needs_all():
 
 def test_unknown_trigger_with_unknown_new_condition_ties_with_original():
     # 偏好对身高有要求，规则在资产未知时"可能生效"，生效后的身高条件也未知。
-    # 两个候选都是 (UNKNOWN, UNKNOWN)，并列时原样优先，所以只需要问身高。
+    # 两个候选都是 (UNKNOWN, UNKNOWN)，合并触发条件和身高的待确认字段。
     prefs = [{"id": "p1", "field": "height_cm", "op": ">=", "value": 180, "strength": "hard"}]
     rule = {"id": "r1", "when": [{"field": "assets_wan", "op": ">=", "value": 1000}],
             "then": {"target": "p1", "action": "replace", "value": 170}}
     m = man(1990); del m.facts["height_cm"]
     d = evaluate_direction(woman([rule], prefs), m, D, AS_OF)
     assert d.passed and d.results[0].outcome is Tri.UNKNOWN
-    assert d.results[0].pending_fields == ("height_cm",) and d.results[0].applied_rule_id is None
+    assert d.results[0].pending_fields == ("assets_wan", "height_cm") and d.results[0].applied_rule_id is None
 
 
 def test_unknown_trigger_that_would_not_help_is_not_a_candidate():

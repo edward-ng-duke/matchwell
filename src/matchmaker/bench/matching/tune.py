@@ -58,7 +58,7 @@ def grid(pools: Mapping[str, Sequence[Profile]], vectors: Mapping[str, VectorSto
         engine = MatchEngine(dictionary, base, vectors=vectors.get(name))
         for alpha in alphas:
             for threshold in thresholds:
-                params = base.model_copy(update={"alpha": alpha, "min_mutual_score": threshold})
+                params = Params.model_validate({**base.model_dump(), "alpha": alpha, "min_mutual_score": threshold})
                 report = run(pool, engine.with_params(params), labels.get(name, {}), dictionary, as_of,
                              traits=traits.get(name), pool_stats=stats)
                 rows.append(TuningRow(name, alpha, threshold, report.metrics))

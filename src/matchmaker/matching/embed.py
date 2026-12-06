@@ -2,31 +2,45 @@
 
 命令行：python -m matchmaker.matching.embed --pool <池子> --model <models.yaml 里的向量模型名> --out <路径>
 
-向量文件是 JSON：{"model": 名字, "dim": 维度, "vectors": {用户 id: {"self": [...], "want": [...]}}}
+向量文件是 JSON，包含格式版本、模型名、维度和每个用户的两段向量及其源文本 SHA-256。
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
-import math
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Mapping, Sequence
 
 from matchmaker.llm import DEFAULT_MODELS_PATH, EmbeddingModel, get_embedding_model
 from matchmaker.matching.semantic import UserVectors, VectorError
 from matchmaker.profile import Profile
 
 BATCH_SIZE = 64
+FORMAT_VERSION = 2
+
+
+def _source_hashes(profile: Profile) -> tuple[str, str]:
+    return (
+        hashlib.sha256(profile.texts.self_description.encode("utf-8")).hexdigest(),
+        hashlib.sha256(profile.texts.ideal_partner.encode("utf-8")).hexdigest(),
+    )
 
 
 def embed_pool(pool: Sequence[Profile], model: EmbeddingModel) -> dict[str, UserVectors]:
     """对每个用户把 self_description 和 ideal_partner 分别算向量。两段文字有任何一段为空的用户不出现在结果里。
     按用户 id 的顺序分批调用 model.embed，每批不超过 64 条。"""
-    users = sorted((p for p in pool if p.texts.self_description.strip() and p.texts.ideal_partner.strip()),
-                   key=lambda p: p.user_id)
+    sources: list[tuple[str, tuple[str, str]]] = []
     texts: list[str] = []
-    for p in users:
+    for p in sorted(pool, key=lambda p: p.user_id):
+        if not p.texts.self_description.strip() or not p.texts.ideal_partner.strip():
+            continue
+        try:
+            hashes = _source_hashes(p)
+        except UnicodeEncodeError:
+            continue
+        sources.append((p.user_id, hashes))
         texts += [p.texts.self_description, p.texts.ideal_partner]
     vecs: list[list[float]] = []
     for start in range(0, len(texts), BATCH_SIZE):
@@ -35,8 +49,8 @@ def embed_pool(pool: Sequence[Profile], model: EmbeddingModel) -> dict[str, User
         if len(out) != len(batch):
             raise VectorError(f"向量模型 {model.name} 对 {len(batch)} 条文字返回了 {len(out)} 个向量")
         vecs += out
-    result = {p.user_id: UserVectors(tuple(map(float, vecs[2 * i])), tuple(map(float, vecs[2 * i + 1])))
-              for i, p in enumerate(users)}
+    result = {uid: UserVectors(tuple(vecs[2 * i]), tuple(vecs[2 * i + 1]), hashes)
+              for i, (uid, hashes) in enumerate(sources)}
     _check_dims(result)
     return result
 
@@ -55,43 +69,64 @@ def _check_dims(vectors: Mapping[str, UserVectors], dim: int | None = None) -> i
 
 def save_vectors(vectors: Mapping[str, UserVectors], path: Path, *, model_name: str) -> None:
     dim = _check_dims(vectors)
-    data = {
-        "model": model_name,
-        "dim": dim or 0,
-        "vectors": {uid: {"self": list(vectors[uid].self_vec), "want": list(vectors[uid].want_vec)}
-                    for uid in sorted(vectors)},
-    }
+    entries = {}
+    for uid, vectors_for_user in sorted(vectors.items()):
+        if vectors_for_user.source_hashes is None:
+            raise VectorError(f"用户 {uid} 的向量缺少源文本指纹，请重新生成")
+        self_hash, want_hash = vectors_for_user.source_hashes
+        entries[uid] = {"self": vectors_for_user.self_vec, "want": vectors_for_user.want_vec,
+                        "self_sha256": self_hash, "want_sha256": want_hash}
+    data = {"format_version": FORMAT_VERSION, "model": model_name, "dim": dim or 0, "vectors": entries}
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def _vector(raw: Any, uid: str, part: str) -> tuple[float, ...]:
-    if not isinstance(raw, list) or not all(
-            isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) for x in raw):
-        raise VectorError(f"用户 {uid} 的 {part} 向量必须是有限数字的列表")
-    return tuple(float(x) for x in raw)
-
-
-def load_vectors(path: Path) -> dict[str, UserVectors]:
-    """读取向量文件。缺字段、不是数字、维度与 dim 或彼此不一致时抛 VectorError，并指出是哪个用户。"""
+def load_vectors(path: Path, pool: Sequence[Profile]) -> dict[str, UserVectors]:
+    """校验向量文件和源文本指纹，返回与当前池中档案对应的向量。"""
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
     except ValueError as e:
         raise VectorError(f"{path} 不是合法的 JSON：{e}") from None
     if not isinstance(data, dict) or not isinstance(data.get("vectors"), dict):
         raise VectorError(f"{path} 必须是包含 vectors 映射的 JSON 对象")
+    if data.get("format_version") != FORMAT_VERSION:
+        raise VectorError(f"{path} 的向量文件格式不支持源文本指纹，请重新生成")
+    if not isinstance(data.get("model"), str) or not data["model"].strip():
+        raise VectorError(f"{path} 缺少向量模型标识")
     result: dict[str, UserVectors] = {}
-    for uid, entry in data["vectors"].items():
-        if not isinstance(entry, dict) or "self" not in entry or "want" not in entry:
-            raise VectorError(f"{path}：用户 {uid} 必须同时有 self 和 want 两个向量")
-        result[uid] = UserVectors(_vector(entry["self"], uid, "self"), _vector(entry["want"], uid, "want"))
+    entries = data["vectors"]
     dim = data.get("dim")
-    try:
-        _check_dims(result, dim if isinstance(dim, int) and dim > 0 else None)
-    except VectorError as e:
-        raise VectorError(f"{path}：{e}") from None
-    return result
+    if type(dim) is not int or dim < 0 or (entries and dim == 0):
+        raise VectorError(f"{path} 的向量维度 dim 不合法")
+    for uid, entry in entries.items():
+        if not isinstance(entry, dict) or not all(isinstance(entry.get(part), list) for part in ("self", "want")):
+            raise VectorError(f"{path}：用户 {uid} 必须同时有 self 和 want 两个向量列表")
+        hashes = (entry.get("self_sha256"), entry.get("want_sha256"))
+        if not all(isinstance(h, str) and len(h) == 64 for h in hashes):
+            raise VectorError(f"{path}：用户 {uid} 缺少有效的源文本指纹，请重新生成")
+        try:
+            result[uid] = UserVectors(tuple(entry["self"]), tuple(entry["want"]), hashes)
+        except VectorError as err:
+            raise VectorError(f"{path}：用户 {uid} 的{err}") from None
+    _check_dims(result, dim)
+
+    matching: dict[str, UserVectors] = {}
+    for profile in pool:
+        vectors_for_user = result.get(profile.user_id)
+        if vectors_for_user is None:
+            continue
+        try:
+            hashes = _source_hashes(profile)
+        except UnicodeEncodeError:
+            continue
+        if hashes == vectors_for_user.source_hashes:
+            matching[profile.user_id] = vectors_for_user
+    mismatched = len(result) - len(matching)
+    if mismatched * 2 > len(result):
+        raise VectorError(f"{path}：超过一半用户的源文本指纹与当前池子不符（{mismatched}/{len(result)}），"
+                          "请检查池子或重新生成向量")
+    return matching
 
 
 def main(argv: list[str] | None = None) -> int:

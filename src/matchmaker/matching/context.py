@@ -6,8 +6,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
+from types import MappingProxyType
 from typing import Literal, Mapping, Sequence
 
 from matchmaker.bench.matching.matchers import ordered_pair
@@ -45,6 +46,12 @@ class MatchContext:
                 h = PairHistory(max(prev.times_paired, h.times_paired), max(ends) if ends else None)
             history[key] = h
         object.__setattr__(self, "history", history)
+
+    def snapshot(self) -> "MatchContext":
+        result = replace(self)
+        for key in ("active_counts", "history", "reliability", "waiting_days"):
+            object.__setattr__(result, key, MappingProxyType(dict(getattr(result, key))))
+        return result
 
 
 ExclusionReason = Literal["not_in_pool", "same_gender", "no_capacity", "already_active",

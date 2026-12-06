@@ -128,25 +128,29 @@ def test_embed_pool_with_fake_model_and_roundtrip(tmp_path):
     save_vectors(vectors, path, model_name="fake")
     data = json.loads(path.read_text(encoding="utf-8"))
     assert (data["model"], data["dim"]) == ("fake", 6)
-    assert set(data["vectors"]["w1"]) == {"self", "want"}
-    assert load_vectors(path) == vectors
+    assert set(data["vectors"]["w1"]) == {"self", "want", "self_sha256", "want_sha256"}
+    assert load_vectors(path, pool) == vectors
 
 
 def test_load_vectors_rejects_mixed_dimensions(tmp_path):
     path = tmp_path / "v.json"
-    path.write_text(json.dumps({"model": "x", "dim": 2, "vectors": {
-        "a": {"self": [1, 0], "want": [0, 1]},
-        "b": {"self": [1, 0, 0], "want": [0, 1, 0]},
-    }}), encoding="utf-8")
+    pool = [man("a"), woman("b")]
+    save_vectors(embed_pool(pool, FakeEmbeddingModel(dim=2)), path, model_name="fake")
+    data = json.loads(path.read_text(encoding="utf-8"))
+
+    data["vectors"]["b"]["self"].append(0)
+    path.write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(VectorError, match="b"):
-        load_vectors(path)
-    path.write_text(json.dumps({"model": "x", "dim": 2, "vectors": {"a": {"self": [1, 0], "want": [0, 1, 1]}}}),
-                    encoding="utf-8")
+        load_vectors(path, pool)
+    data["vectors"]["b"]["self"].pop()
+    data["vectors"]["a"]["want"].append(0)
+    path.write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(VectorError, match="a"):
-        load_vectors(path)
-    path.write_text(json.dumps({"model": "x", "dim": 2, "vectors": {"a": {"self": [1, 0]}}}), encoding="utf-8")
+        load_vectors(path, pool)
+    del data["vectors"]["a"]["want"]
+    path.write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(VectorError):
-        load_vectors(path)
+        load_vectors(path, pool)
 
 
 def test_embed_cli_writes_file(tmp_path, capsys):
@@ -154,7 +158,7 @@ def test_embed_cli_writes_file(tmp_path, capsys):
     pool = [man("m1"), woman("w1")]
     save_pool(pool, pool_path)
     assert embed_main(["--pool", str(pool_path), "--model", "fake", "--out", str(out)]) == 0
-    vectors = load_vectors(out)
+    vectors = load_vectors(out, pool)
     assert set(vectors) == {"m1", "w1"}
     assert json.loads(out.read_text(encoding="utf-8"))["model"] == "fake"
     assert str(out) in capsys.readouterr().out

@@ -92,27 +92,28 @@ def test_other_invalid_scores_keep_original(bad):
 
 
 def test_llm_reranker_parses_score():
-    model = FakeChatModel([json.dumps({"score": 0.7, "reason": "两人生活节奏接近"}, ensure_ascii=False)])
+    model = FakeChatModel([json.dumps({"score": 0.7, "reason": "两人生活节奏接近"}, ensure_ascii=False)],
+                          allow_profile_data=True)
     assert LLMReranker(model, D, AS_OF).score(man("m1"), woman("w1")) == 0.7
     assert model.calls[0]["json_mode"] is True
 
 
 def test_llm_reranker_returns_none_on_garbage():
-    model = FakeChatModel(["不是 JSON", "还是不是", "{坏的"])
+    model = FakeChatModel(["不是 JSON", "还是不是", "{坏的"], allow_profile_data=True)
     assert LLMReranker(model, D, AS_OF).score(man("m1"), woman("w1")) is None
     assert len(model.calls) == 3
 
 
 @pytest.mark.parametrize("reply", ['{"score": 1.5, "reason": "x"}', '{"reason": "x"}', '{"score": "高", "reason": "x"}'])
 def test_llm_reranker_returns_none_on_bad_score(reply):
-    assert LLMReranker(FakeChatModel([reply]), D, AS_OF).score(man("m1"), woman("w1")) is None
+    assert LLMReranker(FakeChatModel([reply], allow_profile_data=True), D, AS_OF).score(man("m1"), woman("w1")) is None
 
 
 def test_prompt_contains_both_cards_and_no_traits():
-    model = FakeChatModel(['{"score": 0.5, "reason": "x"}'])
+    model = FakeChatModel(['{"score": 0.5, "reason": "x"}'], allow_profile_data=True)
     LLMReranker(model, D, AS_OF).score(man("m1"), woman("w1"))
     content = "\n".join(m["content"] for m in model.calls[0]["messages"])
-    assert "小王" in content and "小林" in content
+    assert "小王" not in content and "小林" not in content
     assert man("m1").texts.self_description in content
     assert "隐藏" not in content and "trait" not in content.lower()
     assert "m1" not in content and "w1" not in content          # 不把用户 id 交给模型
@@ -128,7 +129,7 @@ class HashReranker:
     def __init__(self):
         self.calls = 0
 
-    def score(self, a, b):
+    def score(self, a, b, as_of):
         self.calls += 1
         return (sum(map(ord, a.user_id + b.user_id)) % 101) / 100
 
@@ -148,8 +149,9 @@ def test_engine_c_keeps_hard_filter_and_candidate_set():
     off = MatchEngine(D, Params(), vectors=vectors).candidates(pool, AS_OF)
     reranker = HashReranker()
     e = MatchEngine(D, Params(llm_rerank_enabled=True), vectors=vectors, reranker=reranker)
-    assert e.name == "engine-C"
+    assert e.name == "engine-B"
     on = e.candidates(pool, AS_OF)
+    assert e.name == "engine-C"
     assert [(c.a_id, c.b_id) for c in on] == [(c.a_id, c.b_id) for c in off]
     assert any(c.llm_score is not None for c in on) and on != off
     assert hard_violations(e.score_pairs(pool, AS_OF), pool, D, AS_OF) == 0
@@ -159,4 +161,6 @@ def test_engine_c_keeps_hard_filter_and_candidate_set():
     e.assign(pool, AS_OF)
     assert reranker.calls == calls                              # 同一个池子不重复调用模型
     # 负责人决定：没有向量只开精排时不叫 engine-C（计划：有向量且精排生效才是 C）
-    assert MatchEngine(D, Params(llm_rerank_enabled=True), reranker=HashReranker()).name == "engine-A+rerank"
+    no_vectors = MatchEngine(D, Params(llm_rerank_enabled=True), reranker=HashReranker())
+    no_vectors.candidates([man(), woman()], AS_OF)
+    assert no_vectors.name == "engine-A+rerank"

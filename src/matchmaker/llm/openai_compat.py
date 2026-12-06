@@ -28,9 +28,11 @@ def _make_client(base_url: str, api_key: str) -> Any:
 
 
 class OpenAICompatChatModel:
-    def __init__(self, *, name: str, base_url: str, model: str, api_key_env: str, client: Any | None = None):
+    def __init__(self, *, name: str, base_url: str, model: str, api_key_env: str, client: Any | None = None,
+                 allow_profile_data: bool = False):
         self.name = name
         self.model = model
+        self.allow_profile_data = allow_profile_data
         # 先检查密钥，缺失时在构造阶段就报错，不会发出任何请求
         api_key = _api_key(api_key_env)
         self.client = client if client is not None else _make_client(base_url, api_key)
