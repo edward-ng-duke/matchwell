@@ -1,0 +1,40 @@
+"""可配置参数（PRD 14.5）。所有数值只从这里读取，代码里不写死。"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import yaml
+from pydantic import BaseModel, ConfigDict
+
+from matchmaker.paths import CONFIG_DIR
+
+DEFAULT_PARAMS_PATH = CONFIG_DIR / "params.yaml"
+
+
+class Params(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    max_active_matches: int = 3;        decision_hours: int = 48
+    owner_answer_hours: int = 24;       rematch_cooldown_days: int = 30
+    max_pairings_per_pair: int = 2;     alpha: float = 0.7
+    min_mutual_score: float = 0.6;      unknown_hard_penalty: float = 0.1
+    unknown_hard_penalty_floor: float = 0.5
+    wait_bonus_per_day: float = 0.01;   wait_bonus_cap: float = 0.1
+    pool_small_threshold: int = 10;     agent_turn_cap: int = 12
+    llm_rerank_enabled: bool = False;   llm_rerank_top_k: int = 20;  llm_rerank_beta: float = 0.5
+    min_pool_per_gender: int = 100
+    reliability_initial: float = 1.0;   reliability_min: float = 0.5
+    reliability_penalty: float = 0.1;   reliability_reward: float = 0.05
+    declined_soft_satisfaction: float = 0.25
+    schedule_availability_hours: int = 48;  schedule_confirm_hours: int = 24
+    self_arranged_feedback_days: int = 7;   feedback_answer_hours: int = 72
+
+
+def load_params(path: Path | None = None) -> Params:
+    """读取参数文件。文件里没写的键用默认值；多出的键报错（pydantic ValidationError）。"""
+    path = DEFAULT_PARAMS_PATH if path is None else Path(path)
+    raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    if not isinstance(raw, dict):
+        raise ValueError(f"参数文件 {path} 的顶层必须是映射")
+    return Params.model_validate(raw)

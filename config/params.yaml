@@ -1,0 +1,27 @@
+# PRD 14.5 的可配置参数。默认值与 PRD 一致；删掉某一行即使用代码里的默认值，写错键名会报错。
+max_active_matches: 3              # 每人进行中配对上限
+decision_hours: 48                 # 第四步决定时限（小时）
+owner_answer_hours: 24             # 追问主人的回答时限（小时）
+rematch_cooldown_days: 30          # 再次配对的冷却期（天）
+max_pairings_per_pair: 2           # 同一对最多配对次数
+alpha: 0.7                         # 结构分权重 α
+min_mutual_score: 0.6              # 双向分最低阈值
+unknown_hard_penalty: 0.1          # 每个未知硬条件的惩罚
+unknown_hard_penalty_floor: 0.5    # 未知惩罚的下限
+wait_bonus_per_day: 0.01           # 等待加成：每天
+wait_bonus_cap: 0.1                # 等待加成：上限
+pool_small_threshold: 10           # 池子过小的提醒阈值（人）
+agent_turn_cap: 12                 # agent 互聊轮数上限（每方）
+llm_rerank_enabled: false          # LLM 精排开关
+llm_rerank_top_k: 20               # LLM 精排候选人数
+llm_rerank_beta: 0.5               # LLM 精排权重 β
+min_pool_per_gender: 100           # 开始匹配的最低人数（男女各）
+reliability_initial: 1.0           # 可靠度初始值
+reliability_min: 0.5               # 可靠度下限
+reliability_penalty: 0.1           # 每次未回应减
+reliability_reward: 0.05           # 每次按时完成加
+declined_soft_satisfaction: 0.25   # 对方拒绝回答时的软偏好满足度
+schedule_availability_hours: 48    # 约时间：提供空闲时间的时限（小时）
+schedule_confirm_hours: 24         # 约时间：确认方案的时限（小时）
+self_arranged_feedback_days: 7     # 自行约定后询问反馈的等待时间（天）
+feedback_answer_hours: 72          # 见面反馈的回答时限（小时）
