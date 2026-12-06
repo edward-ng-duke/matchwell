@@ -13,7 +13,7 @@ DEFAULT_PARAMS_PATH = CONFIG_DIR / "params.yaml"
 
 
 class Params(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", frozen=True)   # 引擎按参数缓存结果，参数不能原地修改
 
     max_active_matches: int = 3;        decision_hours: int = 48
     owner_answer_hours: int = 24;       rematch_cooldown_days: int = 30

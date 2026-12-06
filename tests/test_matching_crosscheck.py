@@ -287,3 +287,14 @@ def test_caller_cannot_modify_pending_in_cached_candidates():
         assigned.pending["w1"] = ("被调用方改掉",)
     [again] = e.candidates(pool, AS_OF)
     assert dict(again.pending) == {"m1": ("accepts_pets",), "w1": ()}
+
+
+def test_params_cannot_be_modified_in_place_after_engine_caches_results():
+    # 原地改参数会让引擎命中按旧参数算出的缓存；参数不可变，换参数只能 model_copy 或 with_params
+    p = Params(min_pool_per_gender=1)
+    e = MatchEngine(D, p)
+    e.candidates(_small_pool(), AS_OF)
+    with pytest.raises(ValueError):          # pydantic ValidationError 是 ValueError 的子类
+        e.params.alpha = 0.1
+    assert e.params.alpha == 0.7
+    assert p.model_copy(update={"alpha": 0.1}).alpha == 0.1
