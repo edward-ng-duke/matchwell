@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "matchmaker"
+version = "0.1.0"
+description = "上海精准匹配约会应用：阶段一核心库（字段字典、档案模型、硬条件判断、虚拟用户、benchmark）"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2",
+    "pyyaml",
+    "openai",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+matchmaker = ["prompts/*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

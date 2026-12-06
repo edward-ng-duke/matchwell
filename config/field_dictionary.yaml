@@ -1,0 +1,231 @@
+# 字段字典（PRD 7.2）。新增字段只改这里，不改算法。
+# 每个字段：key 为键名；label 为中文名；type 为类型；options/min/max 为取值范围；
+# tolerance（绝对）/tolerance_ratio（相对）为软偏好的默认容差，二者最多给一个；
+# default_visibility 为默认可见性；required_for_pool 为入池必填；ask_at_intake 为"会问，可以不答"；
+# derived_from 表示该字段由另一个字段计算得出，不能直接存为事实。
+# 照片、手机号、微信号是账号数据，不进字段字典。
+version: 1
+fields:
+  nickname:
+    label: 昵称
+    type: text
+    required_for_pool: true
+  gender:
+    label: 性别
+    type: enum
+    options: [male, female]
+    required_for_pool: true
+  birth_year:
+    label: 出生年份
+    type: number
+    min: 1940
+    max: 2008
+    required_for_pool: true
+  age:
+    label: 年龄
+    type: number
+    derived_from: birth_year
+    tolerance: 5
+  height_cm:
+    label: 身高（厘米）
+    type: number
+    min: 130
+    max: 220
+    required_for_pool: true
+    tolerance: 5
+  weight_kg:
+    label: 体重（公斤）
+    type: number
+    min: 30
+    max: 200
+    ask_at_intake: true
+    tolerance: 5
+  education:
+    label: 学历
+    type: ordered_enum
+    options: [high_school_or_below, associate, bachelor, master, doctorate]
+    required_for_pool: true
+  occupation:
+    label: 职业
+    type: text
+    required_for_pool: true
+  industry:
+    label: 行业
+    type: enum
+    options:
+      - internet_tech
+      - finance
+      - education
+      - healthcare
+      - government_public
+      - manufacturing
+      - legal
+      - media_creative
+      - consulting
+      - real_estate_construction
+      - retail_service
+      - self_employed
+      - student
+      - other
+    required_for_pool: true
+  income_wan:
+    label: 年收入（万元）
+    type: number
+    min: 0
+    max: 100000
+    ask_at_intake: true
+    tolerance_ratio: 0.3
+  assets_wan:
+    label: 资产（万元）
+    type: number
+    min: 0
+    max: 10000000
+    ask_at_intake: true
+    tolerance_ratio: 0.3
+  district:
+    label: 居住区域
+    type: district
+    options:
+      - huangpu
+      - xuhui
+      - changning
+      - jingan
+      - putuo
+      - hongkou
+      - yangpu
+      - minhang
+      - baoshan
+      - jiading
+      - pudong
+      - jinshan
+      - songjiang
+      - qingpu
+      - fengxian
+      - chongming
+    required_for_pool: true
+  hometown:
+    label: 家乡
+    type: enum
+    # 34 个省级行政区（拼音，小写、无声调、无空格）加 overseas。
+    # 山西与陕西拼音相同，陕西按通行的国家标准拼写为 shaanxi。
+    options:
+      - beijing
+      - tianjin
+      - shanghai
+      - chongqing
+      - hebei
+      - shanxi
+      - liaoning
+      - jilin
+      - heilongjiang
+      - jiangsu
+      - zhejiang
+      - anhui
+      - fujian
+      - jiangxi
+      - shandong
+      - henan
+      - hubei
+      - hunan
+      - guangdong
+      - hainan
+      - sichuan
+      - guizhou
+      - yunnan
+      - shaanxi
+      - gansu
+      - qinghai
+      - taiwan
+      - neimenggu
+      - guangxi
+      - xizang
+      - ningxia
+      - xinjiang
+      - xianggang
+      - aomen
+      - overseas
+  marital_status:
+    label: 婚姻状况
+    type: enum
+    options: [never_married, divorced, widowed]
+    required_for_pool: true
+  has_children:
+    label: 是否有孩子
+    type: bool
+    required_for_pool: true
+  wants_children:
+    label: 是否想要孩子
+    type: enum
+    options: ["yes", "no", open]
+  relationship_goal:
+    label: 关系目标
+    type: enum
+    options: [open_to_meet, long_term, marriage]
+    required_for_pool: true
+  has_pet:
+    label: 是否养宠物
+    type: bool
+  accepts_pets:
+    label: 是否接受宠物
+    type: bool
+  has_property:
+    label: 上海是否有房
+    type: bool
+  has_car:
+    label: 是否有车
+    type: bool
+  smoking:
+    label: 吸烟
+    type: ordered_enum
+    options: [never, occasionally, regularly]
+  drinking:
+    label: 饮酒
+    type: ordered_enum
+    options: [never, socially, regularly]
+  hukou:
+    label: 户口
+    type: enum
+    options: [shanghai, other]
+  religion:
+    label: 宗教信仰
+    type: enum
+    options: [none, buddhism, christianity, islam, taoism, other]
+    default_visibility: ask_first
+  interests:
+    label: 兴趣
+    type: tags
+    options:
+      - hiking
+      - running
+      - gym
+      - yoga
+      - swimming
+      - ball_sports
+      - cycling
+      - travel
+      - photography
+      - cooking
+      - baking
+      - coffee
+      - wine_tasting
+      - reading
+      - movies
+      - music
+      - concerts
+      - museums
+      - board_games
+      - video_games
+      - pets
+      - camping
+      - dancing
+      - crafts
+      - investing
+      - volunteering
+  sleep_schedule:
+    label: 作息
+    type: enum
+    options: [early, normal, late]
+  exercise:
+    label: 运动
+    type: ordered_enum
+    options: [rarely, sometimes, often]
