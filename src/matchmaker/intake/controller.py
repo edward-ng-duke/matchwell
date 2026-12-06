@@ -128,7 +128,9 @@ def absorb(state: IntakeState, result: PatchResult, dictionary: FieldDictionary,
     if p.texts != old.texts and s.texts_confirmed and s.stage != "done":
         s.texts_confirmed = False
         s.stage = "texts"
-    prefs_changed = ([x.model_dump() for x in patched.preferences] != [x.model_dump() for x in old.preferences]
+    # 只改权重不算（不需要重新确认，也不重念总结）
+    prefs_changed = ([x.model_dump(exclude={"weight"}) for x in patched.preferences]
+                     != [x.model_dump(exclude={"weight"}) for x in old.preferences]
                      or [x.model_dump() for x in patched.rules] != [x.model_dump() for x in old.rules])
     if prefs_changed and s.stage in _AFTER_CONFIRM:
         s.stage = "confirm"                              # 总结要重念

@@ -397,3 +397,21 @@ def test_quote_needs_at_least_two_chars():
         r = apply_patch(base(), [pref(None, "age", "<=", 30, "hard", quote)], said, D, AS_OF, PARAMS)
         assert len(r.rejected) == 1 and "2" in r.rejected[0].reason, quote
     assert apply_patch(base(), [pref(None, "age", "<=", 30, "hard", "30")], said, D, AS_OF, PARAMS).rejected == ()
+
+
+def test_upsert_by_id_keeps_weight_when_omitted_and_changes_only_weight_without_reconfirming():
+    # 负责人决定 D：权重为空时保留原权重；明确给出不同权重时只替换权重、如实记入 applied、不需要重新确认
+    p = apply(base(), [pref(None, "height_cm", ">=", 175, "soft", "最好175以上", weight=4)], said=["最好175以上"]).profile
+    p.preferences[0].confirmed = True
+    said = ["最好175以上", "身高那条很重要", "180吧"]
+    same = pref("p1", "height_cm", ">=", 175, "soft", "最好175以上")                      # 权重为空
+    r = apply(p, [same], said=said)
+    assert r.profile == p and r.changed_ids == ()
+    heavier = pref("p1", "height_cm", ">=", 175, "soft", "身高那条很重要", weight=5)
+    r = apply(p, [heavier], said=said)
+    (x,) = r.profile.preferences
+    assert (x.weight, x.confirmed, x.quote) == (5, True, "最好175以上") and r.applied == (heavier,)
+    assert r.changed_ids == () and r.profile.profile_version == p.profile_version + 1
+    r = apply(p, [pref("p1", "height_cm", ">=", 180, "soft", "180吧")], said=said)      # 改值、权重为空
+    (x,) = r.profile.preferences
+    assert (x.value, x.weight, x.confirmed) == (180, 4, False)

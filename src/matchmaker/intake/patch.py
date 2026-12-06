@@ -304,18 +304,24 @@ def _apply_preference(p: Profile, op: UpsertPreference, said: Sequence[str], dic
     if err:
         return f"偏好的条件不合法：{err}"
     weight = op.weight
-    if op.strength == "soft" and weight is None:
-        weight = params.default_soft_weight
     if weight is not None and not 1 <= weight <= 5:
         return f"偏好的 weight 必须在 1 到 5 之间，收到 {weight}"
     key = _pref_key(op)
+    index = None
     if op.id is not None:
         index = next((i for i, x in enumerate(p.preferences) if x.id == op.id), None)
         if index is None:
             return f"偏好 {op.id} 不存在"
-        if _pref_key(p.preferences[index]) == key:
-            return None                       # 内容没变：不改回未确认
+    if op.strength == "soft" and weight is None:
+        # 带 id 修改时权重为空：保留原来的权重（例如取舍题校准过的），不退回默认值
+        old_weight = p.preferences[index].weight if index is not None else None
+        weight = old_weight if old_weight is not None else params.default_soft_weight
+    if index is not None:
         old = p.preferences[index]
+        if _pref_key(old) == key:
+            if op.strength == "soft" and weight != old.weight:
+                old.weight = weight           # 只改权重：照改，不需要重新确认
+            return None                       # 内容没变：不改回未确认
         if (old.field, Op(old.op)) != (op.field, Op(op.op)):
             # 换了字段或运算符：按先删后加处理，指向原条目的规则（条件、放宽的值都是针对原条目的）一并删除
             p.rules = [r for r in p.rules if r.then.target != op.id]
@@ -513,7 +519,9 @@ def apply_patch(profile: Profile, ops: Sequence[Any], user_messages: Sequence[st
 
     old_prefs = {x.id: x for x in profile.preferences}
     old_rules = {x.id: x for x in profile.rules}
-    changed = [x.id for x in work.preferences if x.id not in old_prefs or old_prefs[x.id] != x]
+    # 只改权重不算"内容发生变化"：不需要重新确认，同一句话里的"对"照样能确认它
+    changed = [x.id for x in work.preferences
+               if x.id not in old_prefs or old_prefs[x.id].model_dump(exclude={"weight"}) != x.model_dump(exclude={"weight"})]
     changed += [x.id for x in work.rules if x.id not in old_rules or old_rules[x.id] != x]
     if _content(work) != _content(profile):
         work.profile_version = profile.profile_version + 1

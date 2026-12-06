@@ -639,3 +639,18 @@ def test_probe_answer_that_changes_the_value_and_is_flexible_keeps_the_new_value
     s3, _ = step(s, "35以内都行，可以商量", pref("p1", "age", "<=", 35, "hard", "35以内都行"), *sig("flexible"))
     (p,) = s3.profile.preferences
     assert (p.value, p.strength, p.weight) == (35, "soft", PARAMS.downgraded_weight)
+
+
+def test_weight_only_change_after_readback_does_not_send_back_to_confirm():
+    s = at("texts", profile_with(prefs=[P("p1", "height_cm", ">=", 175, "soft", weight=3, quote="最好175以上")],
+                                 texts=TEXTS), history=["最好175以上"], awaiting=Goal(kind="confirm_texts"))
+    s2, g = step(s, "身高那条很重要", pref("p1", "height_cm", ">=", 175, "soft", "身高那条很重要", weight=5))
+    assert s2.profile.preferences[0].weight == 5 and s2.profile.preferences[0].confirmed
+    assert s2.stage == "texts" and g.kind == "confirm_texts"
+
+
+def test_affirm_with_weight_only_change_still_confirms():
+    s = at("needs", profile_with(prefs=[P("p1", "height_cm", ">=", 175, "soft", confirmed=False, quote="最好175以上")]),
+           history=["最好175以上"], awaiting=Goal(kind="confirm_items", ids=["p1"]))
+    s2, _ = step(s, "对，这条挺重要的", pref("p1", "height_cm", ">=", 175, "soft", "这条挺重要的", weight=5), *sig("affirm"))
+    assert s2.profile.preferences[0].confirmed and s2.profile.preferences[0].weight == 5
