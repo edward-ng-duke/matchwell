@@ -141,7 +141,7 @@ def _texts_json(a: int, b: int, drop: str | None = None) -> str:
 def test_draft_texts_parses_and_rejects_bad_lengths():
     r = Responder(FakeChatModel([_texts_json(60, 150)]), D).draft_texts(state())
     assert r == ("我" * 60, "你" * 150)
-    for bad in (_texts_json(59, 100), _texts_json(100, 151), _texts_json(100, 100, drop="ideal_partner"),
+    for bad in (_texts_json(19, 100), _texts_json(100, 151), _texts_json(100, 100, drop="ideal_partner"),
                 '{"self_description": 1, "ideal_partner": 2}'):
         assert Responder(FakeChatModel([bad]), D).draft_texts(state()) is None
     assert Responder(FakeChatModel(["不是 JSON"] * 3), D).draft_texts(state()) is None
@@ -176,7 +176,7 @@ def test_prompts_exist_and_mention_required_rules():
     for word in ("朋友", "一次只问一件事", "不评价", "不承诺", "系统"):
         assert word in respond, word
     texts = (PROMPTS_DIR / "intake_texts.md").read_text(encoding="utf-8")
-    for word in ("self_description", "ideal_partner", "60", "150", "第一人称"):
+    for word in ("self_description", "ideal_partner", "20", "150", "第一人称"):
         assert word in texts, word
 
 
@@ -199,3 +199,13 @@ def test_respond_prompt_follows_up_vague_needs():
     respond = (PROMPTS_DIR / "intake_respond.md").read_text(encoding="utf-8")
     line = next(x for x in respond.splitlines() if x.startswith("- `ask_needs`"))
     assert "具体" in line and "追问" in line and "不要太矮" in line
+
+
+def test_draft_texts_allow_short_texts_and_prompt_forbids_padding():
+    # 负责人决定 F：下限 20 字（上限 150 不变）；提示词不再要求凑字数，明确"内容少就写短"
+    assert Responder(FakeChatModel([_texts_json(20, 150)]), D).draft_texts(state()) == ("我" * 20, "你" * 150)
+    for bad in (_texts_json(19, 100), _texts_json(100, 151)):
+        assert Responder(FakeChatModel([bad]), D).draft_texts(state()) is None
+    texts = (PROMPTS_DIR / "intake_texts.md").read_text(encoding="utf-8")
+    assert "仍然要满足字数" not in texts and "60" not in texts
+    assert "20" in texts and "150" in texts and "不补充" in texts and "内容少就写短" in texts

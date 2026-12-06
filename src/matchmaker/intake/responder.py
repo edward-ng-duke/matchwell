@@ -18,7 +18,7 @@ from matchmaker.paths import PROMPTS_DIR
 RESPOND_PROMPT_PATH = PROMPTS_DIR / "intake_respond.md"
 TEXTS_PROMPT_PATH = PROMPTS_DIR / "intake_texts.md"
 MAX_REPLY_CHARS = 300
-TEXT_MIN_CHARS, TEXT_MAX_CHARS = 60, 150
+TEXT_MIN_CHARS, TEXT_MAX_CHARS = 20, 150     # 负责人决定 F：下限 20
 RECENT_TURNS = 6
 logger = logging.getLogger(__name__)
 
@@ -78,7 +78,7 @@ class Responder:
         return [{"role": "system", "content": self._texts}, {"role": "user", "content": user}]
 
     def draft_texts(self, state: IntakeState) -> tuple[str, str] | None:
-        """返回 (self_description, ideal_partner)；调用失败、缺键、不是文字或长度不在 60 到 150 字之间时返回 None。"""
+        """返回 (self_description, ideal_partner)；调用失败、缺键、不是文字或长度不在 20 到 150 字之间时返回 None。"""
         try:
             data = chat_json(self.model, self.texts_messages(state))
         except Exception as e:   # noqa: BLE001
