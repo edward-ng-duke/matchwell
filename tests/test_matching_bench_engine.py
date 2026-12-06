@@ -206,3 +206,10 @@ def test_tune_cli_writes_json_and_prints_table(tmp_path, capsys):
         assert tune_main(["--pools-dir", str(pools_dir), "--vectors", option, "--as-of", "2026-12-06",
                           "--params", str(params), "--alphas", "0.7", "--thresholds", "0.6", "--out", str(path)]) == 0
     assert json.loads(out2.read_text(encoding="utf-8"))["rows"] == json.loads(out3.read_text(encoding="utf-8"))["rows"]
+
+
+def test_cli_rerank_without_vectors_is_not_variant_c(tmp_path):
+    out = tmp_path / "r.json"
+    assert cli_main(["--matcher", "engine", "--rerank-model", "fake",
+                     "--pool", str(POOLS_DIR / "launch.json"), "--as-of", "2026-12-06", "--out", str(out)]) == 0
+    assert _report(out)["matcher"] == "engine-A+rerank"

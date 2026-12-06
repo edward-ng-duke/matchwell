@@ -45,7 +45,7 @@
     --pool benchmarks/matching/pools/tight.json --labels benchmarks/matching/label_sheet.csv \
     --as-of 2026-12-06 --out reports/engine-tight-B.json
 
-# 方案 C：方案 B + LLM 精排（会调用对话模型，按配对数计费）
+# 方案 C：方案 B + LLM 精排（会调用对话模型，按配对数计费；不给 --vectors 时报告名为 engine-A+rerank，不算方案 C）
 .venv/bin/python -m matchmaker.bench.matching --matcher engine --vectors vectors/tight.vectors.json \
     --rerank-model <config/models.yaml 里 chat 下的模型名> \
     --pool benchmarks/matching/pools/tight.json --labels benchmarks/matching/label_sheet.csv \

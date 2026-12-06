@@ -3,7 +3,7 @@
 评测：python -m matchmaker.bench.matching --matcher baseline --pool benchmarks/matching/pools/tight.json
       [--labels benchmarks/matching/label_sheet.csv] --as-of 2026-12-06 --out reports/matching-tight.json
       --matcher engine 评测匹配引擎，可加 --vectors {none,fake,traits,<向量文件路径>}（默认 none，即方案 A）
-      和 --rerank-model <config/models.yaml 里的对话模型名>（给出时打开 LLM 精排，即方案 C）。
+      和 --rerank-model <config/models.yaml 里的对话模型名>（给出时打开 LLM 精排；有向量时是方案 C，报告名 engine-C；没有向量时报告名 engine-A+rerank）。
       池子旁边有 <池名>.traits.json 时，报告里计算"分数与性格契合度的相关性"。
       （不给 --labels 时，两个标注指标显示"未标注"。标注表旁边的 label_sheet.meta.json 记录了导出时池子的哈希，
       与 --pool 不一致或没有 meta 时，两个标注指标不计算，显示"标注表与池子不匹配"，其余指标照常，退出码不变。）

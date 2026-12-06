@@ -158,4 +158,5 @@ def test_engine_c_keeps_hard_filter_and_candidate_set():
     assert calls == len(select_for_rerank(off, Params().llm_rerank_top_k))
     e.assign(pool, AS_OF)
     assert reranker.calls == calls                              # 同一个池子不重复调用模型
-    assert MatchEngine(D, Params(llm_rerank_enabled=True), reranker=HashReranker()).name == "engine-C"
+    # 负责人决定：没有向量只开精排时不叫 engine-C（计划：有向量且精排生效才是 C）
+    assert MatchEngine(D, Params(llm_rerank_enabled=True), reranker=HashReranker()).name == "engine-A+rerank"

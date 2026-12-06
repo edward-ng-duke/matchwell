@@ -86,7 +86,8 @@ def _lru_put(cache: OrderedDict, key, value) -> None:
 
 
 class MatchEngine:
-    """匹配引擎。name："engine-A" 没有向量；"engine-B" 有向量；"engine-C" 精排生效。
+    """匹配引擎。name："engine-A" 没有向量；"engine-B" 有向量；"engine-C" 有向量且精排生效；
+    "engine-A+rerank" 没有向量但精排生效。
 
     同样的输入（池子、向量、上下文、参数）得到同样的输出，与池子里档案的顺序无关。
     内部按池子内容的哈希缓存计算结果，档案被原地修改后会重新计算；向量和上下文在构造之后视为不变，
@@ -111,9 +112,9 @@ class MatchEngine:
 
     @property
     def name(self) -> str:
-        if self.rerank_active:
-            return "engine-C"
-        return "engine-B" if self.vectors is not None else "engine-A"
+        if self.vectors is None:
+            return "engine-A+rerank" if self.rerank_active else "engine-A"
+        return "engine-C" if self.rerank_active else "engine-B"
 
     def with_params(self, params: Params) -> "MatchEngine":
         """同样的字典、向量、上下文和精排器，换一组参数。与 α、阈值无关的计算结果在两者之间共享。"""
