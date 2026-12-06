@@ -1,6 +1,7 @@
 import csv
 import json
 import math
+import re
 from collections import Counter
 from datetime import date
 from functools import lru_cache
@@ -349,3 +350,68 @@ def test_cli_export_and_run(tmp_path, capsys):
     assert cli_main(["--matcher", "baseline", "--pool", str(pool_path), "--labels", str(sheet),
                      "--as-of", "2026-12-06", "--out", str(out)]) == 0
     assert json.loads(out.read_text(encoding="utf-8"))["labeled_pairs"] == 1
+
+
+# ---------------------------------------------------------------- 三种池子与标注表（PRD 13.2）
+
+from matchmaker.synth import POOLS_DIR, TRAIT_DIMS, load_pool, load_traits, traits_path_for  # noqa: E402
+
+MATCHING_DIR = POOLS_DIR.parent
+
+
+def _committed_sheet():
+    with open(MATCHING_DIR / "label_sheet.csv", encoding="utf-8", newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def test_committed_label_sheet_comes_from_tight_pool():
+    tight = {p.user_id: p for p in load_pool(POOLS_DIR / "tight.json")}
+    rows = _committed_sheet()
+    per_focus = Counter(r["focus_id"] for r in rows)
+    assert len(per_focus) == 30 and max(per_focus.values()) <= 20
+    for r in rows:
+        a, b = tight[r["focus_id"]], tight[r["candidate_id"]]
+        assert eligible(a, b) and hard_filter(a, b, D, AS_OF).passed
+
+
+def test_committed_label_files_equal_reexport(tmp_path):
+    if any((r["label"] or "").strip() for r in _committed_sheet()):
+        pytest.skip("标注表里已有人工标注")
+    csv_path, cards_path = tmp_path / "label_sheet.csv", tmp_path / "label_cards.md"
+    export_label_sheet(load_pool(POOLS_DIR / "tight.json"), D, AS_OF, n_focus=30, per_focus=20, seed=20261206,
+                       csv_path=csv_path, cards_path=cards_path)
+    assert csv_path.read_bytes() == (MATCHING_DIR / "label_sheet.csv").read_bytes()
+    assert cards_path.read_bytes() == (MATCHING_DIR / "label_cards.md").read_bytes()
+
+
+def test_label_cards_have_no_hidden_traits():
+    cards = (MATCHING_DIR / "label_cards.md").read_text(encoding="utf-8")
+    for word in [*TRAIT_DIMS, *TRAIT_DIMS.values(), "traits", "wanted", "隐藏"]:
+        assert word not in cards, word
+    traits = load_traits(traits_path_for(POOLS_DIR / "tight.json"))
+    values = {f"{v}" for t in traits.values() for part in t.values() for v in part.values() if abs(v) not in (0, 1)}
+    numbers = set(re.findall(r"-?\d+\.\d+", cards))
+    assert not values & numbers
+
+
+@pytest.mark.parametrize("name", ["loose", "tight", "launch"])
+def test_cli_runs_on_each_pool_without_labels(tmp_path, capsys, name):
+    out = tmp_path / f"{name}.json"
+    assert cli_main(["--matcher", "baseline", "--pool", str(POOLS_DIR / f"{name}.json"),
+                     "--as-of", "2026-12-06", "--out", str(out)]) == 0
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["metrics"]["hard_violations"] == 0
+    assert report["metrics"]["precision_at_3"] is None and report["labeled_pairs"] == 0
+    assert report["metrics"]["candidates_median"] is not None
+    assert report["metrics"]["unknown_hard_pair_share"] is not None
+    assert "未标注" in capsys.readouterr().out
+
+
+def test_cli_export_to_label_dir(tmp_path):
+    pool_path = tmp_path / "pools" / "p.json"
+    save_pool(list(_pool(60, 11)), pool_path)
+    label_dir = tmp_path / "labels"
+    assert cli_main(["--export-labels", "--pool", str(pool_path), "--label-dir", str(label_dir), "--as-of",
+                     "2026-12-06", "--seed", "5", "--n-focus", "4", "--per-focus", "5"]) == 0
+    assert (label_dir / "label_sheet.csv").exists() and (label_dir / "label_cards.md").exists()
+    assert not (pool_path.parent / "label_sheet.csv").exists()

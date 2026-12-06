@@ -1,9 +1,10 @@
 """命令行。
 
-评测：python -m matchmaker.bench.matching --matcher baseline --pool benchmarks/matching/pool.json
-      --labels benchmarks/matching/label_sheet.csv --as-of 2026-12-06 --out reports/matching.json
-导出标注表：python -m matchmaker.bench.matching --export-labels --pool <路径> --as-of <日期> --seed <整数>
-      [--n-focus 30] [--per-focus 20]
+评测：python -m matchmaker.bench.matching --matcher baseline --pool benchmarks/matching/pools/tight.json
+      [--labels benchmarks/matching/label_sheet.csv] --as-of 2026-12-06 --out reports/matching-tight.json
+      （不给 --labels 时，两个标注指标显示"未标注"。标注表只对应 tight 池。）
+导出标注表：python -m matchmaker.bench.matching --export-labels --pool <路径> [--label-dir <目录>]
+      --as-of <日期> --seed <整数> [--n-focus 30] [--per-focus 20]
 """
 
 from __future__ import annotations
@@ -75,7 +76,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--export-labels", action="store_true", help="导出标注表和标注卡片，而不是评测")
     parser.add_argument("--matcher", choices=["baseline"], help="被测的匹配算法")
     parser.add_argument("--pool", type=Path, required=True, help="虚拟用户池 JSON")
-    parser.add_argument("--labels", type=Path, help="标注表 CSV")
+    parser.add_argument("--labels", type=Path, help="标注表 CSV（可选）")
+    parser.add_argument("--label-dir", type=Path, help="导出标注表和卡片的目录，默认是池子文件所在目录")
     parser.add_argument("--as-of", type=date.fromisoformat, required=True, help="计算年龄所用的日期，YYYY-MM-DD")
     parser.add_argument("--out", type=Path, help="报告 JSON 的输出路径")
     parser.add_argument("--seed", type=int, help="导出标注表时的随机种子")
@@ -91,8 +93,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.export_labels:
         if args.seed is None:
             parser.error("--export-labels 需要 --seed")
-        csv_path = args.pool.parent / "label_sheet.csv"
-        cards_path = args.pool.parent / "label_cards.md"
+        label_dir = args.label_dir or args.pool.parent
+        csv_path = label_dir / "label_sheet.csv"
+        cards_path = label_dir / "label_cards.md"
         if has_any_label(csv_path):
             print(f"{csv_path} 里已经有人工标注，拒绝覆盖。如确需重新导出，请先备份并清空该文件。", file=sys.stderr)
             return 1
@@ -104,9 +107,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"标注卡片 → {cards_path}")
         return 0
 
-    if not args.matcher or not args.labels or not args.out:
-        parser.error("评测需要 --matcher、--labels 和 --out")
-    labels = load_labels(args.labels, pool)
+    if not args.matcher or not args.out:
+        parser.error("评测需要 --matcher 和 --out")
+    labels = load_labels(args.labels, pool) if args.labels else {}
     matcher = HardFilterOnlyMatcher(dictionary, load_params(args.params))
     report = run(pool, matcher, labels, dictionary, args.as_of)
     args.out.parent.mkdir(parents=True, exist_ok=True)

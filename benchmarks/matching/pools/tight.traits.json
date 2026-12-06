@@ -1,0 +1,7202 @@
+{
+ "s0001": {
+  "self": {
+   "extraversion": 0.896,
+   "planning": 0.484,
+   "ambition": -0.735,
+   "family": -0.058,
+   "adventure": 0.616,
+   "expressiveness": -0.647
+  },
+  "wanted": {
+   "extraversion": -0.289,
+   "planning": 0.666,
+   "ambition": 0.066,
+   "family": -0.696,
+   "adventure": 0.177,
+   "expressiveness": 0.323
+  }
+ },
+ "s0002": {
+  "self": {
+   "extraversion": 0.328,
+   "planning": -0.363,
+   "ambition": -0.18,
+   "family": 1.0,
+   "adventure": 0.424,
+   "expressiveness": -0.436
+  },
+  "wanted": {
+   "extraversion": 0.11,
+   "planning": 0.323,
+   "ambition": -0.394,
+   "family": 0.476,
+   "adventure": 0.683,
+   "expressiveness": -0.323
+  }
+ },
+ "s0003": {
+  "self": {
+   "extraversion": -0.051,
+   "planning": 0.198,
+   "ambition": -0.637,
+   "family": 0.865,
+   "adventure": -0.135,
+   "expressiveness": 0.262
+  },
+  "wanted": {
+   "extraversion": -0.42,
+   "planning": 0.223,
+   "ambition": -0.542,
+   "family": 0.112,
+   "adventure": -0.342,
+   "expressiveness": -0.539
+  }
+ },
+ "s0004": {
+  "self": {
+   "extraversion": 0.09,
+   "planning": 0.761,
+   "ambition": 0.209,
+   "family": 0.045,
+   "adventure": 0.582,
+   "expressiveness": 0.958
+  },
+  "wanted": {
+   "extraversion": 0.122,
+   "planning": 0.278,
+   "ambition": 0.399,
+   "family": 0.147,
+   "adventure": -0.156,
+   "expressiveness": 0.541
+  }
+ },
+ "s0005": {
+  "self": {
+   "extraversion": -0.796,
+   "planning": 0.183,
+   "ambition": -0.444,
+   "family": -0.165,
+   "adventure": 0.579,
+   "expressiveness": -1.0
+  },
+  "wanted": {
+   "extraversion": 0.484,
+   "planning": 0.574,
+   "ambition": -0.524,
+   "family": -0.037,
+   "adventure": 0.658,
+   "expressiveness": 0.672
+  }
+ },
+ "s0006": {
+  "self": {
+   "extraversion": 0.306,
+   "planning": -0.28,
+   "ambition": -0.551,
+   "family": -0.042,
+   "adventure": 0.192,
+   "expressiveness": -0.064
+  },
+  "wanted": {
+   "extraversion": -0.112,
+   "planning": 0.084,
+   "ambition": -0.09,
+   "family": 0.03,
+   "adventure": 0.614,
+   "expressiveness": 0.116
+  }
+ },
+ "s0007": {
+  "self": {
+   "extraversion": 0.483,
+   "planning": 0.159,
+   "ambition": -1.0,
+   "family": -0.184,
+   "adventure": 0.896,
+   "expressiveness": -0.222
+  },
+  "wanted": {
+   "extraversion": -0.123,
+   "planning": -0.128,
+   "ambition": -0.872,
+   "family": 0.123,
+   "adventure": 1.0,
+   "expressiveness": 0.08
+  }
+ },
+ "s0008": {
+  "self": {
+   "extraversion": 0.594,
+   "planning": 0.332,
+   "ambition": -0.276,
+   "family": 0.128,
+   "adventure": -0.609,
+   "expressiveness": -0.147
+  },
+  "wanted": {
+   "extraversion": -0.047,
+   "planning": 0.731,
+   "ambition": -0.652,
+   "family": 0.097,
+   "adventure": -0.414,
+   "expressiveness": 0.08
+  }
+ },
+ "s0009": {
+  "self": {
+   "extraversion": -0.455,
+   "planning": -0.04,
+   "ambition": -0.612,
+   "family": 0.227,
+   "adventure": 0.233,
+   "expressiveness": -0.33
+  },
+  "wanted": {
+   "extraversion": -0.027,
+   "planning": -0.056,
+   "ambition": -0.456,
+   "family": 0.07,
+   "adventure": 0.129,
+   "expressiveness": -0.06
+  }
+ },
+ "s0010": {
+  "self": {
+   "extraversion": 0.001,
+   "planning": 0.772,
+   "ambition": -0.875,
+   "family": 0.163,
+   "adventure": -0.01,
+   "expressiveness": 0.074
+  },
+  "wanted": {
+   "extraversion": -0.225,
+   "planning": 1.0,
+   "ambition": -0.76,
+   "family": -0.122,
+   "adventure": -0.177,
+   "expressiveness": 0.109
+  }
+ },
+ "s0011": {
+  "self": {
+   "extraversion": -0.333,
+   "planning": 0.536,
+   "ambition": -0.015,
+   "family": 0.379,
+   "adventure": -0.727,
+   "expressiveness": 0.394
+  },
+  "wanted": {
+   "extraversion": -0.034,
+   "planning": 0.394,
+   "ambition": 0.474,
+   "family": 0.549,
+   "adventure": -0.637,
+   "expressiveness": 0.166
+  }
+ },
+ "s0012": {
+  "self": {
+   "extraversion": -0.064,
+   "planning": 0.199,
+   "ambition": 0.763,
+   "family": 0.299,
+   "adventure": 0.767,
+   "expressiveness": 0.056
+  },
+  "wanted": {
+   "extraversion": -0.257,
+   "planning": -0.224,
+   "ambition": -0.25,
+   "family": 0.45,
+   "adventure": 0.278,
+   "expressiveness": -0.463
+  }
+ },
+ "s0013": {
+  "self": {
+   "extraversion": 0.495,
+   "planning": 0.353,
+   "ambition": -0.66,
+   "family": -0.5,
+   "adventure": -0.462,
+   "expressiveness": -0.182
+  },
+  "wanted": {
+   "extraversion": -0.879,
+   "planning": 0.007,
+   "ambition": -0.039,
+   "family": -0.321,
+   "adventure": -0.32,
+   "expressiveness": 0.088
+  }
+ },
+ "s0014": {
+  "self": {
+   "extraversion": 0.298,
+   "planning": -0.844,
+   "ambition": -0.04,
+   "family": -0.191,
+   "adventure": 1.0,
+   "expressiveness": -0.546
+  },
+  "wanted": {
+   "extraversion": -0.474,
+   "planning": -0.48,
+   "ambition": 0.108,
+   "family": -0.027,
+   "adventure": 1.0,
+   "expressiveness": -0.266
+  }
+ },
+ "s0015": {
+  "self": {
+   "extraversion": -0.787,
+   "planning": 0.208,
+   "ambition": -0.385,
+   "family": -0.772,
+   "adventure": 0.088,
+   "expressiveness": -0.425
+  },
+  "wanted": {
+   "extraversion": 1.0,
+   "planning": -0.289,
+   "ambition": 0.376,
+   "family": -0.192,
+   "adventure": 0.012,
+   "expressiveness": 1.0
+  }
+ },
+ "s0016": {
+  "self": {
+   "extraversion": 0.068,
+   "planning": -0.738,
+   "ambition": -0.652,
+   "family": -0.905,
+   "adventure": 1.0,
+   "expressiveness": 0.69
+  },
+  "wanted": {
+   "extraversion": 0.409,
+   "planning": -0.462,
+   "ambition": -0.843,
+   "family": -0.649,
+   "adventure": 0.622,
+   "expressiveness": 0.235
+  }
+ },
+ "s0017": {
+  "self": {
+   "extraversion": 0.029,
+   "planning": -0.699,
+   "ambition": 0.356,
+   "family": -0.443,
+   "adventure": -0.347,
+   "expressiveness": 0.675
+  },
+  "wanted": {
+   "extraversion": 0.337,
+   "planning": -0.051,
+   "ambition": -0.316,
+   "family": -0.392,
+   "adventure": -0.587,
+   "expressiveness": -0.355
+  }
+ },
+ "s0018": {
+  "self": {
+   "extraversion": -0.109,
+   "planning": 0.312,
+   "ambition": 0.636,
+   "family": 0.1,
+   "adventure": -0.159,
+   "expressiveness": 0.477
+  },
+  "wanted": {
+   "extraversion": -0.323,
+   "planning": -0.156,
+   "ambition": 0.009,
+   "family": -0.468,
+   "adventure": 0.027,
+   "expressiveness": -0.088
+  }
+ },
+ "s0019": {
+  "self": {
+   "extraversion": -0.194,
+   "planning": 0.263,
+   "ambition": 0.286,
+   "family": 0.119,
+   "adventure": -0.179,
+   "expressiveness": 0.423
+  },
+  "wanted": {
+   "extraversion": -0.046,
+   "planning": 0.492,
+   "ambition": 0.423,
+   "family": 0.579,
+   "adventure": 0.369,
+   "expressiveness": -0.664
+  }
+ },
+ "s0020": {
+  "self": {
+   "extraversion": -0.853,
+   "planning": -0.441,
+   "ambition": 0.637,
+   "family": -0.069,
+   "adventure": -0.672,
+   "expressiveness": -0.044
+  },
+  "wanted": {
+   "extraversion": 0.257,
+   "planning": 0.096,
+   "ambition": 0.359,
+   "family": -0.233,
+   "adventure": -0.291,
+   "expressiveness": 0.112
+  }
+ },
+ "s0021": {
+  "self": {
+   "extraversion": 0.24,
+   "planning": -0.928,
+   "ambition": -0.317,
+   "family": -0.01,
+   "adventure": -0.012,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": 0.799,
+   "planning": -0.18,
+   "ambition": 0.079,
+   "family": 0.145,
+   "adventure": -0.126,
+   "expressiveness": -0.267
+  }
+ },
+ "s0022": {
+  "self": {
+   "extraversion": -0.699,
+   "planning": 0.675,
+   "ambition": -0.748,
+   "family": 0.192,
+   "adventure": -0.617,
+   "expressiveness": -0.517
+  },
+  "wanted": {
+   "extraversion": 0.633,
+   "planning": 0.061,
+   "ambition": -1.0,
+   "family": 0.398,
+   "adventure": -0.828,
+   "expressiveness": 0.432
+  }
+ },
+ "s0023": {
+  "self": {
+   "extraversion": 0.599,
+   "planning": 0.882,
+   "ambition": 0.233,
+   "family": 0.227,
+   "adventure": -0.977,
+   "expressiveness": 0.087
+  },
+  "wanted": {
+   "extraversion": 0.352,
+   "planning": 0.731,
+   "ambition": 0.356,
+   "family": 0.238,
+   "adventure": -0.132,
+   "expressiveness": -0.872
+  }
+ },
+ "s0024": {
+  "self": {
+   "extraversion": -0.876,
+   "planning": 0.696,
+   "ambition": -0.439,
+   "family": 0.087,
+   "adventure": -0.139,
+   "expressiveness": 0.353
+  },
+  "wanted": {
+   "extraversion": -0.339,
+   "planning": 0.794,
+   "ambition": -0.026,
+   "family": 0.002,
+   "adventure": 0.27,
+   "expressiveness": 0.102
+  }
+ },
+ "s0025": {
+  "self": {
+   "extraversion": 0.098,
+   "planning": -0.014,
+   "ambition": -0.195,
+   "family": 0.664,
+   "adventure": -0.487,
+   "expressiveness": -0.23
+  },
+  "wanted": {
+   "extraversion": 0.162,
+   "planning": 0.19,
+   "ambition": 0.04,
+   "family": 0.286,
+   "adventure": -0.006,
+   "expressiveness": -0.417
+  }
+ },
+ "s0026": {
+  "self": {
+   "extraversion": -1.0,
+   "planning": -0.093,
+   "ambition": 0.249,
+   "family": -0.662,
+   "adventure": 0.15,
+   "expressiveness": 0.876
+  },
+  "wanted": {
+   "extraversion": 0.618,
+   "planning": 0.435,
+   "ambition": 0.025,
+   "family": -0.848,
+   "adventure": 0.556,
+   "expressiveness": -0.348
+  }
+ },
+ "s0027": {
+  "self": {
+   "extraversion": -0.132,
+   "planning": -0.154,
+   "ambition": -0.024,
+   "family": -0.567,
+   "adventure": -0.437,
+   "expressiveness": 0.159
+  },
+  "wanted": {
+   "extraversion": -0.043,
+   "planning": 0.313,
+   "ambition": 0.09,
+   "family": -0.389,
+   "adventure": -0.622,
+   "expressiveness": 0.349
+  }
+ },
+ "s0028": {
+  "self": {
+   "extraversion": -0.438,
+   "planning": 1.0,
+   "ambition": -0.543,
+   "family": -0.55,
+   "adventure": -0.823,
+   "expressiveness": 0.565
+  },
+  "wanted": {
+   "extraversion": -0.079,
+   "planning": 0.202,
+   "ambition": -0.445,
+   "family": -0.134,
+   "adventure": -0.454,
+   "expressiveness": -0.33
+  }
+ },
+ "s0029": {
+  "self": {
+   "extraversion": -0.187,
+   "planning": 0.557,
+   "ambition": -0.611,
+   "family": -0.224,
+   "adventure": -1.0,
+   "expressiveness": -0.592
+  },
+  "wanted": {
+   "extraversion": -0.434,
+   "planning": 0.675,
+   "ambition": 0.075,
+   "family": -0.356,
+   "adventure": -0.527,
+   "expressiveness": -0.106
+  }
+ },
+ "s0030": {
+  "self": {
+   "extraversion": 0.479,
+   "planning": -0.872,
+   "ambition": -0.968,
+   "family": 0.45,
+   "adventure": -0.064,
+   "expressiveness": -0.147
+  },
+  "wanted": {
+   "extraversion": -0.407,
+   "planning": -0.168,
+   "ambition": -1.0,
+   "family": -0.072,
+   "adventure": -0.017,
+   "expressiveness": -0.459
+  }
+ },
+ "s0031": {
+  "self": {
+   "extraversion": 0.096,
+   "planning": -0.058,
+   "ambition": -0.572,
+   "family": -1.0,
+   "adventure": -0.641,
+   "expressiveness": 0.076
+  },
+  "wanted": {
+   "extraversion": 0.066,
+   "planning": -0.226,
+   "ambition": -0.144,
+   "family": -0.974,
+   "adventure": -0.734,
+   "expressiveness": 0.333
+  }
+ },
+ "s0032": {
+  "self": {
+   "extraversion": -0.089,
+   "planning": -0.536,
+   "ambition": 0.668,
+   "family": -0.581,
+   "adventure": 0.782,
+   "expressiveness": -1.0
+  },
+  "wanted": {
+   "extraversion": -0.081,
+   "planning": -0.704,
+   "ambition": -0.179,
+   "family": -0.434,
+   "adventure": 0.482,
+   "expressiveness": 0.008
+  }
+ },
+ "s0033": {
+  "self": {
+   "extraversion": -0.232,
+   "planning": 0.756,
+   "ambition": 0.231,
+   "family": 0.795,
+   "adventure": 0.255,
+   "expressiveness": 0.337
+  },
+  "wanted": {
+   "extraversion": 0.449,
+   "planning": 0.496,
+   "ambition": 0.16,
+   "family": 0.404,
+   "adventure": -0.307,
+   "expressiveness": 0.162
+  }
+ },
+ "s0034": {
+  "self": {
+   "extraversion": 0.022,
+   "planning": -0.187,
+   "ambition": 0.689,
+   "family": -0.538,
+   "adventure": 0.383,
+   "expressiveness": -0.279
+  },
+  "wanted": {
+   "extraversion": 0.409,
+   "planning": -0.616,
+   "ambition": 0.417,
+   "family": -0.652,
+   "adventure": 0.406,
+   "expressiveness": 0.566
+  }
+ },
+ "s0035": {
+  "self": {
+   "extraversion": -0.269,
+   "planning": -0.274,
+   "ambition": -0.066,
+   "family": 0.876,
+   "adventure": -0.066,
+   "expressiveness": -0.221
+  },
+  "wanted": {
+   "extraversion": 0.023,
+   "planning": -0.539,
+   "ambition": 0.018,
+   "family": 0.908,
+   "adventure": -0.382,
+   "expressiveness": -0.188
+  }
+ },
+ "s0036": {
+  "self": {
+   "extraversion": 0.486,
+   "planning": -0.408,
+   "ambition": -0.003,
+   "family": -0.299,
+   "adventure": -0.175,
+   "expressiveness": 0.741
+  },
+  "wanted": {
+   "extraversion": -0.108,
+   "planning": -0.283,
+   "ambition": -0.185,
+   "family": 0.389,
+   "adventure": -0.216,
+   "expressiveness": -0.288
+  }
+ },
+ "s0037": {
+  "self": {
+   "extraversion": -0.818,
+   "planning": 0.66,
+   "ambition": 0.225,
+   "family": -0.275,
+   "adventure": -1.0,
+   "expressiveness": 0.686
+  },
+  "wanted": {
+   "extraversion": 0.207,
+   "planning": 0.129,
+   "ambition": 0.226,
+   "family": 0.296,
+   "adventure": -1.0,
+   "expressiveness": 0.168
+  }
+ },
+ "s0038": {
+  "self": {
+   "extraversion": -0.53,
+   "planning": -0.107,
+   "ambition": -0.462,
+   "family": -0.264,
+   "adventure": -0.006,
+   "expressiveness": -0.109
+  },
+  "wanted": {
+   "extraversion": -0.327,
+   "planning": 0.004,
+   "ambition": -0.498,
+   "family": -0.122,
+   "adventure": -0.032,
+   "expressiveness": -0.131
+  }
+ },
+ "s0039": {
+  "self": {
+   "extraversion": 0.862,
+   "planning": -0.534,
+   "ambition": -0.258,
+   "family": 0.16,
+   "adventure": -0.154,
+   "expressiveness": 0.141
+  },
+  "wanted": {
+   "extraversion": 0.307,
+   "planning": -0.346,
+   "ambition": -0.561,
+   "family": -0.362,
+   "adventure": -0.893,
+   "expressiveness": 0.403
+  }
+ },
+ "s0040": {
+  "self": {
+   "extraversion": 0.212,
+   "planning": 0.831,
+   "ambition": -0.14,
+   "family": 0.096,
+   "adventure": 0.457,
+   "expressiveness": -0.247
+  },
+  "wanted": {
+   "extraversion": -0.448,
+   "planning": 0.666,
+   "ambition": 0.48,
+   "family": 0.207,
+   "adventure": 0.114,
+   "expressiveness": -0.206
+  }
+ },
+ "s0041": {
+  "self": {
+   "extraversion": -0.682,
+   "planning": 0.266,
+   "ambition": -0.43,
+   "family": 0.257,
+   "adventure": -0.089,
+   "expressiveness": 0.819
+  },
+  "wanted": {
+   "extraversion": -0.148,
+   "planning": 0.577,
+   "ambition": 0.378,
+   "family": 0.349,
+   "adventure": -0.01,
+   "expressiveness": -0.215
+  }
+ },
+ "s0042": {
+  "self": {
+   "extraversion": -0.069,
+   "planning": 0.105,
+   "ambition": -0.119,
+   "family": -0.154,
+   "adventure": 1.0,
+   "expressiveness": 0.791
+  },
+  "wanted": {
+   "extraversion": 0.548,
+   "planning": 0.365,
+   "ambition": -0.492,
+   "family": 0.484,
+   "adventure": 0.509,
+   "expressiveness": -0.094
+  }
+ },
+ "s0043": {
+  "self": {
+   "extraversion": -0.162,
+   "planning": 0.542,
+   "ambition": -1.0,
+   "family": 0.613,
+   "adventure": -0.905,
+   "expressiveness": -0.445
+  },
+  "wanted": {
+   "extraversion": 0.157,
+   "planning": 0.283,
+   "ambition": 0.12,
+   "family": 0.19,
+   "adventure": -0.973,
+   "expressiveness": 0.482
+  }
+ },
+ "s0044": {
+  "self": {
+   "extraversion": -0.071,
+   "planning": 0.292,
+   "ambition": 0.139,
+   "family": 1.0,
+   "adventure": -0.553,
+   "expressiveness": 0.689
+  },
+  "wanted": {
+   "extraversion": 0.743,
+   "planning": 0.594,
+   "ambition": 0.224,
+   "family": 0.465,
+   "adventure": -0.224,
+   "expressiveness": 0.012
+  }
+ },
+ "s0045": {
+  "self": {
+   "extraversion": 1.0,
+   "planning": -0.439,
+   "ambition": 0.67,
+   "family": 0.083,
+   "adventure": -0.682,
+   "expressiveness": -0.559
+  },
+  "wanted": {
+   "extraversion": -0.16,
+   "planning": -0.186,
+   "ambition": 0.9,
+   "family": 0.118,
+   "adventure": 0.116,
+   "expressiveness": -0.17
+  }
+ },
+ "s0046": {
+  "self": {
+   "extraversion": -0.123,
+   "planning": 0.746,
+   "ambition": -0.119,
+   "family": -1.0,
+   "adventure": 0.675,
+   "expressiveness": 0.029
+  },
+  "wanted": {
+   "extraversion": 0.171,
+   "planning": 0.192,
+   "ambition": 0.225,
+   "family": -0.358,
+   "adventure": -0.06,
+   "expressiveness": -0.253
+  }
+ },
+ "s0047": {
+  "self": {
+   "extraversion": -0.898,
+   "planning": -0.411,
+   "ambition": -0.265,
+   "family": 0.037,
+   "adventure": -0.246,
+   "expressiveness": 0.12
+  },
+  "wanted": {
+   "extraversion": -0.005,
+   "planning": -0.662,
+   "ambition": 0.532,
+   "family": -0.008,
+   "adventure": -0.05,
+   "expressiveness": -0.369
+  }
+ },
+ "s0048": {
+  "self": {
+   "extraversion": -0.841,
+   "planning": -0.433,
+   "ambition": -0.495,
+   "family": 0.346,
+   "adventure": -0.01,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": -0.062,
+   "planning": -0.028,
+   "ambition": 0.045,
+   "family": 0.569,
+   "adventure": -0.073,
+   "expressiveness": -1.0
+  }
+ },
+ "s0049": {
+  "self": {
+   "extraversion": -0.589,
+   "planning": -0.212,
+   "ambition": 0.601,
+   "family": 0.565,
+   "adventure": 0.201,
+   "expressiveness": -0.607
+  },
+  "wanted": {
+   "extraversion": 0.158,
+   "planning": -0.342,
+   "ambition": 0.272,
+   "family": 0.488,
+   "adventure": 0.061,
+   "expressiveness": 0.233
+  }
+ },
+ "s0050": {
+  "self": {
+   "extraversion": 0.183,
+   "planning": 0.386,
+   "ambition": -0.385,
+   "family": -0.224,
+   "adventure": 0.33,
+   "expressiveness": 0.486
+  },
+  "wanted": {
+   "extraversion": -0.359,
+   "planning": 0.417,
+   "ambition": 0.568,
+   "family": -0.36,
+   "adventure": 0.805,
+   "expressiveness": 0.226
+  }
+ },
+ "s0051": {
+  "self": {
+   "extraversion": -0.224,
+   "planning": 0.765,
+   "ambition": -0.315,
+   "family": -1.0,
+   "adventure": -0.491,
+   "expressiveness": 0.474
+  },
+  "wanted": {
+   "extraversion": -0.135,
+   "planning": 0.509,
+   "ambition": -0.719,
+   "family": -0.826,
+   "adventure": -0.097,
+   "expressiveness": -0.479
+  }
+ },
+ "s0052": {
+  "self": {
+   "extraversion": 0.167,
+   "planning": 0.714,
+   "ambition": -0.742,
+   "family": -0.748,
+   "adventure": 0.123,
+   "expressiveness": 0.483
+  },
+  "wanted": {
+   "extraversion": -0.002,
+   "planning": 0.567,
+   "ambition": -0.071,
+   "family": -1.0,
+   "adventure": 0.277,
+   "expressiveness": -0.459
+  }
+ },
+ "s0053": {
+  "self": {
+   "extraversion": 0.291,
+   "planning": 0.552,
+   "ambition": -0.201,
+   "family": -0.602,
+   "adventure": -0.593,
+   "expressiveness": -0.622
+  },
+  "wanted": {
+   "extraversion": -0.034,
+   "planning": 0.773,
+   "ambition": 0.212,
+   "family": -0.248,
+   "adventure": -0.197,
+   "expressiveness": 0.468
+  }
+ },
+ "s0054": {
+  "self": {
+   "extraversion": 0.259,
+   "planning": -0.032,
+   "ambition": -0.305,
+   "family": -0.79,
+   "adventure": -0.098,
+   "expressiveness": -1.0
+  },
+  "wanted": {
+   "extraversion": -0.527,
+   "planning": 0.134,
+   "ambition": -0.194,
+   "family": -0.762,
+   "adventure": -0.586,
+   "expressiveness": 0.871
+  }
+ },
+ "s0055": {
+  "self": {
+   "extraversion": 0.115,
+   "planning": -0.012,
+   "ambition": -1.0,
+   "family": 0.399,
+   "adventure": 0.127,
+   "expressiveness": 0.671
+  },
+  "wanted": {
+   "extraversion": -0.366,
+   "planning": -0.461,
+   "ambition": -0.794,
+   "family": 0.263,
+   "adventure": -0.624,
+   "expressiveness": 0.154
+  }
+ },
+ "s0056": {
+  "self": {
+   "extraversion": 0.673,
+   "planning": -0.581,
+   "ambition": 0.485,
+   "family": -0.034,
+   "adventure": 0.034,
+   "expressiveness": -0.42
+  },
+  "wanted": {
+   "extraversion": 0.004,
+   "planning": -0.752,
+   "ambition": -0.107,
+   "family": 0.297,
+   "adventure": 0.116,
+   "expressiveness": 0.616
+  }
+ },
+ "s0057": {
+  "self": {
+   "extraversion": 0.122,
+   "planning": -0.146,
+   "ambition": 0.545,
+   "family": 0.25,
+   "adventure": 0.291,
+   "expressiveness": -0.548
+  },
+  "wanted": {
+   "extraversion": -0.582,
+   "planning": -0.094,
+   "ambition": 0.171,
+   "family": 0.084,
+   "adventure": 0.012,
+   "expressiveness": 0.656
+  }
+ },
+ "s0058": {
+  "self": {
+   "extraversion": -0.254,
+   "planning": 0.699,
+   "ambition": 0.48,
+   "family": 0.203,
+   "adventure": -1.0,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": 0.194,
+   "planning": 0.649,
+   "ambition": -0.449,
+   "family": 0.709,
+   "adventure": -1.0,
+   "expressiveness": -0.229
+  }
+ },
+ "s0059": {
+  "self": {
+   "extraversion": 0.947,
+   "planning": 0.228,
+   "ambition": -0.348,
+   "family": -1.0,
+   "adventure": 0.275,
+   "expressiveness": 0.828
+  },
+  "wanted": {
+   "extraversion": -0.361,
+   "planning": 0.22,
+   "ambition": -0.363,
+   "family": -1.0,
+   "adventure": -0.11,
+   "expressiveness": -0.008
+  }
+ },
+ "s0060": {
+  "self": {
+   "extraversion": 0.217,
+   "planning": 0.604,
+   "ambition": -0.454,
+   "family": -0.368,
+   "adventure": 0.656,
+   "expressiveness": -0.081
+  },
+  "wanted": {
+   "extraversion": 0.228,
+   "planning": -0.014,
+   "ambition": 0.071,
+   "family": -0.215,
+   "adventure": 0.681,
+   "expressiveness": 0.486
+  }
+ },
+ "s0061": {
+  "self": {
+   "extraversion": -0.152,
+   "planning": 1.0,
+   "ambition": 0.061,
+   "family": -0.33,
+   "adventure": -0.237,
+   "expressiveness": -0.119
+  },
+  "wanted": {
+   "extraversion": 0.168,
+   "planning": 1.0,
+   "ambition": 0.065,
+   "family": -0.481,
+   "adventure": 0.184,
+   "expressiveness": 0.135
+  }
+ },
+ "s0062": {
+  "self": {
+   "extraversion": -0.516,
+   "planning": 0.972,
+   "ambition": 0.061,
+   "family": -0.001,
+   "adventure": 0.034,
+   "expressiveness": -0.275
+  },
+  "wanted": {
+   "extraversion": -0.364,
+   "planning": 0.712,
+   "ambition": -0.213,
+   "family": 0.637,
+   "adventure": -0.344,
+   "expressiveness": 0.722
+  }
+ },
+ "s0063": {
+  "self": {
+   "extraversion": -0.269,
+   "planning": -0.143,
+   "ambition": 0.363,
+   "family": 0.792,
+   "adventure": -0.269,
+   "expressiveness": 0.056
+  },
+  "wanted": {
+   "extraversion": -0.89,
+   "planning": 0.485,
+   "ambition": 0.175,
+   "family": -0.054,
+   "adventure": -0.038,
+   "expressiveness": -0.568
+  }
+ },
+ "s0064": {
+  "self": {
+   "extraversion": 0.277,
+   "planning": -0.246,
+   "ambition": 0.104,
+   "family": 0.15,
+   "adventure": -0.462,
+   "expressiveness": -0.953
+  },
+  "wanted": {
+   "extraversion": -0.422,
+   "planning": -0.118,
+   "ambition": 0.28,
+   "family": -0.347,
+   "adventure": -0.298,
+   "expressiveness": -0.695
+  }
+ },
+ "s0065": {
+  "self": {
+   "extraversion": 0.421,
+   "planning": -0.22,
+   "ambition": -0.522,
+   "family": 0.229,
+   "adventure": -0.106,
+   "expressiveness": -0.126
+  },
+  "wanted": {
+   "extraversion": -0.017,
+   "planning": 0.1,
+   "ambition": -0.187,
+   "family": 0.349,
+   "adventure": 0.155,
+   "expressiveness": -0.103
+  }
+ },
+ "s0066": {
+  "self": {
+   "extraversion": 0.366,
+   "planning": -0.437,
+   "ambition": -0.509,
+   "family": 0.216,
+   "adventure": 0.407,
+   "expressiveness": -0.922
+  },
+  "wanted": {
+   "extraversion": -0.216,
+   "planning": -0.93,
+   "ambition": -0.436,
+   "family": -0.322,
+   "adventure": 0.439,
+   "expressiveness": -0.005
+  }
+ },
+ "s0067": {
+  "self": {
+   "extraversion": -0.082,
+   "planning": 0.933,
+   "ambition": 0.138,
+   "family": 0.202,
+   "adventure": -0.467,
+   "expressiveness": 0.448
+  },
+  "wanted": {
+   "extraversion": 0.564,
+   "planning": -0.318,
+   "ambition": -0.416,
+   "family": 0.637,
+   "adventure": 0.342,
+   "expressiveness": -0.188
+  }
+ },
+ "s0068": {
+  "self": {
+   "extraversion": -0.515,
+   "planning": 0.012,
+   "ambition": -0.085,
+   "family": -1.0,
+   "adventure": 0.034,
+   "expressiveness": 0.015
+  },
+  "wanted": {
+   "extraversion": 0.529,
+   "planning": 0.235,
+   "ambition": 0.47,
+   "family": -0.715,
+   "adventure": 0.634,
+   "expressiveness": 0.447
+  }
+ },
+ "s0069": {
+  "self": {
+   "extraversion": -0.635,
+   "planning": -0.193,
+   "ambition": -0.774,
+   "family": 0.334,
+   "adventure": -0.165,
+   "expressiveness": -0.131
+  },
+  "wanted": {
+   "extraversion": 0.663,
+   "planning": -0.709,
+   "ambition": -0.551,
+   "family": 0.457,
+   "adventure": -0.122,
+   "expressiveness": 0.487
+  }
+ },
+ "s0070": {
+  "self": {
+   "extraversion": 0.104,
+   "planning": 0.222,
+   "ambition": -0.639,
+   "family": -0.248,
+   "adventure": 0.177,
+   "expressiveness": 0.28
+  },
+  "wanted": {
+   "extraversion": -0.73,
+   "planning": 0.006,
+   "ambition": -0.755,
+   "family": 0.576,
+   "adventure": 0.37,
+   "expressiveness": -0.299
+  }
+ },
+ "s0071": {
+  "self": {
+   "extraversion": -0.508,
+   "planning": -0.368,
+   "ambition": 0.436,
+   "family": 0.652,
+   "adventure": 0.075,
+   "expressiveness": -0.783
+  },
+  "wanted": {
+   "extraversion": 0.19,
+   "planning": -0.553,
+   "ambition": -0.642,
+   "family": 0.257,
+   "adventure": -0.143,
+   "expressiveness": 0.222
+  }
+ },
+ "s0072": {
+  "self": {
+   "extraversion": -0.014,
+   "planning": -0.092,
+   "ambition": 0.46,
+   "family": 0.338,
+   "adventure": -0.689,
+   "expressiveness": -0.154
+  },
+  "wanted": {
+   "extraversion": -0.315,
+   "planning": -0.271,
+   "ambition": 0.06,
+   "family": 0.556,
+   "adventure": -0.556,
+   "expressiveness": 0.387
+  }
+ },
+ "s0073": {
+  "self": {
+   "extraversion": 0.095,
+   "planning": -0.769,
+   "ambition": 0.323,
+   "family": -0.811,
+   "adventure": 0.353,
+   "expressiveness": 0.116
+  },
+  "wanted": {
+   "extraversion": 0.153,
+   "planning": 0.066,
+   "ambition": 0.041,
+   "family": 0.448,
+   "adventure": 0.101,
+   "expressiveness": 0.114
+  }
+ },
+ "s0074": {
+  "self": {
+   "extraversion": 0.7,
+   "planning": -0.631,
+   "ambition": 0.021,
+   "family": 0.193,
+   "adventure": -0.385,
+   "expressiveness": 0.786
+  },
+  "wanted": {
+   "extraversion": -0.766,
+   "planning": -0.357,
+   "ambition": -0.136,
+   "family": -0.088,
+   "adventure": -0.209,
+   "expressiveness": -0.866
+  }
+ },
+ "s0075": {
+  "self": {
+   "extraversion": -0.627,
+   "planning": -0.107,
+   "ambition": -0.759,
+   "family": -0.66,
+   "adventure": 1.0,
+   "expressiveness": 0.236
+  },
+  "wanted": {
+   "extraversion": -0.164,
+   "planning": -0.1,
+   "ambition": -0.346,
+   "family": -0.432,
+   "adventure": -0.145,
+   "expressiveness": -0.04
+  }
+ },
+ "s0076": {
+  "self": {
+   "extraversion": -0.065,
+   "planning": 0.027,
+   "ambition": -0.328,
+   "family": 0.377,
+   "adventure": -0.171,
+   "expressiveness": -0.241
+  },
+  "wanted": {
+   "extraversion": 0.6,
+   "planning": -0.133,
+   "ambition": -0.321,
+   "family": 0.352,
+   "adventure": 0.124,
+   "expressiveness": 0.442
+  }
+ },
+ "s0077": {
+  "self": {
+   "extraversion": -0.028,
+   "planning": 0.146,
+   "ambition": 0.069,
+   "family": -0.339,
+   "adventure": 1.0,
+   "expressiveness": 0.089
+  },
+  "wanted": {
+   "extraversion": -0.252,
+   "planning": -0.125,
+   "ambition": -0.003,
+   "family": 0.19,
+   "adventure": 0.737,
+   "expressiveness": -0.16
+  }
+ },
+ "s0078": {
+  "self": {
+   "extraversion": -0.201,
+   "planning": 0.007,
+   "ambition": 0.391,
+   "family": -1.0,
+   "adventure": 0.141,
+   "expressiveness": -0.13
+  },
+  "wanted": {
+   "extraversion": -0.586,
+   "planning": -0.467,
+   "ambition": 0.63,
+   "family": -0.961,
+   "adventure": 0.253,
+   "expressiveness": 0.118
+  }
+ },
+ "s0079": {
+  "self": {
+   "extraversion": -0.163,
+   "planning": -0.324,
+   "ambition": 0.359,
+   "family": -0.234,
+   "adventure": 0.258,
+   "expressiveness": 0.223
+  },
+  "wanted": {
+   "extraversion": -0.035,
+   "planning": -0.094,
+   "ambition": 0.051,
+   "family": -0.068,
+   "adventure": -0.503,
+   "expressiveness": -0.036
+  }
+ },
+ "s0080": {
+  "self": {
+   "extraversion": 0.671,
+   "planning": -0.737,
+   "ambition": 0.028,
+   "family": 0.8,
+   "adventure": -0.543,
+   "expressiveness": -0.471
+  },
+  "wanted": {
+   "extraversion": -0.106,
+   "planning": -0.877,
+   "ambition": 0.266,
+   "family": 0.7,
+   "adventure": 0.082,
+   "expressiveness": 0.536
+  }
+ },
+ "s0081": {
+  "self": {
+   "extraversion": -0.176,
+   "planning": -0.307,
+   "ambition": 0.4,
+   "family": 0.386,
+   "adventure": 0.124,
+   "expressiveness": 0.752
+  },
+  "wanted": {
+   "extraversion": -0.019,
+   "planning": -0.623,
+   "ambition": 0.843,
+   "family": -0.105,
+   "adventure": 0.021,
+   "expressiveness": -0.244
+  }
+ },
+ "s0082": {
+  "self": {
+   "extraversion": 0.343,
+   "planning": -0.632,
+   "ambition": -0.08,
+   "family": -0.205,
+   "adventure": -0.394,
+   "expressiveness": -0.051
+  },
+  "wanted": {
+   "extraversion": 0.394,
+   "planning": -0.481,
+   "ambition": -0.101,
+   "family": -0.416,
+   "adventure": -0.504,
+   "expressiveness": -0.71
+  }
+ },
+ "s0083": {
+  "self": {
+   "extraversion": -0.143,
+   "planning": -0.409,
+   "ambition": 0.519,
+   "family": -0.443,
+   "adventure": 0.621,
+   "expressiveness": -0.169
+  },
+  "wanted": {
+   "extraversion": 0.247,
+   "planning": 0.008,
+   "ambition": 0.158,
+   "family": -0.279,
+   "adventure": 0.183,
+   "expressiveness": 0.077
+  }
+ },
+ "s0084": {
+  "self": {
+   "extraversion": 0.558,
+   "planning": 0.312,
+   "ambition": -0.271,
+   "family": -1.0,
+   "adventure": 0.275,
+   "expressiveness": 0.318
+  },
+  "wanted": {
+   "extraversion": 0.483,
+   "planning": 0.279,
+   "ambition": 0.053,
+   "family": -0.787,
+   "adventure": 0.271,
+   "expressiveness": 0.161
+  }
+ },
+ "s0085": {
+  "self": {
+   "extraversion": -0.274,
+   "planning": 0.227,
+   "ambition": -0.731,
+   "family": -0.028,
+   "adventure": -0.233,
+   "expressiveness": 0.017
+  },
+  "wanted": {
+   "extraversion": 0.358,
+   "planning": 0.063,
+   "ambition": -0.428,
+   "family": 0.414,
+   "adventure": 0.709,
+   "expressiveness": 0.064
+  }
+ },
+ "s0086": {
+  "self": {
+   "extraversion": -0.092,
+   "planning": 0.072,
+   "ambition": 0.172,
+   "family": 0.365,
+   "adventure": -0.091,
+   "expressiveness": -0.074
+  },
+  "wanted": {
+   "extraversion": 0.03,
+   "planning": -0.602,
+   "ambition": -0.022,
+   "family": -0.168,
+   "adventure": 0.008,
+   "expressiveness": -0.302
+  }
+ },
+ "s0087": {
+  "self": {
+   "extraversion": -0.461,
+   "planning": 0.302,
+   "ambition": 0.816,
+   "family": -0.299,
+   "adventure": -0.14,
+   "expressiveness": 0.185
+  },
+  "wanted": {
+   "extraversion": -0.101,
+   "planning": 0.735,
+   "ambition": 0.437,
+   "family": 0.145,
+   "adventure": 0.572,
+   "expressiveness": -0.818
+  }
+ },
+ "s0088": {
+  "self": {
+   "extraversion": 0.717,
+   "planning": 0.104,
+   "ambition": 0.112,
+   "family": 1.0,
+   "adventure": -0.893,
+   "expressiveness": 0.199
+  },
+  "wanted": {
+   "extraversion": -0.014,
+   "planning": -0.178,
+   "ambition": 0.653,
+   "family": 0.115,
+   "adventure": -0.227,
+   "expressiveness": -0.368
+  }
+ },
+ "s0089": {
+  "self": {
+   "extraversion": 0.262,
+   "planning": 0.432,
+   "ambition": 0.305,
+   "family": 0.213,
+   "adventure": 0.938,
+   "expressiveness": 0.073
+  },
+  "wanted": {
+   "extraversion": 0.039,
+   "planning": 0.094,
+   "ambition": 0.186,
+   "family": -0.475,
+   "adventure": 0.1,
+   "expressiveness": 0.399
+  }
+ },
+ "s0090": {
+  "self": {
+   "extraversion": 0.406,
+   "planning": 0.574,
+   "ambition": 0.205,
+   "family": 0.591,
+   "adventure": 1.0,
+   "expressiveness": -0.516
+  },
+  "wanted": {
+   "extraversion": -0.025,
+   "planning": 0.236,
+   "ambition": -0.601,
+   "family": 0.69,
+   "adventure": 0.367,
+   "expressiveness": 0.375
+  }
+ },
+ "s0091": {
+  "self": {
+   "extraversion": -0.076,
+   "planning": -0.423,
+   "ambition": -0.305,
+   "family": -0.286,
+   "adventure": 0.628,
+   "expressiveness": 0.375
+  },
+  "wanted": {
+   "extraversion": 0.135,
+   "planning": -0.467,
+   "ambition": -0.443,
+   "family": -0.103,
+   "adventure": 0.114,
+   "expressiveness": -0.67
+  }
+ },
+ "s0092": {
+  "self": {
+   "extraversion": -0.169,
+   "planning": -0.761,
+   "ambition": 0.127,
+   "family": -0.434,
+   "adventure": -0.587,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": -0.112,
+   "planning": -0.533,
+   "ambition": 0.879,
+   "family": -0.771,
+   "adventure": -0.462,
+   "expressiveness": 0.003
+  }
+ },
+ "s0093": {
+  "self": {
+   "extraversion": 0.123,
+   "planning": 0.179,
+   "ambition": 1.0,
+   "family": 0.601,
+   "adventure": 0.782,
+   "expressiveness": 0.151
+  },
+  "wanted": {
+   "extraversion": -0.488,
+   "planning": 0.189,
+   "ambition": 0.559,
+   "family": 0.276,
+   "adventure": -0.114,
+   "expressiveness": -0.471
+  }
+ },
+ "s0094": {
+  "self": {
+   "extraversion": -0.336,
+   "planning": -0.039,
+   "ambition": -0.334,
+   "family": -0.652,
+   "adventure": 0.274,
+   "expressiveness": 0.149
+  },
+  "wanted": {
+   "extraversion": 0.004,
+   "planning": -0.461,
+   "ambition": 0.062,
+   "family": -0.402,
+   "adventure": 0.573,
+   "expressiveness": 0.325
+  }
+ },
+ "s0095": {
+  "self": {
+   "extraversion": -0.565,
+   "planning": 0.049,
+   "ambition": -0.929,
+   "family": 0.006,
+   "adventure": 0.129,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": 0.283,
+   "planning": 0.082,
+   "ambition": -0.722,
+   "family": 0.229,
+   "adventure": 0.145,
+   "expressiveness": -0.456
+  }
+ },
+ "s0096": {
+  "self": {
+   "extraversion": -0.991,
+   "planning": -0.479,
+   "ambition": -0.667,
+   "family": -0.895,
+   "adventure": -0.106,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": 1.0,
+   "planning": 0.034,
+   "ambition": 0.127,
+   "family": -0.983,
+   "adventure": 0.116,
+   "expressiveness": 0.355
+  }
+ },
+ "s0097": {
+  "self": {
+   "extraversion": -0.043,
+   "planning": 1.0,
+   "ambition": 0.327,
+   "family": 0.555,
+   "adventure": -0.532,
+   "expressiveness": 0.088
+  },
+  "wanted": {
+   "extraversion": -0.229,
+   "planning": 0.635,
+   "ambition": 1.0,
+   "family": 0.715,
+   "adventure": -0.711,
+   "expressiveness": -0.038
+  }
+ },
+ "s0098": {
+  "self": {
+   "extraversion": 0.667,
+   "planning": 0.372,
+   "ambition": -0.43,
+   "family": 0.662,
+   "adventure": 0.446,
+   "expressiveness": 0.396
+  },
+  "wanted": {
+   "extraversion": -0.228,
+   "planning": 0.498,
+   "ambition": -0.094,
+   "family": -0.051,
+   "adventure": 1.0,
+   "expressiveness": -0.523
+  }
+ },
+ "s0099": {
+  "self": {
+   "extraversion": 0.396,
+   "planning": 0.013,
+   "ambition": 1.0,
+   "family": -0.227,
+   "adventure": 0.187,
+   "expressiveness": 0.606
+  },
+  "wanted": {
+   "extraversion": 0.079,
+   "planning": -0.069,
+   "ambition": 1.0,
+   "family": -0.077,
+   "adventure": 0.739,
+   "expressiveness": -0.119
+  }
+ },
+ "s0100": {
+  "self": {
+   "extraversion": -0.697,
+   "planning": -0.787,
+   "ambition": 0.186,
+   "family": 0.001,
+   "adventure": 0.076,
+   "expressiveness": -0.606
+  },
+  "wanted": {
+   "extraversion": -0.079,
+   "planning": 0.01,
+   "ambition": 0.415,
+   "family": 0.341,
+   "adventure": 0.539,
+   "expressiveness": 0.239
+  }
+ },
+ "s0101": {
+  "self": {
+   "extraversion": 0.017,
+   "planning": -0.775,
+   "ambition": 0.405,
+   "family": 0.485,
+   "adventure": -0.356,
+   "expressiveness": -0.568
+  },
+  "wanted": {
+   "extraversion": -1.0,
+   "planning": -0.598,
+   "ambition": 0.826,
+   "family": 0.222,
+   "adventure": -0.437,
+   "expressiveness": -0.095
+  }
+ },
+ "s0102": {
+  "self": {
+   "extraversion": -0.523,
+   "planning": 0.923,
+   "ambition": -0.25,
+   "family": 0.587,
+   "adventure": -0.877,
+   "expressiveness": -0.593
+  },
+  "wanted": {
+   "extraversion": 0.629,
+   "planning": 1.0,
+   "ambition": -0.215,
+   "family": -0.133,
+   "adventure": -0.377,
+   "expressiveness": 0.012
+  }
+ },
+ "s0103": {
+  "self": {
+   "extraversion": -0.576,
+   "planning": 0.449,
+   "ambition": -0.528,
+   "family": 0.623,
+   "adventure": 0.383,
+   "expressiveness": 0.245
+  },
+  "wanted": {
+   "extraversion": 0.481,
+   "planning": 0.523,
+   "ambition": -0.334,
+   "family": -0.067,
+   "adventure": 0.398,
+   "expressiveness": 0.485
+  }
+ },
+ "s0104": {
+  "self": {
+   "extraversion": 0.048,
+   "planning": -0.314,
+   "ambition": 0.172,
+   "family": -0.825,
+   "adventure": -0.32,
+   "expressiveness": 0.202
+  },
+  "wanted": {
+   "extraversion": 0.678,
+   "planning": 0.608,
+   "ambition": -0.342,
+   "family": -0.593,
+   "adventure": -0.212,
+   "expressiveness": 0.046
+  }
+ },
+ "s0105": {
+  "self": {
+   "extraversion": 0.082,
+   "planning": 0.902,
+   "ambition": 0.017,
+   "family": -0.777,
+   "adventure": 0.664,
+   "expressiveness": 0.591
+  },
+  "wanted": {
+   "extraversion": -0.1,
+   "planning": 0.639,
+   "ambition": 0.086,
+   "family": -0.484,
+   "adventure": 0.44,
+   "expressiveness": -0.351
+  }
+ },
+ "s0106": {
+  "self": {
+   "extraversion": -0.477,
+   "planning": -0.309,
+   "ambition": 0.247,
+   "family": 0.566,
+   "adventure": -0.803,
+   "expressiveness": -1.0
+  },
+  "wanted": {
+   "extraversion": 0.546,
+   "planning": -0.475,
+   "ambition": 0.224,
+   "family": 0.144,
+   "adventure": -0.78,
+   "expressiveness": 0.205
+  }
+ },
+ "s0107": {
+  "self": {
+   "extraversion": -0.368,
+   "planning": 0.181,
+   "ambition": -0.075,
+   "family": -0.024,
+   "adventure": -0.576,
+   "expressiveness": 0.499
+  },
+  "wanted": {
+   "extraversion": 0.272,
+   "planning": 0.507,
+   "ambition": -0.5,
+   "family": 0.088,
+   "adventure": -0.356,
+   "expressiveness": 0.066
+  }
+ },
+ "s0108": {
+  "self": {
+   "extraversion": 0.432,
+   "planning": 0.647,
+   "ambition": 0.272,
+   "family": -0.294,
+   "adventure": 0.202,
+   "expressiveness": 0.091
+  },
+  "wanted": {
+   "extraversion": -0.622,
+   "planning": 0.316,
+   "ambition": 0.219,
+   "family": -0.308,
+   "adventure": -0.273,
+   "expressiveness": -0.661
+  }
+ },
+ "s0109": {
+  "self": {
+   "extraversion": 0.723,
+   "planning": 0.993,
+   "ambition": 0.071,
+   "family": 0.399,
+   "adventure": 0.826,
+   "expressiveness": 0.402
+  },
+  "wanted": {
+   "extraversion": -0.601,
+   "planning": 0.574,
+   "ambition": 0.401,
+   "family": 0.715,
+   "adventure": 0.237,
+   "expressiveness": -0.101
+  }
+ },
+ "s0110": {
+  "self": {
+   "extraversion": -0.161,
+   "planning": -0.433,
+   "ambition": 1.0,
+   "family": -0.844,
+   "adventure": 0.746,
+   "expressiveness": -0.132
+  },
+  "wanted": {
+   "extraversion": -0.214,
+   "planning": 0.051,
+   "ambition": 1.0,
+   "family": -1.0,
+   "adventure": 0.185,
+   "expressiveness": -0.749
+  }
+ },
+ "s0111": {
+  "self": {
+   "extraversion": 0.373,
+   "planning": 0.251,
+   "ambition": 0.758,
+   "family": 1.0,
+   "adventure": 0.512,
+   "expressiveness": 0.826
+  },
+  "wanted": {
+   "extraversion": -0.86,
+   "planning": -0.119,
+   "ambition": 0.183,
+   "family": 0.221,
+   "adventure": 0.291,
+   "expressiveness": -0.571
+  }
+ },
+ "s0112": {
+  "self": {
+   "extraversion": -0.365,
+   "planning": -0.692,
+   "ambition": -1.0,
+   "family": 0.16,
+   "adventure": 0.507,
+   "expressiveness": -1.0
+  },
+  "wanted": {
+   "extraversion": -0.218,
+   "planning": -0.193,
+   "ambition": -0.827,
+   "family": 0.209,
+   "adventure": 0.796,
+   "expressiveness": 0.708
+  }
+ },
+ "s0113": {
+  "self": {
+   "extraversion": 0.406,
+   "planning": -0.281,
+   "ambition": 0.74,
+   "family": 0.048,
+   "adventure": 0.656,
+   "expressiveness": -0.845
+  },
+  "wanted": {
+   "extraversion": -0.32,
+   "planning": -0.8,
+   "ambition": 0.614,
+   "family": -0.123,
+   "adventure": -0.302,
+   "expressiveness": -0.724
+  }
+ },
+ "s0114": {
+  "self": {
+   "extraversion": 0.127,
+   "planning": -0.394,
+   "ambition": 0.279,
+   "family": 0.012,
+   "adventure": 0.004,
+   "expressiveness": -0.051
+  },
+  "wanted": {
+   "extraversion": -0.295,
+   "planning": -0.757,
+   "ambition": -0.58,
+   "family": -0.07,
+   "adventure": 0.58,
+   "expressiveness": -0.404
+  }
+ },
+ "s0115": {
+  "self": {
+   "extraversion": -0.173,
+   "planning": -0.562,
+   "ambition": -1.0,
+   "family": -0.106,
+   "adventure": 0.802,
+   "expressiveness": 0.248
+  },
+  "wanted": {
+   "extraversion": 0.044,
+   "planning": -0.144,
+   "ambition": -0.608,
+   "family": 0.354,
+   "adventure": 0.745,
+   "expressiveness": 0.235
+  }
+ },
+ "s0116": {
+  "self": {
+   "extraversion": -0.464,
+   "planning": 1.0,
+   "ambition": -0.148,
+   "family": -0.755,
+   "adventure": -1.0,
+   "expressiveness": 0.232
+  },
+  "wanted": {
+   "extraversion": 0.449,
+   "planning": -0.434,
+   "ambition": -0.609,
+   "family": -0.312,
+   "adventure": -0.19,
+   "expressiveness": -0.332
+  }
+ },
+ "s0117": {
+  "self": {
+   "extraversion": 0.296,
+   "planning": 0.14,
+   "ambition": -0.708,
+   "family": 0.489,
+   "adventure": -0.486,
+   "expressiveness": -0.439
+  },
+  "wanted": {
+   "extraversion": -0.019,
+   "planning": 0.118,
+   "ambition": -0.109,
+   "family": -0.115,
+   "adventure": -0.696,
+   "expressiveness": 0.37
+  }
+ },
+ "s0118": {
+  "self": {
+   "extraversion": -0.691,
+   "planning": 0.401,
+   "ambition": -0.412,
+   "family": 0.789,
+   "adventure": 0.242,
+   "expressiveness": -0.464
+  },
+  "wanted": {
+   "extraversion": 0.467,
+   "planning": 0.481,
+   "ambition": -0.01,
+   "family": 0.613,
+   "adventure": 0.558,
+   "expressiveness": 0.169
+  }
+ },
+ "s0119": {
+  "self": {
+   "extraversion": -0.4,
+   "planning": 0.632,
+   "ambition": 0.182,
+   "family": 0.553,
+   "adventure": -0.222,
+   "expressiveness": -0.85
+  },
+  "wanted": {
+   "extraversion": -0.078,
+   "planning": 0.288,
+   "ambition": -0.096,
+   "family": -0.66,
+   "adventure": 0.224,
+   "expressiveness": 0.309
+  }
+ },
+ "s0120": {
+  "self": {
+   "extraversion": 0.677,
+   "planning": 0.17,
+   "ambition": 0.066,
+   "family": 0.393,
+   "adventure": -0.301,
+   "expressiveness": -0.097
+  },
+  "wanted": {
+   "extraversion": 0.381,
+   "planning": 0.765,
+   "ambition": 0.476,
+   "family": 0.361,
+   "adventure": -0.459,
+   "expressiveness": 0.006
+  }
+ },
+ "s0121": {
+  "self": {
+   "extraversion": -0.394,
+   "planning": -0.362,
+   "ambition": 0.491,
+   "family": -0.561,
+   "adventure": 0.208,
+   "expressiveness": -0.6
+  },
+  "wanted": {
+   "extraversion": 0.177,
+   "planning": -0.118,
+   "ambition": 0.881,
+   "family": 0.108,
+   "adventure": -0.48,
+   "expressiveness": -0.04
+  }
+ },
+ "s0122": {
+  "self": {
+   "extraversion": -0.149,
+   "planning": -0.035,
+   "ambition": -0.033,
+   "family": 1.0,
+   "adventure": 0.495,
+   "expressiveness": -0.696
+  },
+  "wanted": {
+   "extraversion": 0.04,
+   "planning": 0.111,
+   "ambition": -0.231,
+   "family": 1.0,
+   "adventure": 0.498,
+   "expressiveness": 0.743
+  }
+ },
+ "s0123": {
+  "self": {
+   "extraversion": 1.0,
+   "planning": 0.275,
+   "ambition": -1.0,
+   "family": 0.362,
+   "adventure": -0.291,
+   "expressiveness": 0.025
+  },
+  "wanted": {
+   "extraversion": -0.187,
+   "planning": -0.101,
+   "ambition": -0.451,
+   "family": 1.0,
+   "adventure": 0.199,
+   "expressiveness": -0.14
+  }
+ },
+ "s0124": {
+  "self": {
+   "extraversion": 0.028,
+   "planning": -0.467,
+   "ambition": 0.137,
+   "family": -0.735,
+   "adventure": -0.426,
+   "expressiveness": 0.462
+  },
+  "wanted": {
+   "extraversion": 0.026,
+   "planning": -0.15,
+   "ambition": -0.386,
+   "family": 0.065,
+   "adventure": -0.214,
+   "expressiveness": 0.268
+  }
+ },
+ "s0125": {
+  "self": {
+   "extraversion": 0.464,
+   "planning": 0.752,
+   "ambition": 0.294,
+   "family": -0.973,
+   "adventure": 0.142,
+   "expressiveness": -0.893
+  },
+  "wanted": {
+   "extraversion": -0.905,
+   "planning": 0.216,
+   "ambition": 0.061,
+   "family": -0.62,
+   "adventure": -0.247,
+   "expressiveness": -0.29
+  }
+ },
+ "s0126": {
+  "self": {
+   "extraversion": -0.283,
+   "planning": 0.485,
+   "ambition": -0.771,
+   "family": 0.416,
+   "adventure": -0.412,
+   "expressiveness": 0.899
+  },
+  "wanted": {
+   "extraversion": 0.208,
+   "planning": 0.578,
+   "ambition": 0.204,
+   "family": 0.222,
+   "adventure": -0.179,
+   "expressiveness": -0.816
+  }
+ },
+ "s0127": {
+  "self": {
+   "extraversion": -0.168,
+   "planning": 0.162,
+   "ambition": 0.269,
+   "family": -0.338,
+   "adventure": 0.311,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": 0.46,
+   "planning": 0.642,
+   "ambition": 0.308,
+   "family": -0.35,
+   "adventure": 0.158,
+   "expressiveness": -0.214
+  }
+ },
+ "s0128": {
+  "self": {
+   "extraversion": -0.317,
+   "planning": -0.742,
+   "ambition": -1.0,
+   "family": 0.773,
+   "adventure": 0.714,
+   "expressiveness": -1.0
+  },
+  "wanted": {
+   "extraversion": 0.616,
+   "planning": -0.375,
+   "ambition": -0.017,
+   "family": 0.028,
+   "adventure": 1.0,
+   "expressiveness": 1.0
+  }
+ },
+ "s0129": {
+  "self": {
+   "extraversion": 0.107,
+   "planning": 0.486,
+   "ambition": 1.0,
+   "family": 0.107,
+   "adventure": -0.602,
+   "expressiveness": 0.045
+  },
+  "wanted": {
+   "extraversion": 0.217,
+   "planning": 0.252,
+   "ambition": 0.981,
+   "family": 0.415,
+   "adventure": -0.818,
+   "expressiveness": -0.464
+  }
+ },
+ "s0130": {
+  "self": {
+   "extraversion": 1.0,
+   "planning": -0.43,
+   "ambition": 0.334,
+   "family": 0.756,
+   "adventure": 0.129,
+   "expressiveness": -0.13
+  },
+  "wanted": {
+   "extraversion": -0.552,
+   "planning": -0.564,
+   "ambition": 0.637,
+   "family": 0.032,
+   "adventure": -0.09,
+   "expressiveness": -0.125
+  }
+ },
+ "s0131": {
+  "self": {
+   "extraversion": 0.011,
+   "planning": 0.542,
+   "ambition": -0.563,
+   "family": -0.074,
+   "adventure": -0.784,
+   "expressiveness": -0.929
+  },
+  "wanted": {
+   "extraversion": 0.333,
+   "planning": 0.528,
+   "ambition": -0.175,
+   "family": 0.381,
+   "adventure": -0.684,
+   "expressiveness": -0.445
+  }
+ },
+ "s0132": {
+  "self": {
+   "extraversion": 0.026,
+   "planning": -0.483,
+   "ambition": -0.192,
+   "family": 0.886,
+   "adventure": 0.487,
+   "expressiveness": 0.115
+  },
+  "wanted": {
+   "extraversion": 0.871,
+   "planning": -0.478,
+   "ambition": -0.171,
+   "family": 0.859,
+   "adventure": 0.302,
+   "expressiveness": -0.231
+  }
+ },
+ "s0133": {
+  "self": {
+   "extraversion": 0.088,
+   "planning": -0.174,
+   "ambition": -0.02,
+   "family": 0.618,
+   "adventure": 0.239,
+   "expressiveness": 0.917
+  },
+  "wanted": {
+   "extraversion": -0.148,
+   "planning": -0.705,
+   "ambition": -0.084,
+   "family": 0.374,
+   "adventure": 0.555,
+   "expressiveness": -0.018
+  }
+ },
+ "s0134": {
+  "self": {
+   "extraversion": -0.74,
+   "planning": -1.0,
+   "ambition": 0.437,
+   "family": -0.249,
+   "adventure": 0.447,
+   "expressiveness": 0.08
+  },
+  "wanted": {
+   "extraversion": 0.92,
+   "planning": -1.0,
+   "ambition": 0.509,
+   "family": -0.263,
+   "adventure": -0.217,
+   "expressiveness": -0.171
+  }
+ },
+ "s0135": {
+  "self": {
+   "extraversion": 0.729,
+   "planning": 0.668,
+   "ambition": 0.41,
+   "family": -1.0,
+   "adventure": -0.075,
+   "expressiveness": 0.5
+  },
+  "wanted": {
+   "extraversion": -0.17,
+   "planning": -0.453,
+   "ambition": 0.054,
+   "family": -0.565,
+   "adventure": -0.544,
+   "expressiveness": -0.807
+  }
+ },
+ "s0136": {
+  "self": {
+   "extraversion": 0.437,
+   "planning": 0.508,
+   "ambition": 0.214,
+   "family": 0.363,
+   "adventure": 0.708,
+   "expressiveness": 0.482
+  },
+  "wanted": {
+   "extraversion": 0.17,
+   "planning": 0.84,
+   "ambition": 0.399,
+   "family": 0.57,
+   "adventure": 0.649,
+   "expressiveness": -0.15
+  }
+ },
+ "s0137": {
+  "self": {
+   "extraversion": 0.746,
+   "planning": 0.014,
+   "ambition": -0.721,
+   "family": 0.489,
+   "adventure": -0.852,
+   "expressiveness": 0.028
+  },
+  "wanted": {
+   "extraversion": -0.154,
+   "planning": -0.03,
+   "ambition": -0.988,
+   "family": 0.442,
+   "adventure": -1.0,
+   "expressiveness": 0.352
+  }
+ },
+ "s0138": {
+  "self": {
+   "extraversion": 0.067,
+   "planning": 0.003,
+   "ambition": -0.448,
+   "family": 0.048,
+   "adventure": 0.688,
+   "expressiveness": -0.358
+  },
+  "wanted": {
+   "extraversion": -0.195,
+   "planning": 0.614,
+   "ambition": -0.348,
+   "family": 0.047,
+   "adventure": 0.73,
+   "expressiveness": 0.652
+  }
+ },
+ "s0139": {
+  "self": {
+   "extraversion": 0.969,
+   "planning": 0.407,
+   "ambition": -1.0,
+   "family": 0.337,
+   "adventure": 0.94,
+   "expressiveness": -0.588
+  },
+  "wanted": {
+   "extraversion": -0.991,
+   "planning": 0.243,
+   "ambition": -0.506,
+   "family": -0.154,
+   "adventure": -0.204,
+   "expressiveness": -0.248
+  }
+ },
+ "s0140": {
+  "self": {
+   "extraversion": 1.0,
+   "planning": 0.243,
+   "ambition": 0.692,
+   "family": 0.27,
+   "adventure": -0.494,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": -0.682,
+   "planning": 0.106,
+   "ambition": 0.349,
+   "family": 0.774,
+   "adventure": -0.884,
+   "expressiveness": -0.738
+  }
+ },
+ "s0141": {
+  "self": {
+   "extraversion": 0.812,
+   "planning": 0.312,
+   "ambition": 0.934,
+   "family": 0.584,
+   "adventure": 0.538,
+   "expressiveness": -1.0
+  },
+  "wanted": {
+   "extraversion": -0.181,
+   "planning": 0.626,
+   "ambition": 0.694,
+   "family": 0.467,
+   "adventure": 0.706,
+   "expressiveness": 1.0
+  }
+ },
+ "s0142": {
+  "self": {
+   "extraversion": -0.194,
+   "planning": -0.273,
+   "ambition": 0.495,
+   "family": 0.117,
+   "adventure": 0.304,
+   "expressiveness": 0.107
+  },
+  "wanted": {
+   "extraversion": -0.308,
+   "planning": 0.134,
+   "ambition": 0.628,
+   "family": 0.208,
+   "adventure": 0.467,
+   "expressiveness": -0.089
+  }
+ },
+ "s0143": {
+  "self": {
+   "extraversion": 0.658,
+   "planning": 0.356,
+   "ambition": 0.242,
+   "family": 0.647,
+   "adventure": 0.535,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": 0.092,
+   "planning": 0.02,
+   "ambition": 0.465,
+   "family": 0.854,
+   "adventure": 0.576,
+   "expressiveness": 0.431
+  }
+ },
+ "s0144": {
+  "self": {
+   "extraversion": 0.375,
+   "planning": 0.533,
+   "ambition": 0.433,
+   "family": -0.766,
+   "adventure": -0.565,
+   "expressiveness": 0.272
+  },
+  "wanted": {
+   "extraversion": 0.413,
+   "planning": 0.533,
+   "ambition": 0.364,
+   "family": -0.515,
+   "adventure": -0.705,
+   "expressiveness": 0.068
+  }
+ },
+ "s0145": {
+  "self": {
+   "extraversion": -0.009,
+   "planning": 0.646,
+   "ambition": -0.875,
+   "family": -0.767,
+   "adventure": 0.622,
+   "expressiveness": 0.086
+  },
+  "wanted": {
+   "extraversion": -0.191,
+   "planning": 0.423,
+   "ambition": -1.0,
+   "family": 0.081,
+   "adventure": 0.271,
+   "expressiveness": -0.269
+  }
+ },
+ "s0146": {
+  "self": {
+   "extraversion": -0.414,
+   "planning": 0.19,
+   "ambition": -0.8,
+   "family": -0.344,
+   "adventure": 0.724,
+   "expressiveness": 0.462
+  },
+  "wanted": {
+   "extraversion": -0.197,
+   "planning": 0.338,
+   "ambition": -0.397,
+   "family": -0.211,
+   "adventure": 0.147,
+   "expressiveness": 0.107
+  }
+ },
+ "s0147": {
+  "self": {
+   "extraversion": -0.416,
+   "planning": -1.0,
+   "ambition": -0.249,
+   "family": -0.438,
+   "adventure": -0.308,
+   "expressiveness": 0.229
+  },
+  "wanted": {
+   "extraversion": 1.0,
+   "planning": -0.985,
+   "ambition": -0.641,
+   "family": 0.143,
+   "adventure": -0.113,
+   "expressiveness": 0.25
+  }
+ },
+ "s0148": {
+  "self": {
+   "extraversion": -0.095,
+   "planning": 0.238,
+   "ambition": 0.825,
+   "family": -0.943,
+   "adventure": -0.368,
+   "expressiveness": 0.143
+  },
+  "wanted": {
+   "extraversion": -0.563,
+   "planning": 0.708,
+   "ambition": 0.033,
+   "family": -1.0,
+   "adventure": 0.15,
+   "expressiveness": 0.31
+  }
+ },
+ "s0149": {
+  "self": {
+   "extraversion": 1.0,
+   "planning": -0.666,
+   "ambition": -0.038,
+   "family": 0.195,
+   "adventure": -0.408,
+   "expressiveness": 0.58
+  },
+  "wanted": {
+   "extraversion": -0.442,
+   "planning": -0.945,
+   "ambition": 0.058,
+   "family": 0.264,
+   "adventure": -0.756,
+   "expressiveness": 0.066
+  }
+ },
+ "s0150": {
+  "self": {
+   "extraversion": 0.383,
+   "planning": 0.356,
+   "ambition": -0.499,
+   "family": 0.626,
+   "adventure": -0.01,
+   "expressiveness": -0.122
+  },
+  "wanted": {
+   "extraversion": -0.561,
+   "planning": 0.463,
+   "ambition": -0.641,
+   "family": -0.034,
+   "adventure": 0.12,
+   "expressiveness": -0.042
+  }
+ },
+ "s0151": {
+  "self": {
+   "extraversion": -1.0,
+   "planning": 0.383,
+   "ambition": 0.623,
+   "family": 0.111,
+   "adventure": 0.323,
+   "expressiveness": -0.678
+  },
+  "wanted": {
+   "extraversion": -0.291,
+   "planning": -0.51,
+   "ambition": -0.122,
+   "family": -0.349,
+   "adventure": 1.0,
+   "expressiveness": 0.238
+  }
+ },
+ "s0152": {
+  "self": {
+   "extraversion": -0.022,
+   "planning": 0.557,
+   "ambition": 0.32,
+   "family": 0.288,
+   "adventure": -0.063,
+   "expressiveness": 0.406
+  },
+  "wanted": {
+   "extraversion": 0.154,
+   "planning": 0.886,
+   "ambition": 0.611,
+   "family": 0.087,
+   "adventure": -0.179,
+   "expressiveness": -0.524
+  }
+ },
+ "s0153": {
+  "self": {
+   "extraversion": 0.11,
+   "planning": 0.86,
+   "ambition": -1.0,
+   "family": 0.53,
+   "adventure": -0.224,
+   "expressiveness": 0.319
+  },
+  "wanted": {
+   "extraversion": 0.284,
+   "planning": 0.614,
+   "ambition": -0.513,
+   "family": 0.287,
+   "adventure": 0.037,
+   "expressiveness": -0.073
+  }
+ },
+ "s0154": {
+  "self": {
+   "extraversion": -0.526,
+   "planning": 0.151,
+   "ambition": -0.068,
+   "family": 0.246,
+   "adventure": -0.211,
+   "expressiveness": -0.569
+  },
+  "wanted": {
+   "extraversion": 0.051,
+   "planning": 0.601,
+   "ambition": -0.427,
+   "family": 0.111,
+   "adventure": -1.0,
+   "expressiveness": 0.294
+  }
+ },
+ "s0155": {
+  "self": {
+   "extraversion": -0.267,
+   "planning": -0.253,
+   "ambition": -1.0,
+   "family": 1.0,
+   "adventure": 0.09,
+   "expressiveness": -0.397
+  },
+  "wanted": {
+   "extraversion": 0.012,
+   "planning": -0.329,
+   "ambition": -0.317,
+   "family": 1.0,
+   "adventure": 0.125,
+   "expressiveness": 0.176
+  }
+ },
+ "s0156": {
+  "self": {
+   "extraversion": 0.014,
+   "planning": 0.145,
+   "ambition": 0.049,
+   "family": -0.584,
+   "adventure": -0.114,
+   "expressiveness": -1.0
+  },
+  "wanted": {
+   "extraversion": 0.632,
+   "planning": 0.074,
+   "ambition": -0.334,
+   "family": 0.176,
+   "adventure": -0.057,
+   "expressiveness": 0.603
+  }
+ },
+ "s0157": {
+  "self": {
+   "extraversion": 0.235,
+   "planning": 0.387,
+   "ambition": 0.145,
+   "family": 1.0,
+   "adventure": 0.884,
+   "expressiveness": 0.749
+  },
+  "wanted": {
+   "extraversion": -0.247,
+   "planning": -0.407,
+   "ambition": 0.313,
+   "family": 0.471,
+   "adventure": 0.597,
+   "expressiveness": 0.631
+  }
+ },
+ "s0158": {
+  "self": {
+   "extraversion": -0.351,
+   "planning": -0.795,
+   "ambition": 0.292,
+   "family": 0.319,
+   "adventure": 0.816,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": 0.395,
+   "planning": 0.087,
+   "ambition": 0.025,
+   "family": 0.585,
+   "adventure": 0.475,
+   "expressiveness": -0.713
+  }
+ },
+ "s0159": {
+  "self": {
+   "extraversion": -0.239,
+   "planning": -0.385,
+   "ambition": -0.018,
+   "family": -0.114,
+   "adventure": 1.0,
+   "expressiveness": 0.015
+  },
+  "wanted": {
+   "extraversion": 0.591,
+   "planning": -0.093,
+   "ambition": -0.068,
+   "family": 0.295,
+   "adventure": 0.381,
+   "expressiveness": -0.466
+  }
+ },
+ "s0160": {
+  "self": {
+   "extraversion": -0.81,
+   "planning": 0.814,
+   "ambition": 0.729,
+   "family": 0.263,
+   "adventure": 0.838,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": 1.0,
+   "planning": 0.178,
+   "ambition": 0.588,
+   "family": -0.209,
+   "adventure": 0.777,
+   "expressiveness": -0.352
+  }
+ },
+ "s0161": {
+  "self": {
+   "extraversion": -0.132,
+   "planning": 0.012,
+   "ambition": 0.335,
+   "family": 0.052,
+   "adventure": 0.262,
+   "expressiveness": -0.468
+  },
+  "wanted": {
+   "extraversion": -0.078,
+   "planning": 0.022,
+   "ambition": 0.311,
+   "family": -0.006,
+   "adventure": 0.558,
+   "expressiveness": 0.411
+  }
+ },
+ "s0162": {
+  "self": {
+   "extraversion": -0.699,
+   "planning": 0.01,
+   "ambition": 0.912,
+   "family": -0.623,
+   "adventure": -0.752,
+   "expressiveness": -0.73
+  },
+  "wanted": {
+   "extraversion": 0.841,
+   "planning": -0.815,
+   "ambition": 0.27,
+   "family": -0.454,
+   "adventure": -0.255,
+   "expressiveness": 0.479
+  }
+ },
+ "s0163": {
+  "self": {
+   "extraversion": -0.021,
+   "planning": -0.236,
+   "ambition": -0.783,
+   "family": 0.515,
+   "adventure": -0.609,
+   "expressiveness": -0.641
+  },
+  "wanted": {
+   "extraversion": 0.185,
+   "planning": -0.137,
+   "ambition": -0.727,
+   "family": 0.236,
+   "adventure": -0.253,
+   "expressiveness": 0.215
+  }
+ },
+ "s0164": {
+  "self": {
+   "extraversion": 0.875,
+   "planning": 0.445,
+   "ambition": -0.203,
+   "family": -0.052,
+   "adventure": -0.706,
+   "expressiveness": -1.0
+  },
+  "wanted": {
+   "extraversion": -0.735,
+   "planning": 0.697,
+   "ambition": -0.466,
+   "family": 0.312,
+   "adventure": -0.208,
+   "expressiveness": 0.136
+  }
+ },
+ "s0165": {
+  "self": {
+   "extraversion": -0.02,
+   "planning": 0.493,
+   "ambition": 0.139,
+   "family": 0.446,
+   "adventure": -0.102,
+   "expressiveness": 0.307
+  },
+  "wanted": {
+   "extraversion": -0.136,
+   "planning": 0.152,
+   "ambition": -0.205,
+   "family": 0.422,
+   "adventure": 0.019,
+   "expressiveness": 0.037
+  }
+ },
+ "s0166": {
+  "self": {
+   "extraversion": 0.798,
+   "planning": -0.107,
+   "ambition": -0.19,
+   "family": -0.229,
+   "adventure": 0.768,
+   "expressiveness": 0.371
+  },
+  "wanted": {
+   "extraversion": -0.211,
+   "planning": -0.57,
+   "ambition": 0.07,
+   "family": -1.0,
+   "adventure": 0.15,
+   "expressiveness": -0.506
+  }
+ },
+ "s0167": {
+  "self": {
+   "extraversion": -0.115,
+   "planning": 0.306,
+   "ambition": -0.048,
+   "family": -0.499,
+   "adventure": -0.288,
+   "expressiveness": 0.781
+  },
+  "wanted": {
+   "extraversion": 0.306,
+   "planning": 0.726,
+   "ambition": -0.436,
+   "family": -0.184,
+   "adventure": 0.041,
+   "expressiveness": -0.398
+  }
+ },
+ "s0168": {
+  "self": {
+   "extraversion": -0.038,
+   "planning": 0.863,
+   "ambition": -0.426,
+   "family": -0.577,
+   "adventure": 0.079,
+   "expressiveness": -0.104
+  },
+  "wanted": {
+   "extraversion": 0.133,
+   "planning": 0.461,
+   "ambition": 0.095,
+   "family": -0.517,
+   "adventure": 0.029,
+   "expressiveness": 0.126
+  }
+ },
+ "s0169": {
+  "self": {
+   "extraversion": -0.12,
+   "planning": -0.276,
+   "ambition": 0.34,
+   "family": -0.995,
+   "adventure": -0.26,
+   "expressiveness": 0.322
+  },
+  "wanted": {
+   "extraversion": -0.428,
+   "planning": 0.471,
+   "ambition": 0.244,
+   "family": -1.0,
+   "adventure": -0.807,
+   "expressiveness": 0.093
+  }
+ },
+ "s0170": {
+  "self": {
+   "extraversion": -0.017,
+   "planning": 1.0,
+   "ambition": -0.038,
+   "family": 0.148,
+   "adventure": -0.553,
+   "expressiveness": 0.465
+  },
+  "wanted": {
+   "extraversion": -0.051,
+   "planning": 0.298,
+   "ambition": -0.187,
+   "family": -0.471,
+   "adventure": -0.269,
+   "expressiveness": -0.47
+  }
+ },
+ "s0171": {
+  "self": {
+   "extraversion": -0.093,
+   "planning": -0.362,
+   "ambition": -0.195,
+   "family": 0.261,
+   "adventure": -0.483,
+   "expressiveness": 0.076
+  },
+  "wanted": {
+   "extraversion": 0.245,
+   "planning": -0.784,
+   "ambition": -0.395,
+   "family": 0.017,
+   "adventure": -0.489,
+   "expressiveness": 0.587
+  }
+ },
+ "s0172": {
+  "self": {
+   "extraversion": 0.102,
+   "planning": 0.082,
+   "ambition": 0.728,
+   "family": 0.261,
+   "adventure": -0.166,
+   "expressiveness": 0.304
+  },
+  "wanted": {
+   "extraversion": -0.142,
+   "planning": 0.739,
+   "ambition": 0.458,
+   "family": 0.076,
+   "adventure": 0.156,
+   "expressiveness": -0.228
+  }
+ },
+ "s0173": {
+  "self": {
+   "extraversion": -0.522,
+   "planning": -0.505,
+   "ambition": -0.327,
+   "family": -0.841,
+   "adventure": -0.479,
+   "expressiveness": 0.051
+  },
+  "wanted": {
+   "extraversion": 0.323,
+   "planning": -0.296,
+   "ambition": -0.443,
+   "family": -0.123,
+   "adventure": 0.081,
+   "expressiveness": 0.157
+  }
+ },
+ "s0174": {
+  "self": {
+   "extraversion": -0.527,
+   "planning": 0.043,
+   "ambition": -1.0,
+   "family": 0.233,
+   "adventure": -0.867,
+   "expressiveness": 0.221
+  },
+  "wanted": {
+   "extraversion": -0.568,
+   "planning": -0.454,
+   "ambition": -0.529,
+   "family": 0.227,
+   "adventure": -0.639,
+   "expressiveness": 0.659
+  }
+ },
+ "s0175": {
+  "self": {
+   "extraversion": -0.301,
+   "planning": 0.117,
+   "ambition": -0.342,
+   "family": -0.61,
+   "adventure": -0.185,
+   "expressiveness": -0.137
+  },
+  "wanted": {
+   "extraversion": -0.218,
+   "planning": -0.562,
+   "ambition": 0.189,
+   "family": -0.847,
+   "adventure": -0.552,
+   "expressiveness": 0.212
+  }
+ },
+ "s0176": {
+  "self": {
+   "extraversion": 0.535,
+   "planning": -0.762,
+   "ambition": -0.127,
+   "family": 1.0,
+   "adventure": 0.115,
+   "expressiveness": -0.454
+  },
+  "wanted": {
+   "extraversion": -0.174,
+   "planning": -0.749,
+   "ambition": 0.196,
+   "family": 0.465,
+   "adventure": 0.219,
+   "expressiveness": 0.521
+  }
+ },
+ "s0177": {
+  "self": {
+   "extraversion": 0.19,
+   "planning": -0.411,
+   "ambition": 0.244,
+   "family": 0.589,
+   "adventure": -0.035,
+   "expressiveness": -0.329
+  },
+  "wanted": {
+   "extraversion": -0.11,
+   "planning": -0.296,
+   "ambition": -0.063,
+   "family": 0.36,
+   "adventure": -0.169,
+   "expressiveness": 0.294
+  }
+ },
+ "s0178": {
+  "self": {
+   "extraversion": -0.358,
+   "planning": -0.628,
+   "ambition": -0.826,
+   "family": -0.501,
+   "adventure": 0.14,
+   "expressiveness": -0.202
+  },
+  "wanted": {
+   "extraversion": 0.596,
+   "planning": -0.709,
+   "ambition": -0.139,
+   "family": -0.487,
+   "adventure": 0.435,
+   "expressiveness": -0.098
+  }
+ },
+ "s0179": {
+  "self": {
+   "extraversion": -1.0,
+   "planning": 0.507,
+   "ambition": 0.179,
+   "family": 0.485,
+   "adventure": -0.008,
+   "expressiveness": 0.069
+  },
+  "wanted": {
+   "extraversion": 1.0,
+   "planning": -0.125,
+   "ambition": 0.69,
+   "family": 0.241,
+   "adventure": 0.137,
+   "expressiveness": 0.135
+  }
+ },
+ "s0180": {
+  "self": {
+   "extraversion": -0.253,
+   "planning": -0.78,
+   "ambition": 0.224,
+   "family": -0.305,
+   "adventure": 0.613,
+   "expressiveness": 0.323
+  },
+  "wanted": {
+   "extraversion": -0.329,
+   "planning": -0.732,
+   "ambition": 0.02,
+   "family": -0.291,
+   "adventure": -0.14,
+   "expressiveness": 0.393
+  }
+ },
+ "s0181": {
+  "self": {
+   "extraversion": -0.083,
+   "planning": -0.093,
+   "ambition": -0.343,
+   "family": -0.031,
+   "adventure": -0.198,
+   "expressiveness": 0.013
+  },
+  "wanted": {
+   "extraversion": 0.322,
+   "planning": 0.201,
+   "ambition": -0.42,
+   "family": -0.188,
+   "adventure": 0.007,
+   "expressiveness": 0.388
+  }
+ },
+ "s0182": {
+  "self": {
+   "extraversion": -0.094,
+   "planning": 0.074,
+   "ambition": -0.382,
+   "family": 0.519,
+   "adventure": -0.304,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": -0.367,
+   "planning": 0.213,
+   "ambition": -0.733,
+   "family": 0.147,
+   "adventure": 0.262,
+   "expressiveness": 0.094
+  }
+ },
+ "s0183": {
+  "self": {
+   "extraversion": 0.382,
+   "planning": 0.072,
+   "ambition": 0.178,
+   "family": 0.523,
+   "adventure": 0.227,
+   "expressiveness": -0.337
+  },
+  "wanted": {
+   "extraversion": -0.084,
+   "planning": -0.135,
+   "ambition": -0.267,
+   "family": 0.069,
+   "adventure": -0.015,
+   "expressiveness": -0.158
+  }
+ },
+ "s0184": {
+  "self": {
+   "extraversion": -0.045,
+   "planning": 0.434,
+   "ambition": -0.689,
+   "family": -0.018,
+   "adventure": -0.928,
+   "expressiveness": -0.069
+  },
+  "wanted": {
+   "extraversion": 0.16,
+   "planning": 0.37,
+   "ambition": -0.19,
+   "family": -0.039,
+   "adventure": -1.0,
+   "expressiveness": 0.277
+  }
+ },
+ "s0185": {
+  "self": {
+   "extraversion": 0.001,
+   "planning": 1.0,
+   "ambition": -0.008,
+   "family": 0.97,
+   "adventure": 0.246,
+   "expressiveness": -0.276
+  },
+  "wanted": {
+   "extraversion": -0.101,
+   "planning": 1.0,
+   "ambition": -0.343,
+   "family": 0.54,
+   "adventure": 0.63,
+   "expressiveness": -0.01
+  }
+ },
+ "s0186": {
+  "self": {
+   "extraversion": -0.459,
+   "planning": -0.791,
+   "ambition": -0.086,
+   "family": -0.011,
+   "adventure": 0.843,
+   "expressiveness": -0.618
+  },
+  "wanted": {
+   "extraversion": 0.234,
+   "planning": -0.853,
+   "ambition": 0.013,
+   "family": 0.252,
+   "adventure": 0.2,
+   "expressiveness": 0.207
+  }
+ },
+ "s0187": {
+  "self": {
+   "extraversion": -0.081,
+   "planning": -0.484,
+   "ambition": -0.42,
+   "family": -0.513,
+   "adventure": 0.199,
+   "expressiveness": 0.167
+  },
+  "wanted": {
+   "extraversion": 0.537,
+   "planning": 0.324,
+   "ambition": -0.208,
+   "family": -0.358,
+   "adventure": 0.105,
+   "expressiveness": -0.076
+  }
+ },
+ "s0188": {
+  "self": {
+   "extraversion": 0.647,
+   "planning": 0.176,
+   "ambition": 0.482,
+   "family": 0.324,
+   "adventure": -0.555,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": -0.747,
+   "planning": -0.248,
+   "ambition": 0.097,
+   "family": 0.17,
+   "adventure": 0.475,
+   "expressiveness": -0.404
+  }
+ },
+ "s0189": {
+  "self": {
+   "extraversion": 0.297,
+   "planning": -0.154,
+   "ambition": -0.929,
+   "family": 0.277,
+   "adventure": 0.197,
+   "expressiveness": 0.698
+  },
+  "wanted": {
+   "extraversion": -0.094,
+   "planning": 0.046,
+   "ambition": -0.988,
+   "family": 0.67,
+   "adventure": 0.415,
+   "expressiveness": -0.063
+  }
+ },
+ "s0190": {
+  "self": {
+   "extraversion": -0.153,
+   "planning": -0.105,
+   "ambition": 0.03,
+   "family": 0.016,
+   "adventure": 1.0,
+   "expressiveness": 0.147
+  },
+  "wanted": {
+   "extraversion": 0.553,
+   "planning": -0.329,
+   "ambition": 0.43,
+   "family": -0.436,
+   "adventure": 0.203,
+   "expressiveness": -0.058
+  }
+ },
+ "s0191": {
+  "self": {
+   "extraversion": 1.0,
+   "planning": 0.678,
+   "ambition": -0.376,
+   "family": -0.26,
+   "adventure": -0.06,
+   "expressiveness": 0.43
+  },
+  "wanted": {
+   "extraversion": 0.341,
+   "planning": 0.646,
+   "ambition": -0.221,
+   "family": -0.619,
+   "adventure": -0.385,
+   "expressiveness": -0.702
+  }
+ },
+ "s0192": {
+  "self": {
+   "extraversion": 0.798,
+   "planning": -0.762,
+   "ambition": -0.279,
+   "family": 0.505,
+   "adventure": -0.249,
+   "expressiveness": 0.91
+  },
+  "wanted": {
+   "extraversion": 0.176,
+   "planning": -0.406,
+   "ambition": -0.558,
+   "family": 0.291,
+   "adventure": -0.306,
+   "expressiveness": 0.23
+  }
+ },
+ "s0193": {
+  "self": {
+   "extraversion": -0.334,
+   "planning": -0.064,
+   "ambition": -0.296,
+   "family": 0.06,
+   "adventure": -0.753,
+   "expressiveness": -1.0
+  },
+  "wanted": {
+   "extraversion": 0.221,
+   "planning": 0.327,
+   "ambition": -0.18,
+   "family": -0.344,
+   "adventure": -0.814,
+   "expressiveness": 0.733
+  }
+ },
+ "s0194": {
+  "self": {
+   "extraversion": 0.548,
+   "planning": 0.522,
+   "ambition": 0.247,
+   "family": 0.237,
+   "adventure": 0.656,
+   "expressiveness": 0.373
+  },
+  "wanted": {
+   "extraversion": -0.243,
+   "planning": 0.046,
+   "ambition": -0.083,
+   "family": -0.315,
+   "adventure": -0.452,
+   "expressiveness": -0.117
+  }
+ },
+ "s0195": {
+  "self": {
+   "extraversion": 0.877,
+   "planning": 0.435,
+   "ambition": 0.172,
+   "family": 0.024,
+   "adventure": 0.071,
+   "expressiveness": -0.471
+  },
+  "wanted": {
+   "extraversion": 0.198,
+   "planning": 0.401,
+   "ambition": 0.06,
+   "family": 0.372,
+   "adventure": 0.322,
+   "expressiveness": 0.23
+  }
+ },
+ "s0196": {
+  "self": {
+   "extraversion": 0.52,
+   "planning": 0.281,
+   "ambition": 0.65,
+   "family": 0.334,
+   "adventure": 0.683,
+   "expressiveness": 0.341
+  },
+  "wanted": {
+   "extraversion": -0.026,
+   "planning": 0.844,
+   "ambition": 0.404,
+   "family": -0.178,
+   "adventure": -0.3,
+   "expressiveness": -0.012
+  }
+ },
+ "s0197": {
+  "self": {
+   "extraversion": -0.215,
+   "planning": -0.485,
+   "ambition": -0.321,
+   "family": -0.405,
+   "adventure": -0.529,
+   "expressiveness": 0.096
+  },
+  "wanted": {
+   "extraversion": -0.421,
+   "planning": -1.0,
+   "ambition": -0.2,
+   "family": -0.621,
+   "adventure": -0.437,
+   "expressiveness": -0.277
+  }
+ },
+ "s0198": {
+  "self": {
+   "extraversion": -0.344,
+   "planning": 0.007,
+   "ambition": 0.406,
+   "family": 0.123,
+   "adventure": -0.144,
+   "expressiveness": -0.333
+  },
+  "wanted": {
+   "extraversion": 0.336,
+   "planning": -0.845,
+   "ambition": 1.0,
+   "family": 0.837,
+   "adventure": 0.247,
+   "expressiveness": -0.238
+  }
+ },
+ "s0199": {
+  "self": {
+   "extraversion": -1.0,
+   "planning": -0.022,
+   "ambition": 0.888,
+   "family": -0.284,
+   "adventure": 0.279,
+   "expressiveness": 0.2
+  },
+  "wanted": {
+   "extraversion": 0.502,
+   "planning": 0.144,
+   "ambition": 0.215,
+   "family": -0.561,
+   "adventure": 0.091,
+   "expressiveness": -0.244
+  }
+ },
+ "s0200": {
+  "self": {
+   "extraversion": -0.274,
+   "planning": 0.071,
+   "ambition": -0.125,
+   "family": -0.149,
+   "adventure": 0.043,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": 0.136,
+   "planning": 0.132,
+   "ambition": -0.854,
+   "family": -0.174,
+   "adventure": 0.002,
+   "expressiveness": -0.447
+  }
+ },
+ "s0201": {
+  "self": {
+   "extraversion": -0.579,
+   "planning": -0.936,
+   "ambition": 0.358,
+   "family": -1.0,
+   "adventure": 0.552,
+   "expressiveness": -0.91
+  },
+  "wanted": {
+   "extraversion": -0.309,
+   "planning": 0.266,
+   "ambition": -0.328,
+   "family": 0.044,
+   "adventure": 0.228,
+   "expressiveness": 0.842
+  }
+ },
+ "s0202": {
+  "self": {
+   "extraversion": 1.0,
+   "planning": -0.089,
+   "ambition": 0.383,
+   "family": 0.35,
+   "adventure": -0.595,
+   "expressiveness": -0.453
+  },
+  "wanted": {
+   "extraversion": -0.315,
+   "planning": 0.321,
+   "ambition": 0.217,
+   "family": -0.051,
+   "adventure": 0.135,
+   "expressiveness": -0.202
+  }
+ },
+ "s0203": {
+  "self": {
+   "extraversion": 0.207,
+   "planning": 0.489,
+   "ambition": 0.48,
+   "family": -0.879,
+   "adventure": -0.05,
+   "expressiveness": -0.273
+  },
+  "wanted": {
+   "extraversion": -0.749,
+   "planning": -0.37,
+   "ambition": 0.355,
+   "family": -0.031,
+   "adventure": -0.18,
+   "expressiveness": 0.002
+  }
+ },
+ "s0204": {
+  "self": {
+   "extraversion": 0.07,
+   "planning": -0.596,
+   "ambition": -0.222,
+   "family": 0.024,
+   "adventure": 0.057,
+   "expressiveness": -0.593
+  },
+  "wanted": {
+   "extraversion": 0.157,
+   "planning": 0.143,
+   "ambition": -0.652,
+   "family": -0.277,
+   "adventure": 0.451,
+   "expressiveness": 0.346
+  }
+ },
+ "s0205": {
+  "self": {
+   "extraversion": 0.989,
+   "planning": -0.578,
+   "ambition": 0.248,
+   "family": 0.835,
+   "adventure": 0.35,
+   "expressiveness": 0.648
+  },
+  "wanted": {
+   "extraversion": -0.057,
+   "planning": 0.255,
+   "ambition": 0.217,
+   "family": 0.414,
+   "adventure": -0.024,
+   "expressiveness": -0.498
+  }
+ },
+ "s0206": {
+  "self": {
+   "extraversion": -0.578,
+   "planning": -0.61,
+   "ambition": -0.201,
+   "family": -0.469,
+   "adventure": -0.443,
+   "expressiveness": 0.017
+  },
+  "wanted": {
+   "extraversion": 0.889,
+   "planning": -0.13,
+   "ambition": -0.358,
+   "family": -0.588,
+   "adventure": 0.082,
+   "expressiveness": -0.164
+  }
+ },
+ "s0207": {
+  "self": {
+   "extraversion": 1.0,
+   "planning": -0.236,
+   "ambition": 0.8,
+   "family": 0.557,
+   "adventure": -0.111,
+   "expressiveness": -0.257
+  },
+  "wanted": {
+   "extraversion": -1.0,
+   "planning": -0.152,
+   "ambition": 0.709,
+   "family": 0.346,
+   "adventure": 0.094,
+   "expressiveness": 0.628
+  }
+ },
+ "s0208": {
+  "self": {
+   "extraversion": -0.161,
+   "planning": -0.1,
+   "ambition": -0.625,
+   "family": -0.632,
+   "adventure": 0.11,
+   "expressiveness": 0.6
+  },
+  "wanted": {
+   "extraversion": 0.278,
+   "planning": 0.056,
+   "ambition": -1.0,
+   "family": -0.269,
+   "adventure": 0.036,
+   "expressiveness": -0.713
+  }
+ },
+ "s0209": {
+  "self": {
+   "extraversion": 0.867,
+   "planning": -0.018,
+   "ambition": -0.167,
+   "family": 0.558,
+   "adventure": 0.766,
+   "expressiveness": 0.479
+  },
+  "wanted": {
+   "extraversion": -0.568,
+   "planning": -0.299,
+   "ambition": -0.165,
+   "family": 0.548,
+   "adventure": 0.559,
+   "expressiveness": -0.071
+  }
+ },
+ "s0210": {
+  "self": {
+   "extraversion": 0.198,
+   "planning": -0.964,
+   "ambition": 1.0,
+   "family": -0.299,
+   "adventure": 0.699,
+   "expressiveness": 0.058
+  },
+  "wanted": {
+   "extraversion": 0.408,
+   "planning": -1.0,
+   "ambition": -0.319,
+   "family": -0.472,
+   "adventure": -0.036,
+   "expressiveness": -0.317
+  }
+ },
+ "s0211": {
+  "self": {
+   "extraversion": -0.923,
+   "planning": -0.024,
+   "ambition": -0.492,
+   "family": -0.463,
+   "adventure": 0.359,
+   "expressiveness": -0.731
+  },
+  "wanted": {
+   "extraversion": -0.044,
+   "planning": 0.083,
+   "ambition": -0.102,
+   "family": -0.461,
+   "adventure": -0.031,
+   "expressiveness": 0.021
+  }
+ },
+ "s0212": {
+  "self": {
+   "extraversion": 0.08,
+   "planning": -0.353,
+   "ambition": -0.417,
+   "family": -1.0,
+   "adventure": 0.773,
+   "expressiveness": -0.05
+  },
+  "wanted": {
+   "extraversion": 0.03,
+   "planning": -0.223,
+   "ambition": -0.214,
+   "family": 0.014,
+   "adventure": 0.322,
+   "expressiveness": -0.155
+  }
+ },
+ "s0213": {
+  "self": {
+   "extraversion": 0.825,
+   "planning": -0.29,
+   "ambition": 0.946,
+   "family": -0.233,
+   "adventure": -0.779,
+   "expressiveness": -0.216
+  },
+  "wanted": {
+   "extraversion": -0.392,
+   "planning": -0.2,
+   "ambition": 0.54,
+   "family": 0.429,
+   "adventure": 0.047,
+   "expressiveness": 0.163
+  }
+ },
+ "s0214": {
+  "self": {
+   "extraversion": 0.35,
+   "planning": -0.338,
+   "ambition": -0.751,
+   "family": -0.161,
+   "adventure": -0.237,
+   "expressiveness": 0.466
+  },
+  "wanted": {
+   "extraversion": 0.175,
+   "planning": -0.489,
+   "ambition": 0.284,
+   "family": 0.331,
+   "adventure": 0.089,
+   "expressiveness": 0.321
+  }
+ },
+ "s0215": {
+  "self": {
+   "extraversion": 0.049,
+   "planning": 0.197,
+   "ambition": 0.279,
+   "family": 0.766,
+   "adventure": 0.038,
+   "expressiveness": -0.706
+  },
+  "wanted": {
+   "extraversion": -0.617,
+   "planning": -0.063,
+   "ambition": 0.205,
+   "family": 0.516,
+   "adventure": 0.129,
+   "expressiveness": 0.342
+  }
+ },
+ "s0216": {
+  "self": {
+   "extraversion": 0.412,
+   "planning": 0.462,
+   "ambition": 0.203,
+   "family": -0.188,
+   "adventure": 0.331,
+   "expressiveness": 0.298
+  },
+  "wanted": {
+   "extraversion": -0.192,
+   "planning": 0.122,
+   "ambition": 0.218,
+   "family": 0.205,
+   "adventure": -0.223,
+   "expressiveness": -0.02
+  }
+ },
+ "s0217": {
+  "self": {
+   "extraversion": -0.074,
+   "planning": -0.306,
+   "ambition": 0.139,
+   "family": 0.878,
+   "adventure": 0.128,
+   "expressiveness": 0.776
+  },
+  "wanted": {
+   "extraversion": 0.426,
+   "planning": 0.245,
+   "ambition": 0.222,
+   "family": 0.185,
+   "adventure": -0.343,
+   "expressiveness": -0.461
+  }
+ },
+ "s0218": {
+  "self": {
+   "extraversion": -0.459,
+   "planning": 0.455,
+   "ambition": 0.113,
+   "family": 1.0,
+   "adventure": -0.229,
+   "expressiveness": -0.176
+  },
+  "wanted": {
+   "extraversion": 0.034,
+   "planning": -0.338,
+   "ambition": 0.191,
+   "family": 0.833,
+   "adventure": -0.192,
+   "expressiveness": 0.233
+  }
+ },
+ "s0219": {
+  "self": {
+   "extraversion": 0.107,
+   "planning": -0.446,
+   "ambition": 0.136,
+   "family": 0.473,
+   "adventure": 1.0,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": 0.263,
+   "planning": -0.722,
+   "ambition": -0.244,
+   "family": 0.045,
+   "adventure": 0.561,
+   "expressiveness": -0.453
+  }
+ },
+ "s0220": {
+  "self": {
+   "extraversion": 0.068,
+   "planning": 0.392,
+   "ambition": 0.008,
+   "family": -0.766,
+   "adventure": 0.689,
+   "expressiveness": -0.089
+  },
+  "wanted": {
+   "extraversion": -0.377,
+   "planning": 0.613,
+   "ambition": 0.16,
+   "family": -0.889,
+   "adventure": 0.014,
+   "expressiveness": -0.087
+  }
+ },
+ "s0221": {
+  "self": {
+   "extraversion": -0.959,
+   "planning": -0.176,
+   "ambition": -0.112,
+   "family": 0.222,
+   "adventure": 0.148,
+   "expressiveness": 0.708
+  },
+  "wanted": {
+   "extraversion": -0.477,
+   "planning": 0.037,
+   "ambition": 0.418,
+   "family": -0.397,
+   "adventure": -0.353,
+   "expressiveness": -0.476
+  }
+ },
+ "s0222": {
+  "self": {
+   "extraversion": 0.776,
+   "planning": -0.345,
+   "ambition": 0.654,
+   "family": -0.482,
+   "adventure": -0.422,
+   "expressiveness": 0.821
+  },
+  "wanted": {
+   "extraversion": 0.201,
+   "planning": 0.067,
+   "ambition": 0.344,
+   "family": -0.21,
+   "adventure": -0.659,
+   "expressiveness": -0.605
+  }
+ },
+ "s0223": {
+  "self": {
+   "extraversion": 0.408,
+   "planning": 0.1,
+   "ambition": 0.241,
+   "family": -0.935,
+   "adventure": -0.748,
+   "expressiveness": -0.879
+  },
+  "wanted": {
+   "extraversion": 0.424,
+   "planning": 0.149,
+   "ambition": 0.921,
+   "family": -0.237,
+   "adventure": -0.394,
+   "expressiveness": 0.298
+  }
+ },
+ "s0224": {
+  "self": {
+   "extraversion": 0.786,
+   "planning": -0.258,
+   "ambition": 0.684,
+   "family": -0.327,
+   "adventure": -0.388,
+   "expressiveness": 0.654
+  },
+  "wanted": {
+   "extraversion": -0.95,
+   "planning": -0.125,
+   "ambition": 0.477,
+   "family": 0.331,
+   "adventure": -0.132,
+   "expressiveness": -0.346
+  }
+ },
+ "s0225": {
+  "self": {
+   "extraversion": 0.574,
+   "planning": 0.917,
+   "ambition": -0.184,
+   "family": 0.224,
+   "adventure": 1.0,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": -0.269,
+   "planning": 0.315,
+   "ambition": -1.0,
+   "family": 0.338,
+   "adventure": 0.763,
+   "expressiveness": -0.577
+  }
+ },
+ "s0226": {
+  "self": {
+   "extraversion": -0.288,
+   "planning": 0.106,
+   "ambition": -0.853,
+   "family": 0.06,
+   "adventure": -0.953,
+   "expressiveness": -0.395
+  },
+  "wanted": {
+   "extraversion": -0.389,
+   "planning": 0.005,
+   "ambition": -0.627,
+   "family": 0.423,
+   "adventure": -0.741,
+   "expressiveness": 0.523
+  }
+ },
+ "s0227": {
+  "self": {
+   "extraversion": 1.0,
+   "planning": -0.238,
+   "ambition": 0.582,
+   "family": 0.407,
+   "adventure": 0.155,
+   "expressiveness": -0.246
+  },
+  "wanted": {
+   "extraversion": -0.333,
+   "planning": 0.382,
+   "ambition": 0.609,
+   "family": -0.01,
+   "adventure": 0.408,
+   "expressiveness": -0.096
+  }
+ },
+ "s0228": {
+  "self": {
+   "extraversion": -0.483,
+   "planning": -1.0,
+   "ambition": 0.773,
+   "family": -0.006,
+   "adventure": -0.431,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": 0.371,
+   "planning": -0.129,
+   "ambition": 0.321,
+   "family": -0.058,
+   "adventure": 0.162,
+   "expressiveness": -0.143
+  }
+ },
+ "s0229": {
+  "self": {
+   "extraversion": 0.756,
+   "planning": 0.487,
+   "ambition": -0.527,
+   "family": -0.957,
+   "adventure": 0.448,
+   "expressiveness": 0.074
+  },
+  "wanted": {
+   "extraversion": -0.197,
+   "planning": 0.868,
+   "ambition": 0.321,
+   "family": -1.0,
+   "adventure": 0.219,
+   "expressiveness": -0.456
+  }
+ },
+ "s0230": {
+  "self": {
+   "extraversion": 0.452,
+   "planning": 0.084,
+   "ambition": 0.973,
+   "family": -0.409,
+   "adventure": 1.0,
+   "expressiveness": -0.046
+  },
+  "wanted": {
+   "extraversion": -0.772,
+   "planning": -0.107,
+   "ambition": 0.768,
+   "family": 0.18,
+   "adventure": 1.0,
+   "expressiveness": -0.542
+  }
+ },
+ "s0231": {
+  "self": {
+   "extraversion": -0.75,
+   "planning": 0.414,
+   "ambition": -0.674,
+   "family": -0.465,
+   "adventure": -0.629,
+   "expressiveness": 0.343
+  },
+  "wanted": {
+   "extraversion": 0.143,
+   "planning": 1.0,
+   "ambition": 0.094,
+   "family": 0.087,
+   "adventure": -0.662,
+   "expressiveness": -0.309
+  }
+ },
+ "s0232": {
+  "self": {
+   "extraversion": -0.176,
+   "planning": 1.0,
+   "ambition": -0.876,
+   "family": 1.0,
+   "adventure": 0.339,
+   "expressiveness": 0.191
+  },
+  "wanted": {
+   "extraversion": -0.352,
+   "planning": 0.869,
+   "ambition": 0.024,
+   "family": 0.383,
+   "adventure": 0.325,
+   "expressiveness": -0.191
+  }
+ },
+ "s0233": {
+  "self": {
+   "extraversion": -0.505,
+   "planning": 0.012,
+   "ambition": 0.001,
+   "family": -0.57,
+   "adventure": -0.366,
+   "expressiveness": -1.0
+  },
+  "wanted": {
+   "extraversion": 0.546,
+   "planning": -0.212,
+   "ambition": -0.5,
+   "family": -0.013,
+   "adventure": -0.782,
+   "expressiveness": 0.026
+  }
+ },
+ "s0234": {
+  "self": {
+   "extraversion": -0.249,
+   "planning": -0.424,
+   "ambition": 0.481,
+   "family": 0.642,
+   "adventure": -0.094,
+   "expressiveness": -0.691
+  },
+  "wanted": {
+   "extraversion": 0.885,
+   "planning": -0.215,
+   "ambition": -0.208,
+   "family": -0.372,
+   "adventure": 0.352,
+   "expressiveness": 0.688
+  }
+ },
+ "s0235": {
+  "self": {
+   "extraversion": 0.557,
+   "planning": 0.707,
+   "ambition": -0.716,
+   "family": -0.184,
+   "adventure": -1.0,
+   "expressiveness": 0.275
+  },
+  "wanted": {
+   "extraversion": 0.491,
+   "planning": 1.0,
+   "ambition": -0.794,
+   "family": 0.335,
+   "adventure": -1.0,
+   "expressiveness": -0.094
+  }
+ },
+ "s0236": {
+  "self": {
+   "extraversion": 0.157,
+   "planning": 0.191,
+   "ambition": 0.435,
+   "family": -0.556,
+   "adventure": -0.799,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": -0.518,
+   "planning": 0.185,
+   "ambition": -0.385,
+   "family": -0.182,
+   "adventure": -0.078,
+   "expressiveness": -0.577
+  }
+ },
+ "s0237": {
+  "self": {
+   "extraversion": 0.86,
+   "planning": 0.119,
+   "ambition": -0.475,
+   "family": -0.86,
+   "adventure": -0.254,
+   "expressiveness": 0.225
+  },
+  "wanted": {
+   "extraversion": -0.643,
+   "planning": -0.109,
+   "ambition": 0.023,
+   "family": -0.828,
+   "adventure": 0.117,
+   "expressiveness": -0.022
+  }
+ },
+ "s0238": {
+  "self": {
+   "extraversion": 0.121,
+   "planning": -0.343,
+   "ambition": 0.072,
+   "family": 0.295,
+   "adventure": 0.429,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": 0.143,
+   "planning": -0.32,
+   "ambition": 0.348,
+   "family": -0.437,
+   "adventure": 0.677,
+   "expressiveness": 0.027
+  }
+ },
+ "s0239": {
+  "self": {
+   "extraversion": -0.118,
+   "planning": 0.365,
+   "ambition": -1.0,
+   "family": 0.744,
+   "adventure": 0.252,
+   "expressiveness": -0.044
+  },
+  "wanted": {
+   "extraversion": 0.065,
+   "planning": 0.018,
+   "ambition": -0.754,
+   "family": 0.969,
+   "adventure": -0.146,
+   "expressiveness": 0.245
+  }
+ },
+ "s0240": {
+  "self": {
+   "extraversion": -0.235,
+   "planning": 1.0,
+   "ambition": -0.567,
+   "family": -0.387,
+   "adventure": 0.537,
+   "expressiveness": 0.501
+  },
+  "wanted": {
+   "extraversion": -0.043,
+   "planning": 0.445,
+   "ambition": -0.174,
+   "family": -0.702,
+   "adventure": 0.364,
+   "expressiveness": -0.4
+  }
+ },
+ "s0241": {
+  "self": {
+   "extraversion": 1.0,
+   "planning": 0.331,
+   "ambition": -0.074,
+   "family": -0.146,
+   "adventure": -0.289,
+   "expressiveness": -0.514
+  },
+  "wanted": {
+   "extraversion": -0.398,
+   "planning": -0.178,
+   "ambition": 0.249,
+   "family": 0.073,
+   "adventure": -0.048,
+   "expressiveness": 0.052
+  }
+ },
+ "s0242": {
+  "self": {
+   "extraversion": 0.026,
+   "planning": -0.492,
+   "ambition": -0.139,
+   "family": 0.478,
+   "adventure": 0.406,
+   "expressiveness": -0.417
+  },
+  "wanted": {
+   "extraversion": 0.162,
+   "planning": -0.152,
+   "ambition": -0.438,
+   "family": 0.462,
+   "adventure": 0.433,
+   "expressiveness": 0.273
+  }
+ },
+ "s0243": {
+  "self": {
+   "extraversion": 0.098,
+   "planning": -0.526,
+   "ambition": -0.5,
+   "family": 0.655,
+   "adventure": 0.128,
+   "expressiveness": 0.759
+  },
+  "wanted": {
+   "extraversion": 0.22,
+   "planning": -0.014,
+   "ambition": 0.074,
+   "family": 0.036,
+   "adventure": 0.028,
+   "expressiveness": 0.01
+  }
+ },
+ "s0244": {
+  "self": {
+   "extraversion": -0.102,
+   "planning": -0.245,
+   "ambition": -0.961,
+   "family": -0.098,
+   "adventure": 0.169,
+   "expressiveness": -0.196
+  },
+  "wanted": {
+   "extraversion": 0.243,
+   "planning": 0.271,
+   "ambition": -0.977,
+   "family": 0.053,
+   "adventure": 0.42,
+   "expressiveness": 0.054
+  }
+ },
+ "s0245": {
+  "self": {
+   "extraversion": -0.114,
+   "planning": 0.523,
+   "ambition": 0.097,
+   "family": 0.349,
+   "adventure": 0.176,
+   "expressiveness": -0.217
+  },
+  "wanted": {
+   "extraversion": -0.02,
+   "planning": 0.095,
+   "ambition": -0.232,
+   "family": 0.167,
+   "adventure": 0.393,
+   "expressiveness": 0.265
+  }
+ },
+ "s0246": {
+  "self": {
+   "extraversion": 0.173,
+   "planning": -0.062,
+   "ambition": 0.475,
+   "family": 0.697,
+   "adventure": -0.054,
+   "expressiveness": 0.295
+  },
+  "wanted": {
+   "extraversion": -0.409,
+   "planning": -0.37,
+   "ambition": 0.561,
+   "family": 0.537,
+   "adventure": -0.353,
+   "expressiveness": -0.056
+  }
+ },
+ "s0247": {
+  "self": {
+   "extraversion": 0.329,
+   "planning": 0.222,
+   "ambition": 0.61,
+   "family": 1.0,
+   "adventure": 0.951,
+   "expressiveness": 0.032
+  },
+  "wanted": {
+   "extraversion": -0.213,
+   "planning": 0.547,
+   "ambition": 0.494,
+   "family": 0.8,
+   "adventure": 1.0,
+   "expressiveness": -0.162
+  }
+ },
+ "s0248": {
+  "self": {
+   "extraversion": -1.0,
+   "planning": 0.527,
+   "ambition": 0.371,
+   "family": 0.465,
+   "adventure": 0.068,
+   "expressiveness": -0.528
+  },
+  "wanted": {
+   "extraversion": 0.046,
+   "planning": 0.25,
+   "ambition": 0.206,
+   "family": 0.585,
+   "adventure": -0.272,
+   "expressiveness": 0.135
+  }
+ },
+ "s0249": {
+  "self": {
+   "extraversion": -0.184,
+   "planning": -0.24,
+   "ambition": -1.0,
+   "family": -0.182,
+   "adventure": 0.216,
+   "expressiveness": -0.006
+  },
+  "wanted": {
+   "extraversion": 0.359,
+   "planning": -0.014,
+   "ambition": -0.835,
+   "family": -0.556,
+   "adventure": 0.522,
+   "expressiveness": 0.192
+  }
+ },
+ "s0250": {
+  "self": {
+   "extraversion": -0.817,
+   "planning": -0.04,
+   "ambition": -0.075,
+   "family": -1.0,
+   "adventure": 0.04,
+   "expressiveness": 0.062
+  },
+  "wanted": {
+   "extraversion": 0.252,
+   "planning": -0.501,
+   "ambition": 0.123,
+   "family": 0.144,
+   "adventure": 0.156,
+   "expressiveness": -0.739
+  }
+ },
+ "s0251": {
+  "self": {
+   "extraversion": -0.159,
+   "planning": -0.337,
+   "ambition": -0.035,
+   "family": 0.056,
+   "adventure": 0.349,
+   "expressiveness": -0.453
+  },
+  "wanted": {
+   "extraversion": 0.805,
+   "planning": -0.296,
+   "ambition": -0.711,
+   "family": 0.295,
+   "adventure": -0.375,
+   "expressiveness": -0.729
+  }
+ },
+ "s0252": {
+  "self": {
+   "extraversion": -0.625,
+   "planning": 0.424,
+   "ambition": -0.424,
+   "family": -0.32,
+   "adventure": -0.288,
+   "expressiveness": 0.245
+  },
+  "wanted": {
+   "extraversion": 0.227,
+   "planning": -0.036,
+   "ambition": 0.048,
+   "family": -0.052,
+   "adventure": -0.056,
+   "expressiveness": 0.521
+  }
+ },
+ "s0253": {
+  "self": {
+   "extraversion": 0.354,
+   "planning": 0.362,
+   "ambition": -0.593,
+   "family": 0.297,
+   "adventure": 0.311,
+   "expressiveness": 0.786
+  },
+  "wanted": {
+   "extraversion": -0.362,
+   "planning": 0.13,
+   "ambition": -0.673,
+   "family": -0.269,
+   "adventure": 0.487,
+   "expressiveness": -0.352
+  }
+ },
+ "s0254": {
+  "self": {
+   "extraversion": 0.228,
+   "planning": -0.629,
+   "ambition": -0.881,
+   "family": 0.315,
+   "adventure": 0.747,
+   "expressiveness": 0.531
+  },
+  "wanted": {
+   "extraversion": -0.325,
+   "planning": -0.565,
+   "ambition": -0.38,
+   "family": 0.32,
+   "adventure": 0.451,
+   "expressiveness": -0.169
+  }
+ },
+ "s0255": {
+  "self": {
+   "extraversion": -0.26,
+   "planning": 0.046,
+   "ambition": -0.195,
+   "family": 1.0,
+   "adventure": 0.229,
+   "expressiveness": 0.914
+  },
+  "wanted": {
+   "extraversion": 0.691,
+   "planning": 0.454,
+   "ambition": -0.018,
+   "family": 0.214,
+   "adventure": 0.321,
+   "expressiveness": -0.498
+  }
+ },
+ "s0256": {
+  "self": {
+   "extraversion": 0.251,
+   "planning": -0.118,
+   "ambition": 0.307,
+   "family": -0.542,
+   "adventure": 0.38,
+   "expressiveness": 0.429
+  },
+  "wanted": {
+   "extraversion": -0.295,
+   "planning": -0.028,
+   "ambition": 0.187,
+   "family": -0.117,
+   "adventure": 0.942,
+   "expressiveness": -0.744
+  }
+ },
+ "s0257": {
+  "self": {
+   "extraversion": -0.133,
+   "planning": -0.299,
+   "ambition": -1.0,
+   "family": 0.298,
+   "adventure": 0.108,
+   "expressiveness": 0.275
+  },
+  "wanted": {
+   "extraversion": 0.26,
+   "planning": 0.201,
+   "ambition": -1.0,
+   "family": 0.561,
+   "adventure": 0.548,
+   "expressiveness": 0.138
+  }
+ },
+ "s0258": {
+  "self": {
+   "extraversion": 0.122,
+   "planning": -0.28,
+   "ambition": 0.007,
+   "family": 0.193,
+   "adventure": 0.901,
+   "expressiveness": -0.566
+  },
+  "wanted": {
+   "extraversion": -0.317,
+   "planning": -0.248,
+   "ambition": -0.251,
+   "family": -0.202,
+   "adventure": 0.636,
+   "expressiveness": 0.51
+  }
+ },
+ "s0259": {
+  "self": {
+   "extraversion": -0.085,
+   "planning": -0.357,
+   "ambition": 0.052,
+   "family": -0.625,
+   "adventure": 0.03,
+   "expressiveness": -0.117
+  },
+  "wanted": {
+   "extraversion": 0.251,
+   "planning": -0.124,
+   "ambition": 0.022,
+   "family": -0.176,
+   "adventure": 0.705,
+   "expressiveness": 0.363
+  }
+ },
+ "s0260": {
+  "self": {
+   "extraversion": -0.009,
+   "planning": 0.219,
+   "ambition": 0.271,
+   "family": -0.052,
+   "adventure": 0.417,
+   "expressiveness": -0.937
+  },
+  "wanted": {
+   "extraversion": -0.131,
+   "planning": 0.117,
+   "ambition": 0.018,
+   "family": -0.45,
+   "adventure": 0.503,
+   "expressiveness": 0.482
+  }
+ },
+ "s0261": {
+  "self": {
+   "extraversion": -0.364,
+   "planning": 0.087,
+   "ambition": 0.223,
+   "family": 0.384,
+   "adventure": 0.685,
+   "expressiveness": 0.225
+  },
+  "wanted": {
+   "extraversion": -0.125,
+   "planning": 0.18,
+   "ambition": 0.409,
+   "family": -0.406,
+   "adventure": 1.0,
+   "expressiveness": 0.478
+  }
+ },
+ "s0262": {
+  "self": {
+   "extraversion": -0.018,
+   "planning": -0.671,
+   "ambition": -0.54,
+   "family": -0.498,
+   "adventure": -1.0,
+   "expressiveness": -0.175
+  },
+  "wanted": {
+   "extraversion": 0.028,
+   "planning": -0.595,
+   "ambition": -0.201,
+   "family": -1.0,
+   "adventure": 0.318,
+   "expressiveness": 0.244
+  }
+ },
+ "s0263": {
+  "self": {
+   "extraversion": -0.229,
+   "planning": -0.263,
+   "ambition": 1.0,
+   "family": 0.194,
+   "adventure": 0.161,
+   "expressiveness": 0.882
+  },
+  "wanted": {
+   "extraversion": 0.512,
+   "planning": 0.724,
+   "ambition": 0.5,
+   "family": -0.138,
+   "adventure": -0.475,
+   "expressiveness": 0.082
+  }
+ },
+ "s0264": {
+  "self": {
+   "extraversion": 0.899,
+   "planning": 1.0,
+   "ambition": 0.578,
+   "family": 0.755,
+   "adventure": 0.555,
+   "expressiveness": 0.265
+  },
+  "wanted": {
+   "extraversion": -0.203,
+   "planning": 0.728,
+   "ambition": -0.26,
+   "family": 1.0,
+   "adventure": -0.066,
+   "expressiveness": 0.069
+  }
+ },
+ "s0265": {
+  "self": {
+   "extraversion": 0.706,
+   "planning": -0.276,
+   "ambition": -0.307,
+   "family": -0.205,
+   "adventure": -0.578,
+   "expressiveness": -0.094
+  },
+  "wanted": {
+   "extraversion": -0.627,
+   "planning": -0.36,
+   "ambition": 0.4,
+   "family": -0.095,
+   "adventure": -0.755,
+   "expressiveness": -0.5
+  }
+ },
+ "s0266": {
+  "self": {
+   "extraversion": 0.271,
+   "planning": 0.43,
+   "ambition": 0.805,
+   "family": 0.483,
+   "adventure": 0.259,
+   "expressiveness": -0.721
+  },
+  "wanted": {
+   "extraversion": 0.165,
+   "planning": 0.581,
+   "ambition": 1.0,
+   "family": -0.496,
+   "adventure": -0.613,
+   "expressiveness": -0.027
+  }
+ },
+ "s0267": {
+  "self": {
+   "extraversion": -0.23,
+   "planning": 0.439,
+   "ambition": -0.212,
+   "family": -0.125,
+   "adventure": -0.147,
+   "expressiveness": -0.393
+  },
+  "wanted": {
+   "extraversion": 0.146,
+   "planning": -0.017,
+   "ambition": -0.361,
+   "family": 0.296,
+   "adventure": -0.598,
+   "expressiveness": 0.203
+  }
+ },
+ "s0268": {
+  "self": {
+   "extraversion": 0.255,
+   "planning": -0.511,
+   "ambition": -0.354,
+   "family": -1.0,
+   "adventure": -0.017,
+   "expressiveness": 0.087
+  },
+  "wanted": {
+   "extraversion": -0.078,
+   "planning": -1.0,
+   "ambition": 0.188,
+   "family": -0.262,
+   "adventure": 0.098,
+   "expressiveness": -0.118
+  }
+ },
+ "s0269": {
+  "self": {
+   "extraversion": -0.728,
+   "planning": 0.299,
+   "ambition": 0.26,
+   "family": -0.689,
+   "adventure": 0.052,
+   "expressiveness": 0.613
+  },
+  "wanted": {
+   "extraversion": -0.508,
+   "planning": 0.486,
+   "ambition": 0.19,
+   "family": -1.0,
+   "adventure": 0.313,
+   "expressiveness": -0.244
+  }
+ },
+ "s0270": {
+  "self": {
+   "extraversion": -0.179,
+   "planning": -0.499,
+   "ambition": -0.097,
+   "family": -0.504,
+   "adventure": 0.357,
+   "expressiveness": 0.363
+  },
+  "wanted": {
+   "extraversion": 0.691,
+   "planning": 0.541,
+   "ambition": 0.142,
+   "family": -0.302,
+   "adventure": -0.139,
+   "expressiveness": 0.196
+  }
+ },
+ "s0271": {
+  "self": {
+   "extraversion": -0.203,
+   "planning": -0.656,
+   "ambition": 0.175,
+   "family": -0.429,
+   "adventure": 0.594,
+   "expressiveness": -0.046
+  },
+  "wanted": {
+   "extraversion": 0.254,
+   "planning": -0.217,
+   "ambition": -0.167,
+   "family": -0.637,
+   "adventure": 0.71,
+   "expressiveness": 0.028
+  }
+ },
+ "s0272": {
+  "self": {
+   "extraversion": -1.0,
+   "planning": -0.047,
+   "ambition": -0.427,
+   "family": -0.344,
+   "adventure": 0.46,
+   "expressiveness": -0.18
+  },
+  "wanted": {
+   "extraversion": 0.303,
+   "planning": 0.448,
+   "ambition": -0.45,
+   "family": 0.032,
+   "adventure": -0.155,
+   "expressiveness": -0.078
+  }
+ },
+ "s0273": {
+  "self": {
+   "extraversion": -0.151,
+   "planning": 0.192,
+   "ambition": -0.163,
+   "family": 0.173,
+   "adventure": 1.0,
+   "expressiveness": -0.09
+  },
+  "wanted": {
+   "extraversion": -0.341,
+   "planning": 0.34,
+   "ambition": 0.108,
+   "family": 0.633,
+   "adventure": 0.637,
+   "expressiveness": -0.061
+  }
+ },
+ "s0274": {
+  "self": {
+   "extraversion": -0.061,
+   "planning": 0.148,
+   "ambition": 0.553,
+   "family": 0.844,
+   "adventure": 0.292,
+   "expressiveness": 0.654
+  },
+  "wanted": {
+   "extraversion": 0.018,
+   "planning": 0.141,
+   "ambition": 0.201,
+   "family": 0.755,
+   "adventure": 0.154,
+   "expressiveness": 0.102
+  }
+ },
+ "s0275": {
+  "self": {
+   "extraversion": -0.114,
+   "planning": -0.333,
+   "ambition": 0.622,
+   "family": -0.139,
+   "adventure": 0.081,
+   "expressiveness": 0.178
+  },
+  "wanted": {
+   "extraversion": 0.271,
+   "planning": 0.223,
+   "ambition": -0.045,
+   "family": -0.488,
+   "adventure": 0.398,
+   "expressiveness": -0.469
+  }
+ },
+ "s0276": {
+  "self": {
+   "extraversion": 0.766,
+   "planning": -0.703,
+   "ambition": -0.587,
+   "family": -0.287,
+   "adventure": -0.932,
+   "expressiveness": 0.104
+  },
+  "wanted": {
+   "extraversion": -0.51,
+   "planning": -0.476,
+   "ambition": -0.563,
+   "family": 0.562,
+   "adventure": -1.0,
+   "expressiveness": -0.739
+  }
+ },
+ "s0277": {
+  "self": {
+   "extraversion": 1.0,
+   "planning": 0.302,
+   "ambition": 0.001,
+   "family": 0.913,
+   "adventure": 0.078,
+   "expressiveness": 0.489
+  },
+  "wanted": {
+   "extraversion": -0.224,
+   "planning": 0.301,
+   "ambition": -0.589,
+   "family": -0.082,
+   "adventure": 0.763,
+   "expressiveness": -0.279
+  }
+ },
+ "s0278": {
+  "self": {
+   "extraversion": -0.353,
+   "planning": 0.007,
+   "ambition": 0.214,
+   "family": -0.231,
+   "adventure": 0.609,
+   "expressiveness": 0.489
+  },
+  "wanted": {
+   "extraversion": -0.116,
+   "planning": 0.122,
+   "ambition": -0.345,
+   "family": -0.389,
+   "adventure": 0.769,
+   "expressiveness": 0.021
+  }
+ },
+ "s0279": {
+  "self": {
+   "extraversion": 0.563,
+   "planning": 0.582,
+   "ambition": -0.902,
+   "family": 1.0,
+   "adventure": 0.305,
+   "expressiveness": -0.3
+  },
+  "wanted": {
+   "extraversion": -0.555,
+   "planning": 0.116,
+   "ambition": -0.101,
+   "family": 1.0,
+   "adventure": 0.576,
+   "expressiveness": -0.035
+  }
+ },
+ "s0280": {
+  "self": {
+   "extraversion": 0.422,
+   "planning": -0.365,
+   "ambition": 0.096,
+   "family": 0.249,
+   "adventure": -0.091,
+   "expressiveness": -0.034
+  },
+  "wanted": {
+   "extraversion": -0.542,
+   "planning": -0.218,
+   "ambition": -0.227,
+   "family": -0.328,
+   "adventure": -0.103,
+   "expressiveness": 0.5
+  }
+ },
+ "s0281": {
+  "self": {
+   "extraversion": -0.167,
+   "planning": 0.66,
+   "ambition": 0.463,
+   "family": -0.624,
+   "adventure": -0.492,
+   "expressiveness": 0.376
+  },
+  "wanted": {
+   "extraversion": 0.557,
+   "planning": 0.87,
+   "ambition": 1.0,
+   "family": -0.556,
+   "adventure": 0.063,
+   "expressiveness": -0.637
+  }
+ },
+ "s0282": {
+  "self": {
+   "extraversion": 0.172,
+   "planning": 0.229,
+   "ambition": -0.378,
+   "family": -0.099,
+   "adventure": 0.788,
+   "expressiveness": 0.19
+  },
+  "wanted": {
+   "extraversion": 0.285,
+   "planning": -0.128,
+   "ambition": -0.286,
+   "family": -0.633,
+   "adventure": 0.514,
+   "expressiveness": 0.334
+  }
+ },
+ "s0283": {
+  "self": {
+   "extraversion": 0.674,
+   "planning": 0.142,
+   "ambition": -0.265,
+   "family": -0.312,
+   "adventure": -0.033,
+   "expressiveness": 0.614
+  },
+  "wanted": {
+   "extraversion": -0.916,
+   "planning": -0.405,
+   "ambition": 0.095,
+   "family": 0.177,
+   "adventure": 0.068,
+   "expressiveness": 0.597
+  }
+ },
+ "s0284": {
+  "self": {
+   "extraversion": -0.622,
+   "planning": 0.719,
+   "ambition": -0.796,
+   "family": -0.57,
+   "adventure": -0.915,
+   "expressiveness": -0.756
+  },
+  "wanted": {
+   "extraversion": 0.146,
+   "planning": 0.653,
+   "ambition": -0.827,
+   "family": -1.0,
+   "adventure": 0.148,
+   "expressiveness": -0.36
+  }
+ },
+ "s0285": {
+  "self": {
+   "extraversion": 0.574,
+   "planning": -0.642,
+   "ambition": 0.743,
+   "family": 0.227,
+   "adventure": 0.336,
+   "expressiveness": -0.376
+  },
+  "wanted": {
+   "extraversion": -0.372,
+   "planning": -0.3,
+   "ambition": 0.567,
+   "family": 0.987,
+   "adventure": 0.553,
+   "expressiveness": -0.399
+  }
+ },
+ "s0286": {
+  "self": {
+   "extraversion": -0.296,
+   "planning": 0.418,
+   "ambition": 0.28,
+   "family": -1.0,
+   "adventure": 0.069,
+   "expressiveness": 0.249
+  },
+  "wanted": {
+   "extraversion": -0.069,
+   "planning": 0.084,
+   "ambition": -0.455,
+   "family": -0.491,
+   "adventure": 0.129,
+   "expressiveness": -0.181
+  }
+ },
+ "s0287": {
+  "self": {
+   "extraversion": 0.191,
+   "planning": 0.379,
+   "ambition": 0.714,
+   "family": -0.003,
+   "adventure": -0.405,
+   "expressiveness": -0.412
+  },
+  "wanted": {
+   "extraversion": -0.341,
+   "planning": 0.356,
+   "ambition": 0.699,
+   "family": 0.89,
+   "adventure": 0.219,
+   "expressiveness": 0.539
+  }
+ },
+ "s0288": {
+  "self": {
+   "extraversion": 0.84,
+   "planning": -0.228,
+   "ambition": -0.499,
+   "family": 0.11,
+   "adventure": 0.968,
+   "expressiveness": 0.643
+  },
+  "wanted": {
+   "extraversion": -0.677,
+   "planning": 0.095,
+   "ambition": 0.013,
+   "family": -0.111,
+   "adventure": 0.813,
+   "expressiveness": 0.136
+  }
+ },
+ "s0289": {
+  "self": {
+   "extraversion": 0.09,
+   "planning": 0.254,
+   "ambition": -0.611,
+   "family": -0.718,
+   "adventure": 1.0,
+   "expressiveness": 0.124
+  },
+  "wanted": {
+   "extraversion": 0.124,
+   "planning": 0.475,
+   "ambition": -0.666,
+   "family": -0.583,
+   "adventure": 0.702,
+   "expressiveness": 0.169
+  }
+ },
+ "s0290": {
+  "self": {
+   "extraversion": 0.002,
+   "planning": 0.242,
+   "ambition": 0.992,
+   "family": 0.799,
+   "adventure": 0.067,
+   "expressiveness": 0.51
+  },
+  "wanted": {
+   "extraversion": 0.088,
+   "planning": 1.0,
+   "ambition": 0.709,
+   "family": 0.512,
+   "adventure": -0.678,
+   "expressiveness": -0.008
+  }
+ },
+ "s0291": {
+  "self": {
+   "extraversion": 0.813,
+   "planning": 0.316,
+   "ambition": -0.097,
+   "family": -0.76,
+   "adventure": 0.108,
+   "expressiveness": -0.206
+  },
+  "wanted": {
+   "extraversion": -0.656,
+   "planning": -0.143,
+   "ambition": -0.119,
+   "family": -1.0,
+   "adventure": -0.512,
+   "expressiveness": 0.256
+  }
+ },
+ "s0292": {
+  "self": {
+   "extraversion": 0.156,
+   "planning": -0.108,
+   "ambition": 0.361,
+   "family": 1.0,
+   "adventure": 0.182,
+   "expressiveness": 0.79
+  },
+  "wanted": {
+   "extraversion": 0.48,
+   "planning": -0.359,
+   "ambition": 0.195,
+   "family": 0.852,
+   "adventure": 0.052,
+   "expressiveness": 0.032
+  }
+ },
+ "s0293": {
+  "self": {
+   "extraversion": -0.892,
+   "planning": 0.367,
+   "ambition": -0.103,
+   "family": 0.433,
+   "adventure": 0.618,
+   "expressiveness": 0.296
+  },
+  "wanted": {
+   "extraversion": -0.068,
+   "planning": -0.088,
+   "ambition": -0.275,
+   "family": 0.371,
+   "adventure": 0.406,
+   "expressiveness": 0.562
+  }
+ },
+ "s0294": {
+  "self": {
+   "extraversion": -0.145,
+   "planning": -0.579,
+   "ambition": -0.693,
+   "family": 0.865,
+   "adventure": 0.252,
+   "expressiveness": 0.626
+  },
+  "wanted": {
+   "extraversion": -0.112,
+   "planning": 0.489,
+   "ambition": -0.372,
+   "family": 1.0,
+   "adventure": 0.113,
+   "expressiveness": -0.088
+  }
+ },
+ "s0295": {
+  "self": {
+   "extraversion": 0.537,
+   "planning": 0.024,
+   "ambition": 0.634,
+   "family": 0.156,
+   "adventure": 0.99,
+   "expressiveness": -0.901
+  },
+  "wanted": {
+   "extraversion": -0.461,
+   "planning": -0.044,
+   "ambition": 0.454,
+   "family": -0.117,
+   "adventure": 1.0,
+   "expressiveness": -0.181
+  }
+ },
+ "s0296": {
+  "self": {
+   "extraversion": 0.37,
+   "planning": 0.478,
+   "ambition": -0.911,
+   "family": -0.05,
+   "adventure": -0.449,
+   "expressiveness": 0.224
+  },
+  "wanted": {
+   "extraversion": -0.033,
+   "planning": 0.022,
+   "ambition": -0.314,
+   "family": -0.802,
+   "adventure": -0.326,
+   "expressiveness": 0.289
+  }
+ },
+ "s0297": {
+  "self": {
+   "extraversion": -0.056,
+   "planning": -0.422,
+   "ambition": -0.975,
+   "family": 0.396,
+   "adventure": -0.115,
+   "expressiveness": -0.177
+  },
+  "wanted": {
+   "extraversion": 0.313,
+   "planning": -0.251,
+   "ambition": -1.0,
+   "family": -0.136,
+   "adventure": -0.31,
+   "expressiveness": 0.085
+  }
+ },
+ "s0298": {
+  "self": {
+   "extraversion": 0.243,
+   "planning": -0.287,
+   "ambition": -0.016,
+   "family": -0.929,
+   "adventure": 0.697,
+   "expressiveness": 0.519
+  },
+  "wanted": {
+   "extraversion": -0.003,
+   "planning": -1.0,
+   "ambition": 0.167,
+   "family": -1.0,
+   "adventure": 0.902,
+   "expressiveness": -1.0
+  }
+ },
+ "s0299": {
+  "self": {
+   "extraversion": -0.6,
+   "planning": 0.628,
+   "ambition": -1.0,
+   "family": 0.249,
+   "adventure": 0.093,
+   "expressiveness": -0.149
+  },
+  "wanted": {
+   "extraversion": 1.0,
+   "planning": -0.023,
+   "ambition": -0.815,
+   "family": 0.087,
+   "adventure": -0.431,
+   "expressiveness": -0.031
+  }
+ },
+ "s0300": {
+  "self": {
+   "extraversion": -0.221,
+   "planning": -0.205,
+   "ambition": -0.727,
+   "family": 0.355,
+   "adventure": -0.322,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": -0.207,
+   "planning": -0.451,
+   "ambition": -0.299,
+   "family": -0.063,
+   "adventure": -0.485,
+   "expressiveness": 0.002
+  }
+ },
+ "s0301": {
+  "self": {
+   "extraversion": -0.076,
+   "planning": 1.0,
+   "ambition": -0.246,
+   "family": 0.19,
+   "adventure": 0.52,
+   "expressiveness": 0.118
+  },
+  "wanted": {
+   "extraversion": 0.162,
+   "planning": 1.0,
+   "ambition": -0.301,
+   "family": 0.689,
+   "adventure": 0.263,
+   "expressiveness": -0.241
+  }
+ },
+ "s0302": {
+  "self": {
+   "extraversion": 0.293,
+   "planning": 0.362,
+   "ambition": 0.796,
+   "family": 1.0,
+   "adventure": 0.685,
+   "expressiveness": -0.635
+  },
+  "wanted": {
+   "extraversion": 0.024,
+   "planning": 0.18,
+   "ambition": 0.885,
+   "family": 1.0,
+   "adventure": 0.579,
+   "expressiveness": -0.243
+  }
+ },
+ "s0303": {
+  "self": {
+   "extraversion": 0.418,
+   "planning": -0.296,
+   "ambition": 0.242,
+   "family": -0.002,
+   "adventure": -0.668,
+   "expressiveness": 0.184
+  },
+  "wanted": {
+   "extraversion": -0.07,
+   "planning": -0.227,
+   "ambition": -0.012,
+   "family": 0.128,
+   "adventure": -0.18,
+   "expressiveness": -0.236
+  }
+ },
+ "s0304": {
+  "self": {
+   "extraversion": -0.383,
+   "planning": -0.53,
+   "ambition": 0.176,
+   "family": -0.166,
+   "adventure": -0.753,
+   "expressiveness": -0.02
+  },
+  "wanted": {
+   "extraversion": -0.141,
+   "planning": -0.861,
+   "ambition": -0.515,
+   "family": -0.86,
+   "adventure": -0.67,
+   "expressiveness": 0.081
+  }
+ },
+ "s0305": {
+  "self": {
+   "extraversion": 0.41,
+   "planning": -0.071,
+   "ambition": -0.652,
+   "family": -1.0,
+   "adventure": -0.498,
+   "expressiveness": -0.198
+  },
+  "wanted": {
+   "extraversion": -0.286,
+   "planning": 0.573,
+   "ambition": -0.127,
+   "family": -0.455,
+   "adventure": -0.988,
+   "expressiveness": 0.323
+  }
+ },
+ "s0306": {
+  "self": {
+   "extraversion": 0.025,
+   "planning": 0.053,
+   "ambition": -0.214,
+   "family": -0.274,
+   "adventure": -0.842,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": -0.25,
+   "planning": -0.855,
+   "ambition": 0.362,
+   "family": -0.211,
+   "adventure": 0.416,
+   "expressiveness": -0.446
+  }
+ },
+ "s0307": {
+  "self": {
+   "extraversion": 0.689,
+   "planning": 0.825,
+   "ambition": 0.171,
+   "family": -0.272,
+   "adventure": 0.079,
+   "expressiveness": -0.072
+  },
+  "wanted": {
+   "extraversion": -0.722,
+   "planning": 0.864,
+   "ambition": 0.2,
+   "family": -0.132,
+   "adventure": 0.112,
+   "expressiveness": -0.062
+  }
+ },
+ "s0308": {
+  "self": {
+   "extraversion": -0.484,
+   "planning": -1.0,
+   "ambition": 0.517,
+   "family": -0.577,
+   "adventure": 0.628,
+   "expressiveness": -1.0
+  },
+  "wanted": {
+   "extraversion": 0.487,
+   "planning": 0.356,
+   "ambition": 0.163,
+   "family": -0.903,
+   "adventure": 0.594,
+   "expressiveness": 0.703
+  }
+ },
+ "s0309": {
+  "self": {
+   "extraversion": -0.355,
+   "planning": 0.537,
+   "ambition": -1.0,
+   "family": -0.194,
+   "adventure": 0.205,
+   "expressiveness": 0.371
+  },
+  "wanted": {
+   "extraversion": -0.256,
+   "planning": 0.636,
+   "ambition": -0.88,
+   "family": -0.089,
+   "adventure": 0.456,
+   "expressiveness": 0.554
+  }
+ },
+ "s0310": {
+  "self": {
+   "extraversion": 0.2,
+   "planning": -0.241,
+   "ambition": -0.475,
+   "family": 0.22,
+   "adventure": -0.534,
+   "expressiveness": -0.334
+  },
+  "wanted": {
+   "extraversion": 0.438,
+   "planning": -0.087,
+   "ambition": -0.065,
+   "family": 0.104,
+   "adventure": -0.521,
+   "expressiveness": -0.236
+  }
+ },
+ "s0311": {
+  "self": {
+   "extraversion": -0.447,
+   "planning": -0.483,
+   "ambition": -0.844,
+   "family": 0.023,
+   "adventure": 0.378,
+   "expressiveness": 0.448
+  },
+  "wanted": {
+   "extraversion": 0.167,
+   "planning": -0.631,
+   "ambition": -0.034,
+   "family": -0.065,
+   "adventure": 0.559,
+   "expressiveness": 0.013
+  }
+ },
+ "s0312": {
+  "self": {
+   "extraversion": 0.111,
+   "planning": 0.046,
+   "ambition": -1.0,
+   "family": 0.193,
+   "adventure": 0.667,
+   "expressiveness": -1.0
+  },
+  "wanted": {
+   "extraversion": 0.068,
+   "planning": 0.108,
+   "ambition": -1.0,
+   "family": 0.071,
+   "adventure": 0.745,
+   "expressiveness": 0.971
+  }
+ },
+ "s0313": {
+  "self": {
+   "extraversion": 0.482,
+   "planning": 1.0,
+   "ambition": 0.492,
+   "family": -0.262,
+   "adventure": 0.894,
+   "expressiveness": -0.482
+  },
+  "wanted": {
+   "extraversion": 0.348,
+   "planning": 0.695,
+   "ambition": 0.322,
+   "family": -0.791,
+   "adventure": 0.109,
+   "expressiveness": -0.448
+  }
+ },
+ "s0314": {
+  "self": {
+   "extraversion": 0.04,
+   "planning": -0.021,
+   "ambition": -0.31,
+   "family": 0.927,
+   "adventure": 0.205,
+   "expressiveness": -0.783
+  },
+  "wanted": {
+   "extraversion": 0.164,
+   "planning": -0.293,
+   "ambition": -0.214,
+   "family": 1.0,
+   "adventure": 0.544,
+   "expressiveness": 0.16
+  }
+ },
+ "s0315": {
+  "self": {
+   "extraversion": -0.08,
+   "planning": 0.463,
+   "ambition": 0.56,
+   "family": 0.621,
+   "adventure": 0.507,
+   "expressiveness": -0.096
+  },
+  "wanted": {
+   "extraversion": 0.134,
+   "planning": 0.56,
+   "ambition": 0.41,
+   "family": 0.21,
+   "adventure": 0.838,
+   "expressiveness": 0.218
+  }
+ },
+ "s0316": {
+  "self": {
+   "extraversion": -0.383,
+   "planning": -0.746,
+   "ambition": -0.502,
+   "family": 0.355,
+   "adventure": 0.27,
+   "expressiveness": 0.548
+  },
+  "wanted": {
+   "extraversion": -0.166,
+   "planning": -0.629,
+   "ambition": -0.89,
+   "family": 0.762,
+   "adventure": -0.13,
+   "expressiveness": 0.159
+  }
+ },
+ "s0317": {
+  "self": {
+   "extraversion": -0.044,
+   "planning": 0.665,
+   "ambition": -0.988,
+   "family": 0.746,
+   "adventure": 0.031,
+   "expressiveness": -0.56
+  },
+  "wanted": {
+   "extraversion": 0.504,
+   "planning": 0.451,
+   "ambition": -0.584,
+   "family": 0.185,
+   "adventure": 0.027,
+   "expressiveness": 0.252
+  }
+ },
+ "s0318": {
+  "self": {
+   "extraversion": 0.687,
+   "planning": 0.422,
+   "ambition": -0.296,
+   "family": 0.977,
+   "adventure": 0.045,
+   "expressiveness": -0.228
+  },
+  "wanted": {
+   "extraversion": -0.416,
+   "planning": 0.185,
+   "ambition": 0.153,
+   "family": 0.65,
+   "adventure": 0.02,
+   "expressiveness": -0.538
+  }
+ },
+ "s0319": {
+  "self": {
+   "extraversion": -0.46,
+   "planning": 0.944,
+   "ambition": 0.568,
+   "family": 0.429,
+   "adventure": 0.052,
+   "expressiveness": 0.617
+  },
+  "wanted": {
+   "extraversion": 0.284,
+   "planning": 1.0,
+   "ambition": 0.863,
+   "family": 0.721,
+   "adventure": 0.429,
+   "expressiveness": 0.09
+  }
+ },
+ "s0320": {
+  "self": {
+   "extraversion": 0.282,
+   "planning": -0.112,
+   "ambition": -0.61,
+   "family": -0.465,
+   "adventure": -1.0,
+   "expressiveness": -0.002
+  },
+  "wanted": {
+   "extraversion": 0.091,
+   "planning": -0.101,
+   "ambition": -0.574,
+   "family": 0.338,
+   "adventure": -0.553,
+   "expressiveness": 0.341
+  }
+ },
+ "s0321": {
+  "self": {
+   "extraversion": 0.081,
+   "planning": -0.831,
+   "ambition": 0.18,
+   "family": 0.568,
+   "adventure": -0.213,
+   "expressiveness": -1.0
+  },
+  "wanted": {
+   "extraversion": -0.168,
+   "planning": -1.0,
+   "ambition": -0.178,
+   "family": 0.974,
+   "adventure": -0.214,
+   "expressiveness": -0.611
+  }
+ },
+ "s0322": {
+  "self": {
+   "extraversion": -0.154,
+   "planning": -0.472,
+   "ambition": -0.263,
+   "family": -0.323,
+   "adventure": 0.538,
+   "expressiveness": -0.222
+  },
+  "wanted": {
+   "extraversion": 0.398,
+   "planning": -0.776,
+   "ambition": -0.584,
+   "family": -0.264,
+   "adventure": 0.017,
+   "expressiveness": 0.01
+  }
+ },
+ "s0323": {
+  "self": {
+   "extraversion": -1.0,
+   "planning": 0.639,
+   "ambition": 0.118,
+   "family": -0.481,
+   "adventure": 0.953,
+   "expressiveness": 0.022
+  },
+  "wanted": {
+   "extraversion": 0.079,
+   "planning": 0.44,
+   "ambition": -0.285,
+   "family": -0.534,
+   "adventure": 0.903,
+   "expressiveness": -0.172
+  }
+ },
+ "s0324": {
+  "self": {
+   "extraversion": -0.54,
+   "planning": 0.295,
+   "ambition": 0.235,
+   "family": -0.36,
+   "adventure": -0.156,
+   "expressiveness": 0.337
+  },
+  "wanted": {
+   "extraversion": -0.255,
+   "planning": 0.715,
+   "ambition": 0.59,
+   "family": -0.927,
+   "adventure": 0.339,
+   "expressiveness": -0.416
+  }
+ },
+ "s0325": {
+  "self": {
+   "extraversion": 0.305,
+   "planning": 0.098,
+   "ambition": -0.244,
+   "family": 0.077,
+   "adventure": -0.979,
+   "expressiveness": -0.512
+  },
+  "wanted": {
+   "extraversion": 0.116,
+   "planning": 0.028,
+   "ambition": -0.405,
+   "family": -0.132,
+   "adventure": 0.039,
+   "expressiveness": 0.62
+  }
+ },
+ "s0326": {
+  "self": {
+   "extraversion": -0.194,
+   "planning": -0.937,
+   "ambition": 0.167,
+   "family": 0.391,
+   "adventure": 0.064,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": -0.249,
+   "planning": -0.394,
+   "ambition": -0.17,
+   "family": 0.19,
+   "adventure": 0.178,
+   "expressiveness": 0.617
+  }
+ },
+ "s0327": {
+  "self": {
+   "extraversion": 1.0,
+   "planning": -0.588,
+   "ambition": -0.507,
+   "family": -0.413,
+   "adventure": -0.413,
+   "expressiveness": 0.382
+  },
+  "wanted": {
+   "extraversion": -0.49,
+   "planning": -0.385,
+   "ambition": 0.287,
+   "family": -0.825,
+   "adventure": 0.257,
+   "expressiveness": 0.498
+  }
+ },
+ "s0328": {
+  "self": {
+   "extraversion": 0.227,
+   "planning": -0.947,
+   "ambition": -0.806,
+   "family": -0.131,
+   "adventure": 0.235,
+   "expressiveness": -0.798
+  },
+  "wanted": {
+   "extraversion": -0.686,
+   "planning": -1.0,
+   "ambition": -0.117,
+   "family": 0.098,
+   "adventure": 1.0,
+   "expressiveness": -0.059
+  }
+ },
+ "s0329": {
+  "self": {
+   "extraversion": 0.732,
+   "planning": -0.403,
+   "ambition": 0.791,
+   "family": -0.293,
+   "adventure": 0.375,
+   "expressiveness": 0.29
+  },
+  "wanted": {
+   "extraversion": 0.006,
+   "planning": -0.199,
+   "ambition": 0.77,
+   "family": -0.394,
+   "adventure": -0.106,
+   "expressiveness": 0.145
+  }
+ },
+ "s0330": {
+  "self": {
+   "extraversion": -0.003,
+   "planning": 0.36,
+   "ambition": -0.217,
+   "family": 0.104,
+   "adventure": 0.819,
+   "expressiveness": -0.139
+  },
+  "wanted": {
+   "extraversion": -0.141,
+   "planning": 0.16,
+   "ambition": -0.013,
+   "family": 0.027,
+   "adventure": 0.534,
+   "expressiveness": -0.37
+  }
+ },
+ "s0331": {
+  "self": {
+   "extraversion": 0.318,
+   "planning": -0.738,
+   "ambition": -0.436,
+   "family": 1.0,
+   "adventure": 0.26,
+   "expressiveness": -0.135
+  },
+  "wanted": {
+   "extraversion": -0.156,
+   "planning": -0.417,
+   "ambition": -0.305,
+   "family": 1.0,
+   "adventure": 0.35,
+   "expressiveness": -0.063
+  }
+ },
+ "s0332": {
+  "self": {
+   "extraversion": 0.512,
+   "planning": -0.351,
+   "ambition": 0.836,
+   "family": 0.056,
+   "adventure": -0.191,
+   "expressiveness": 0.617
+  },
+  "wanted": {
+   "extraversion": -0.165,
+   "planning": 0.016,
+   "ambition": 0.193,
+   "family": 0.281,
+   "adventure": -0.727,
+   "expressiveness": -1.0
+  }
+ },
+ "s0333": {
+  "self": {
+   "extraversion": 0.328,
+   "planning": 0.027,
+   "ambition": -0.927,
+   "family": 0.802,
+   "adventure": -0.863,
+   "expressiveness": -0.522
+  },
+  "wanted": {
+   "extraversion": -0.367,
+   "planning": -0.021,
+   "ambition": -1.0,
+   "family": 0.125,
+   "adventure": -0.265,
+   "expressiveness": 0.29
+  }
+ },
+ "s0334": {
+  "self": {
+   "extraversion": -0.252,
+   "planning": -0.071,
+   "ambition": -0.148,
+   "family": 0.375,
+   "adventure": -0.16,
+   "expressiveness": 0.358
+  },
+  "wanted": {
+   "extraversion": -0.023,
+   "planning": -0.129,
+   "ambition": -0.532,
+   "family": -0.371,
+   "adventure": 0.01,
+   "expressiveness": -0.367
+  }
+ },
+ "s0335": {
+  "self": {
+   "extraversion": 0.019,
+   "planning": 0.108,
+   "ambition": 0.356,
+   "family": -0.167,
+   "adventure": -0.335,
+   "expressiveness": -0.536
+  },
+  "wanted": {
+   "extraversion": -0.371,
+   "planning": 0.197,
+   "ambition": 0.027,
+   "family": -0.114,
+   "adventure": -0.373,
+   "expressiveness": -0.055
+  }
+ },
+ "s0336": {
+  "self": {
+   "extraversion": -0.159,
+   "planning": 0.403,
+   "ambition": -0.982,
+   "family": 0.279,
+   "adventure": 0.836,
+   "expressiveness": 0.159
+  },
+  "wanted": {
+   "extraversion": 0.276,
+   "planning": 0.708,
+   "ambition": -0.273,
+   "family": -0.014,
+   "adventure": -0.026,
+   "expressiveness": 0.104
+  }
+ },
+ "s0337": {
+  "self": {
+   "extraversion": 0.026,
+   "planning": -0.302,
+   "ambition": 0.411,
+   "family": 0.045,
+   "adventure": 1.0,
+   "expressiveness": -0.519
+  },
+  "wanted": {
+   "extraversion": 0.154,
+   "planning": -0.282,
+   "ambition": 0.142,
+   "family": -0.083,
+   "adventure": -0.136,
+   "expressiveness": 0.299
+  }
+ },
+ "s0338": {
+  "self": {
+   "extraversion": 0.099,
+   "planning": 0.199,
+   "ambition": 0.564,
+   "family": -0.087,
+   "adventure": -0.824,
+   "expressiveness": -0.337
+  },
+  "wanted": {
+   "extraversion": -0.247,
+   "planning": 0.784,
+   "ambition": 0.353,
+   "family": -0.059,
+   "adventure": -1.0,
+   "expressiveness": 0.144
+  }
+ },
+ "s0339": {
+  "self": {
+   "extraversion": -0.725,
+   "planning": -0.844,
+   "ambition": 0.3,
+   "family": -0.867,
+   "adventure": 0.252,
+   "expressiveness": -0.693
+  },
+  "wanted": {
+   "extraversion": 0.981,
+   "planning": -0.03,
+   "ambition": -0.341,
+   "family": -0.69,
+   "adventure": -0.083,
+   "expressiveness": -0.223
+  }
+ },
+ "s0340": {
+  "self": {
+   "extraversion": 1.0,
+   "planning": -0.203,
+   "ambition": -0.114,
+   "family": -0.139,
+   "adventure": 0.638,
+   "expressiveness": -0.205
+  },
+  "wanted": {
+   "extraversion": -0.376,
+   "planning": -0.123,
+   "ambition": 0.061,
+   "family": -0.176,
+   "adventure": 0.596,
+   "expressiveness": -0.054
+  }
+ },
+ "s0341": {
+  "self": {
+   "extraversion": 0.68,
+   "planning": -0.009,
+   "ambition": -0.174,
+   "family": -0.977,
+   "adventure": -0.13,
+   "expressiveness": 0.158
+  },
+  "wanted": {
+   "extraversion": 0.092,
+   "planning": 0.122,
+   "ambition": -0.018,
+   "family": -0.071,
+   "adventure": -0.062,
+   "expressiveness": 0.807
+  }
+ },
+ "s0342": {
+  "self": {
+   "extraversion": 0.054,
+   "planning": -0.328,
+   "ambition": 0.339,
+   "family": -0.196,
+   "adventure": -0.167,
+   "expressiveness": -0.077
+  },
+  "wanted": {
+   "extraversion": -0.15,
+   "planning": -0.207,
+   "ambition": 0.39,
+   "family": -0.611,
+   "adventure": -1.0,
+   "expressiveness": -0.23
+  }
+ },
+ "s0343": {
+  "self": {
+   "extraversion": 0.233,
+   "planning": 0.184,
+   "ambition": -0.563,
+   "family": -0.191,
+   "adventure": 0.486,
+   "expressiveness": -0.426
+  },
+  "wanted": {
+   "extraversion": -0.22,
+   "planning": 0.575,
+   "ambition": 0.35,
+   "family": 0.437,
+   "adventure": -0.37,
+   "expressiveness": 0.386
+  }
+ },
+ "s0344": {
+  "self": {
+   "extraversion": 0.496,
+   "planning": -0.437,
+   "ambition": -0.137,
+   "family": 0.303,
+   "adventure": 0.46,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": -0.874,
+   "planning": 0.038,
+   "ambition": 0.181,
+   "family": 0.282,
+   "adventure": 0.375,
+   "expressiveness": -0.23
+  }
+ },
+ "s0345": {
+  "self": {
+   "extraversion": -0.557,
+   "planning": -0.524,
+   "ambition": 0.311,
+   "family": -0.2,
+   "adventure": -0.208,
+   "expressiveness": -0.292
+  },
+  "wanted": {
+   "extraversion": 0.555,
+   "planning": -0.363,
+   "ambition": -0.099,
+   "family": -0.397,
+   "adventure": -0.301,
+   "expressiveness": -0.101
+  }
+ },
+ "s0346": {
+  "self": {
+   "extraversion": -0.326,
+   "planning": 0.76,
+   "ambition": 0.172,
+   "family": 0.669,
+   "adventure": 0.211,
+   "expressiveness": -0.129
+  },
+  "wanted": {
+   "extraversion": 0.804,
+   "planning": 0.022,
+   "ambition": 0.794,
+   "family": 0.753,
+   "adventure": 0.064,
+   "expressiveness": -0.259
+  }
+ },
+ "s0347": {
+  "self": {
+   "extraversion": -0.241,
+   "planning": -0.321,
+   "ambition": 0.433,
+   "family": -0.448,
+   "adventure": -0.269,
+   "expressiveness": 0.779
+  },
+  "wanted": {
+   "extraversion": 0.334,
+   "planning": 0.041,
+   "ambition": -0.124,
+   "family": -0.262,
+   "adventure": 0.756,
+   "expressiveness": 0.109
+  }
+ },
+ "s0348": {
+  "self": {
+   "extraversion": -0.022,
+   "planning": -0.921,
+   "ambition": -0.56,
+   "family": -1.0,
+   "adventure": 0.263,
+   "expressiveness": 0.237
+  },
+  "wanted": {
+   "extraversion": -0.266,
+   "planning": -0.753,
+   "ambition": -0.813,
+   "family": -0.609,
+   "adventure": 0.478,
+   "expressiveness": -0.714
+  }
+ },
+ "s0349": {
+  "self": {
+   "extraversion": 0.16,
+   "planning": 0.137,
+   "ambition": 0.051,
+   "family": -0.079,
+   "adventure": -0.606,
+   "expressiveness": 0.107
+  },
+  "wanted": {
+   "extraversion": 0.338,
+   "planning": 0.684,
+   "ambition": -0.274,
+   "family": -0.101,
+   "adventure": -0.364,
+   "expressiveness": -0.71
+  }
+ },
+ "s0350": {
+  "self": {
+   "extraversion": 0.178,
+   "planning": -0.843,
+   "ambition": 0.335,
+   "family": 0.349,
+   "adventure": -0.065,
+   "expressiveness": -0.648
+  },
+  "wanted": {
+   "extraversion": -0.278,
+   "planning": -0.724,
+   "ambition": 0.329,
+   "family": 0.626,
+   "adventure": -0.093,
+   "expressiveness": 0.121
+  }
+ },
+ "s0351": {
+  "self": {
+   "extraversion": 0.322,
+   "planning": -0.46,
+   "ambition": 1.0,
+   "family": -0.525,
+   "adventure": 0.792,
+   "expressiveness": 0.262
+  },
+  "wanted": {
+   "extraversion": -0.86,
+   "planning": 0.287,
+   "ambition": 0.26,
+   "family": -0.143,
+   "adventure": 0.212,
+   "expressiveness": -0.909
+  }
+ },
+ "s0352": {
+  "self": {
+   "extraversion": 0.961,
+   "planning": -0.309,
+   "ambition": -0.575,
+   "family": -0.205,
+   "adventure": -0.324,
+   "expressiveness": 0.437
+  },
+  "wanted": {
+   "extraversion": -0.187,
+   "planning": 0.031,
+   "ambition": -0.173,
+   "family": -0.587,
+   "adventure": -0.256,
+   "expressiveness": -0.158
+  }
+ },
+ "s0353": {
+  "self": {
+   "extraversion": -0.12,
+   "planning": -0.626,
+   "ambition": -0.385,
+   "family": -0.851,
+   "adventure": -0.178,
+   "expressiveness": -0.441
+  },
+  "wanted": {
+   "extraversion": 0.072,
+   "planning": -0.715,
+   "ambition": 0.186,
+   "family": -0.678,
+   "adventure": -0.439,
+   "expressiveness": 0.789
+  }
+ },
+ "s0354": {
+  "self": {
+   "extraversion": -0.197,
+   "planning": 0.221,
+   "ambition": -0.146,
+   "family": 0.211,
+   "adventure": -0.449,
+   "expressiveness": -0.269
+  },
+  "wanted": {
+   "extraversion": -0.13,
+   "planning": -0.571,
+   "ambition": -0.124,
+   "family": -0.219,
+   "adventure": 0.524,
+   "expressiveness": 0.5
+  }
+ },
+ "s0355": {
+  "self": {
+   "extraversion": 1.0,
+   "planning": -0.405,
+   "ambition": -0.343,
+   "family": 0.59,
+   "adventure": 0.3,
+   "expressiveness": 0.062
+  },
+  "wanted": {
+   "extraversion": 0.522,
+   "planning": -0.442,
+   "ambition": 0.617,
+   "family": 1.0,
+   "adventure": 0.525,
+   "expressiveness": -0.205
+  }
+ },
+ "s0356": {
+  "self": {
+   "extraversion": -0.835,
+   "planning": 0.16,
+   "ambition": 0.114,
+   "family": 0.747,
+   "adventure": -0.988,
+   "expressiveness": -0.492
+  },
+  "wanted": {
+   "extraversion": -0.143,
+   "planning": 0.193,
+   "ambition": 0.053,
+   "family": 0.192,
+   "adventure": -1.0,
+   "expressiveness": 0.468
+  }
+ },
+ "s0357": {
+  "self": {
+   "extraversion": 0.118,
+   "planning": 0.161,
+   "ambition": 0.518,
+   "family": -0.589,
+   "adventure": -0.82,
+   "expressiveness": -0.307
+  },
+  "wanted": {
+   "extraversion": 0.33,
+   "planning": -0.259,
+   "ambition": 0.507,
+   "family": -0.832,
+   "adventure": -0.932,
+   "expressiveness": 0.826
+  }
+ },
+ "s0358": {
+  "self": {
+   "extraversion": -1.0,
+   "planning": -0.503,
+   "ambition": -0.178,
+   "family": 0.419,
+   "adventure": -0.541,
+   "expressiveness": 0.117
+  },
+  "wanted": {
+   "extraversion": 0.049,
+   "planning": -0.786,
+   "ambition": -0.347,
+   "family": 0.224,
+   "adventure": 0.222,
+   "expressiveness": -0.631
+  }
+ },
+ "s0359": {
+  "self": {
+   "extraversion": 0.273,
+   "planning": 0.265,
+   "ambition": -0.506,
+   "family": 0.433,
+   "adventure": -0.828,
+   "expressiveness": 0.147
+  },
+  "wanted": {
+   "extraversion": 0.474,
+   "planning": 0.305,
+   "ambition": -0.189,
+   "family": 0.045,
+   "adventure": -0.515,
+   "expressiveness": 0.492
+  }
+ },
+ "s0360": {
+  "self": {
+   "extraversion": -0.725,
+   "planning": 0.4,
+   "ambition": 0.315,
+   "family": 0.384,
+   "adventure": 0.249,
+   "expressiveness": -0.92
+  },
+  "wanted": {
+   "extraversion": 0.572,
+   "planning": 0.082,
+   "ambition": 0.142,
+   "family": -0.157,
+   "adventure": 0.081,
+   "expressiveness": 0.921
+  }
+ },
+ "s0361": {
+  "self": {
+   "extraversion": 0.577,
+   "planning": 0.178,
+   "ambition": -0.139,
+   "family": 0.028,
+   "adventure": -0.034,
+   "expressiveness": 0.37
+  },
+  "wanted": {
+   "extraversion": -0.375,
+   "planning": 0.164,
+   "ambition": 0.217,
+   "family": 0.054,
+   "adventure": -0.11,
+   "expressiveness": 0.32
+  }
+ },
+ "s0362": {
+  "self": {
+   "extraversion": -0.298,
+   "planning": 0.02,
+   "ambition": -0.793,
+   "family": -0.189,
+   "adventure": -0.025,
+   "expressiveness": 0.059
+  },
+  "wanted": {
+   "extraversion": 0.14,
+   "planning": -0.249,
+   "ambition": 0.236,
+   "family": 0.045,
+   "adventure": 0.37,
+   "expressiveness": -0.346
+  }
+ },
+ "s0363": {
+  "self": {
+   "extraversion": -0.431,
+   "planning": -0.623,
+   "ambition": 0.463,
+   "family": -0.37,
+   "adventure": -0.858,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": 0.446,
+   "planning": -0.763,
+   "ambition": -0.109,
+   "family": -0.447,
+   "adventure": 0.351,
+   "expressiveness": -0.183
+  }
+ },
+ "s0364": {
+  "self": {
+   "extraversion": 0.467,
+   "planning": -0.266,
+   "ambition": 0.206,
+   "family": -0.477,
+   "adventure": -0.857,
+   "expressiveness": -0.486
+  },
+  "wanted": {
+   "extraversion": -0.441,
+   "planning": 0.18,
+   "ambition": 0.568,
+   "family": -0.756,
+   "adventure": -0.672,
+   "expressiveness": -0.476
+  }
+ },
+ "s0365": {
+  "self": {
+   "extraversion": -1.0,
+   "planning": 0.88,
+   "ambition": 0.446,
+   "family": 0.263,
+   "adventure": 0.552,
+   "expressiveness": -0.658
+  },
+  "wanted": {
+   "extraversion": 0.536,
+   "planning": 0.292,
+   "ambition": -0.07,
+   "family": 0.164,
+   "adventure": 0.68,
+   "expressiveness": 0.51
+  }
+ },
+ "s0366": {
+  "self": {
+   "extraversion": -0.078,
+   "planning": 0.055,
+   "ambition": -0.974,
+   "family": -0.93,
+   "adventure": 0.66,
+   "expressiveness": 0.056
+  },
+  "wanted": {
+   "extraversion": -0.194,
+   "planning": 0.673,
+   "ambition": -0.625,
+   "family": -1.0,
+   "adventure": 0.622,
+   "expressiveness": 0.038
+  }
+ },
+ "s0367": {
+  "self": {
+   "extraversion": -0.602,
+   "planning": -0.623,
+   "ambition": 0.393,
+   "family": -0.347,
+   "adventure": 0.658,
+   "expressiveness": -0.923
+  },
+  "wanted": {
+   "extraversion": 0.446,
+   "planning": 0.516,
+   "ambition": -0.221,
+   "family": 0.16,
+   "adventure": 1.0,
+   "expressiveness": 0.303
+  }
+ },
+ "s0368": {
+  "self": {
+   "extraversion": 0.411,
+   "planning": 0.676,
+   "ambition": -0.055,
+   "family": 0.546,
+   "adventure": -0.331,
+   "expressiveness": 0.467
+  },
+  "wanted": {
+   "extraversion": -0.106,
+   "planning": 0.146,
+   "ambition": -0.072,
+   "family": 0.984,
+   "adventure": 0.158,
+   "expressiveness": 0.227
+  }
+ },
+ "s0369": {
+  "self": {
+   "extraversion": -0.429,
+   "planning": -0.289,
+   "ambition": -0.036,
+   "family": 1.0,
+   "adventure": 0.803,
+   "expressiveness": 0.17
+  },
+  "wanted": {
+   "extraversion": -0.028,
+   "planning": 0.63,
+   "ambition": 0.07,
+   "family": 0.912,
+   "adventure": 0.749,
+   "expressiveness": 0.771
+  }
+ },
+ "s0370": {
+  "self": {
+   "extraversion": 0.385,
+   "planning": -0.763,
+   "ambition": -0.876,
+   "family": 0.425,
+   "adventure": -0.033,
+   "expressiveness": -0.008
+  },
+  "wanted": {
+   "extraversion": -0.761,
+   "planning": -0.02,
+   "ambition": -0.727,
+   "family": -0.03,
+   "adventure": 0.222,
+   "expressiveness": 0.31
+  }
+ },
+ "s0371": {
+  "self": {
+   "extraversion": -0.416,
+   "planning": 1.0,
+   "ambition": -0.218,
+   "family": -0.338,
+   "adventure": 0.169,
+   "expressiveness": -0.377
+  },
+  "wanted": {
+   "extraversion": -0.001,
+   "planning": -0.082,
+   "ambition": 0.408,
+   "family": -0.401,
+   "adventure": 0.036,
+   "expressiveness": 0.232
+  }
+ },
+ "s0372": {
+  "self": {
+   "extraversion": -0.672,
+   "planning": -1.0,
+   "ambition": 0.335,
+   "family": 0.011,
+   "adventure": -0.071,
+   "expressiveness": -0.257
+  },
+  "wanted": {
+   "extraversion": 0.613,
+   "planning": -0.615,
+   "ambition": 0.428,
+   "family": -0.029,
+   "adventure": 0.09,
+   "expressiveness": -0.119
+  }
+ },
+ "s0373": {
+  "self": {
+   "extraversion": 0.191,
+   "planning": -0.22,
+   "ambition": 0.504,
+   "family": -0.304,
+   "adventure": -1.0,
+   "expressiveness": 0.221
+  },
+  "wanted": {
+   "extraversion": 0.169,
+   "planning": -0.431,
+   "ambition": -0.185,
+   "family": -0.55,
+   "adventure": -1.0,
+   "expressiveness": 0.438
+  }
+ },
+ "s0374": {
+  "self": {
+   "extraversion": -0.2,
+   "planning": 0.977,
+   "ambition": 0.765,
+   "family": -0.942,
+   "adventure": 0.076,
+   "expressiveness": -0.041
+  },
+  "wanted": {
+   "extraversion": -0.09,
+   "planning": 0.367,
+   "ambition": 0.06,
+   "family": -1.0,
+   "adventure": -0.121,
+   "expressiveness": 0.246
+  }
+ },
+ "s0375": {
+  "self": {
+   "extraversion": 0.046,
+   "planning": 0.971,
+   "ambition": 1.0,
+   "family": -0.504,
+   "adventure": 0.059,
+   "expressiveness": -0.425
+  },
+  "wanted": {
+   "extraversion": -0.078,
+   "planning": 0.482,
+   "ambition": 0.567,
+   "family": 0.3,
+   "adventure": -0.238,
+   "expressiveness": -0.845
+  }
+ },
+ "s0376": {
+  "self": {
+   "extraversion": -0.127,
+   "planning": 0.067,
+   "ambition": -0.548,
+   "family": -0.122,
+   "adventure": -0.067,
+   "expressiveness": 0.02
+  },
+  "wanted": {
+   "extraversion": 0.09,
+   "planning": -0.186,
+   "ambition": -0.234,
+   "family": -0.287,
+   "adventure": 0.044,
+   "expressiveness": -0.187
+  }
+ },
+ "s0377": {
+  "self": {
+   "extraversion": -0.952,
+   "planning": 0.845,
+   "ambition": -0.171,
+   "family": 0.042,
+   "adventure": 0.897,
+   "expressiveness": 0.622
+  },
+  "wanted": {
+   "extraversion": 0.034,
+   "planning": 0.15,
+   "ambition": -0.146,
+   "family": -0.098,
+   "adventure": 1.0,
+   "expressiveness": 0.485
+  }
+ },
+ "s0378": {
+  "self": {
+   "extraversion": -0.089,
+   "planning": 0.432,
+   "ambition": -0.221,
+   "family": 0.13,
+   "adventure": -0.111,
+   "expressiveness": -0.345
+  },
+  "wanted": {
+   "extraversion": -0.698,
+   "planning": -0.122,
+   "ambition": -0.859,
+   "family": 0.272,
+   "adventure": -0.595,
+   "expressiveness": 0.602
+  }
+ },
+ "s0379": {
+  "self": {
+   "extraversion": 0.198,
+   "planning": -0.407,
+   "ambition": -0.985,
+   "family": 0.51,
+   "adventure": 1.0,
+   "expressiveness": -0.153
+  },
+  "wanted": {
+   "extraversion": -1.0,
+   "planning": 0.218,
+   "ambition": -0.293,
+   "family": 0.149,
+   "adventure": 1.0,
+   "expressiveness": 0.023
+  }
+ },
+ "s0380": {
+  "self": {
+   "extraversion": 0.801,
+   "planning": -0.323,
+   "ambition": -0.615,
+   "family": -0.406,
+   "adventure": 0.024,
+   "expressiveness": 0.739
+  },
+  "wanted": {
+   "extraversion": -0.684,
+   "planning": -0.235,
+   "ambition": -0.453,
+   "family": 0.029,
+   "adventure": 0.282,
+   "expressiveness": -0.24
+  }
+ },
+ "s0381": {
+  "self": {
+   "extraversion": -0.417,
+   "planning": -0.018,
+   "ambition": -0.53,
+   "family": 0.477,
+   "adventure": -0.441,
+   "expressiveness": -0.013
+  },
+  "wanted": {
+   "extraversion": 0.676,
+   "planning": -0.138,
+   "ambition": -0.157,
+   "family": 0.192,
+   "adventure": -0.634,
+   "expressiveness": 0.061
+  }
+ },
+ "s0382": {
+  "self": {
+   "extraversion": -0.453,
+   "planning": 0.015,
+   "ambition": 0.106,
+   "family": 0.862,
+   "adventure": -0.533,
+   "expressiveness": -0.521
+  },
+  "wanted": {
+   "extraversion": 0.415,
+   "planning": -0.051,
+   "ambition": 0.147,
+   "family": 0.591,
+   "adventure": -0.0,
+   "expressiveness": -0.043
+  }
+ },
+ "s0383": {
+  "self": {
+   "extraversion": -0.501,
+   "planning": -1.0,
+   "ambition": -0.497,
+   "family": 0.192,
+   "adventure": 0.012,
+   "expressiveness": -0.218
+  },
+  "wanted": {
+   "extraversion": 0.044,
+   "planning": -0.832,
+   "ambition": -0.597,
+   "family": 0.785,
+   "adventure": -0.18,
+   "expressiveness": -0.021
+  }
+ },
+ "s0384": {
+  "self": {
+   "extraversion": 0.148,
+   "planning": 0.476,
+   "ambition": -0.189,
+   "family": 0.386,
+   "adventure": -1.0,
+   "expressiveness": 0.295
+  },
+  "wanted": {
+   "extraversion": 0.406,
+   "planning": -0.052,
+   "ambition": -0.13,
+   "family": 0.479,
+   "adventure": -1.0,
+   "expressiveness": -0.061
+  }
+ },
+ "s0385": {
+  "self": {
+   "extraversion": 0.423,
+   "planning": -0.168,
+   "ambition": 0.188,
+   "family": 1.0,
+   "adventure": 0.245,
+   "expressiveness": 0.291
+  },
+  "wanted": {
+   "extraversion": 0.599,
+   "planning": 0.874,
+   "ambition": 0.085,
+   "family": 0.665,
+   "adventure": 0.782,
+   "expressiveness": 0.01
+  }
+ },
+ "s0386": {
+  "self": {
+   "extraversion": -0.083,
+   "planning": 0.157,
+   "ambition": -0.881,
+   "family": 0.121,
+   "adventure": -0.415,
+   "expressiveness": 1.0
+  },
+  "wanted": {
+   "extraversion": 0.011,
+   "planning": -0.225,
+   "ambition": -0.883,
+   "family": 0.066,
+   "adventure": 0.125,
+   "expressiveness": -0.115
+  }
+ },
+ "s0387": {
+  "self": {
+   "extraversion": -0.856,
+   "planning": -0.732,
+   "ambition": 0.675,
+   "family": 0.446,
+   "adventure": 0.595,
+   "expressiveness": -0.43
+  },
+  "wanted": {
+   "extraversion": 0.152,
+   "planning": -0.766,
+   "ambition": 0.361,
+   "family": 0.816,
+   "adventure": -0.04,
+   "expressiveness": 0.079
+  }
+ },
+ "s0388": {
+  "self": {
+   "extraversion": 0.197,
+   "planning": -0.513,
+   "ambition": 0.264,
+   "family": -0.579,
+   "adventure": 0.303,
+   "expressiveness": -0.277
+  },
+  "wanted": {
+   "extraversion": 0.16,
+   "planning": -0.855,
+   "ambition": 0.181,
+   "family": -0.262,
+   "adventure": 0.162,
+   "expressiveness": 0.164
+  }
+ },
+ "s0389": {
+  "self": {
+   "extraversion": -0.293,
+   "planning": 0.995,
+   "ambition": 0.601,
+   "family": 0.463,
+   "adventure": -0.847,
+   "expressiveness": -0.53
+  },
+  "wanted": {
+   "extraversion": -0.014,
+   "planning": 0.109,
+   "ambition": 0.422,
+   "family": 0.555,
+   "adventure": -0.66,
+   "expressiveness": 0.855
+  }
+ },
+ "s0390": {
+  "self": {
+   "extraversion": 0.277,
+   "planning": 0.203,
+   "ambition": -0.506,
+   "family": 0.177,
+   "adventure": -0.107,
+   "expressiveness": -0.32
+  },
+  "wanted": {
+   "extraversion": 0.065,
+   "planning": 0.144,
+   "ambition": -0.821,
+   "family": 0.528,
+   "adventure": -0.535,
+   "expressiveness": 0.15
+  }
+ },
+ "s0391": {
+  "self": {
+   "extraversion": -0.195,
+   "planning": 0.031,
+   "ambition": -0.274,
+   "family": -0.559,
+   "adventure": -0.352,
+   "expressiveness": 0.531
+  },
+  "wanted": {
+   "extraversion": -0.141,
+   "planning": 0.247,
+   "ambition": -0.464,
+   "family": -0.364,
+   "adventure": -0.2,
+   "expressiveness": 0.15
+  }
+ },
+ "s0392": {
+  "self": {
+   "extraversion": 0.405,
+   "planning": 0.61,
+   "ambition": 0.445,
+   "family": -0.337,
+   "adventure": 0.403,
+   "expressiveness": 0.216
+  },
+  "wanted": {
+   "extraversion": -0.055,
+   "planning": 0.551,
+   "ambition": 0.74,
+   "family": -0.461,
+   "adventure": -0.041,
+   "expressiveness": -0.412
+  }
+ },
+ "s0393": {
+  "self": {
+   "extraversion": 0.73,
+   "planning": -0.305,
+   "ambition": 0.432,
+   "family": 0.281,
+   "adventure": -0.162,
+   "expressiveness": 0.019
+  },
+  "wanted": {
+   "extraversion": -0.38,
+   "planning": -0.55,
+   "ambition": 0.234,
+   "family": 0.712,
+   "adventure": -0.288,
+   "expressiveness": -0.036
+  }
+ },
+ "s0394": {
+  "self": {
+   "extraversion": 0.762,
+   "planning": 0.009,
+   "ambition": 0.585,
+   "family": -0.655,
+   "adventure": 0.379,
+   "expressiveness": -0.819
+  },
+  "wanted": {
+   "extraversion": -0.722,
+   "planning": 0.239,
+   "ambition": 0.444,
+   "family": -1.0,
+   "adventure": 0.662,
+   "expressiveness": 0.432
+  }
+ },
+ "s0395": {
+  "self": {
+   "extraversion": -0.239,
+   "planning": -0.3,
+   "ambition": 0.473,
+   "family": 0.502,
+   "adventure": -0.857,
+   "expressiveness": -0.578
+  },
+  "wanted": {
+   "extraversion": 0.237,
+   "planning": -0.628,
+   "ambition": 0.585,
+   "family": 0.944,
+   "adventure": -1.0,
+   "expressiveness": -0.498
+  }
+ },
+ "s0396": {
+  "self": {
+   "extraversion": 0.955,
+   "planning": 0.732,
+   "ambition": 0.292,
+   "family": 0.244,
+   "adventure": 0.602,
+   "expressiveness": -0.34
+  },
+  "wanted": {
+   "extraversion": -0.451,
+   "planning": 0.58,
+   "ambition": -0.164,
+   "family": 0.536,
+   "adventure": -0.078,
+   "expressiveness": 0.116
+  }
+ },
+ "s0397": {
+  "self": {
+   "extraversion": -0.57,
+   "planning": -0.78,
+   "ambition": -0.475,
+   "family": -1.0,
+   "adventure": 0.612,
+   "expressiveness": 0.298
+  },
+  "wanted": {
+   "extraversion": -0.838,
+   "planning": -0.693,
+   "ambition": -0.435,
+   "family": -0.795,
+   "adventure": 0.199,
+   "expressiveness": -0.341
+  }
+ },
+ "s0398": {
+  "self": {
+   "extraversion": -0.195,
+   "planning": -0.948,
+   "ambition": -0.195,
+   "family": 0.112,
+   "adventure": -0.541,
+   "expressiveness": -1.0
+  },
+  "wanted": {
+   "extraversion": 0.254,
+   "planning": -0.143,
+   "ambition": -0.074,
+   "family": 0.435,
+   "adventure": -0.893,
+   "expressiveness": -0.017
+  }
+ },
+ "s0399": {
+  "self": {
+   "extraversion": -0.063,
+   "planning": 0.622,
+   "ambition": -0.224,
+   "family": 0.341,
+   "adventure": -0.074,
+   "expressiveness": 0.91
+  },
+  "wanted": {
+   "extraversion": 0.371,
+   "planning": -0.447,
+   "ambition": 0.096,
+   "family": -0.605,
+   "adventure": 0.041,
+   "expressiveness": -0.749
+  }
+ },
+ "s0400": {
+  "self": {
+   "extraversion": -0.317,
+   "planning": 0.332,
+   "ambition": 0.004,
+   "family": 0.133,
+   "adventure": -0.264,
+   "expressiveness": -0.228
+  },
+  "wanted": {
+   "extraversion": 0.123,
+   "planning": 0.442,
+   "ambition": 0.112,
+   "family": 0.514,
+   "adventure": 0.154,
+   "expressiveness": 0.113
+  }
+ }
+}

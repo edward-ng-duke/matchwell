@@ -1,4 +1,9 @@
-"""虚拟用户生成器（PRD 13.2）。所有分布读自 config/synth.yaml，所有随机由 seed 决定，不调用 LLM。"""
+"""虚拟用户生成器（PRD 13.2）。分布读自 config/synth/<池子>.yaml，所有随机由 seed 决定，不调用 LLM。
+
+每个虚拟用户有一组隐藏的性格特征（本人的特征和想要的对方特征，各 6 个维度，取值 -1 到 1）。
+"我是什么样的人"由本人特征生成，"我想找什么样的人"由想要的特征生成。隐藏特征不进 Profile，
+另存为池子文件旁边的 <池名>.traits.json，只供 benchmark 分析使用。
+"""
 
 from __future__ import annotations
 
@@ -13,16 +18,30 @@ import yaml
 
 from matchmaker.describe import describe_condition, describe_rule
 from matchmaker.dictionary import FieldDictionary, Visibility
-from matchmaker.paths import CONFIG_DIR
+from matchmaker.paths import CONFIG_DIR, REPO_ROOT
 from matchmaker.profile import Fact, Preference, Profile, Rule, RuleEffect, Texts, Condition, validate_profile
 
-DEFAULT_SYNTH_PATH = CONFIG_DIR / "synth.yaml"
+SYNTH_CONFIG_DIR = CONFIG_DIR / "synth"
+DEFAULT_SYNTH_PATH = SYNTH_CONFIG_DIR / "loose.yaml"
+POOLS_DIR = REPO_ROOT / "benchmarks" / "matching" / "pools"
+
+# 隐藏性格特征的维度（键 → 中文名）。中文名只用于文档和分析，不出现在生成的文字里。
+TRAIT_DIMS: dict[str, str] = {
+    "extraversion": "外向程度",
+    "planning": "计划性",
+    "ambition": "事业心程度",
+    "family": "顾家程度",
+    "adventure": "爱冒险程度",
+    "expressiveness": "情感表达程度",
+}
+TRAIT_LEVELS = ("very_low", "low", "high", "very_high")
+Traits = dict[str, dict[str, float]]      # {"self": {维度: 取值}, "wanted": {维度: 取值}}
 
 Spec = tuple[str, str, Any]            # (field, op, value)
 
 
 class SynthConfigError(ValueError):
-    """config/synth.yaml 与字段字典对不上。"""
+    """分布配置与字段字典或短语库对不上。"""
 
 
 # ---------------------------------------------------------------- 随机工具
@@ -80,9 +99,24 @@ def load_synth_config(path: Path, dictionary: FieldDictionary) -> dict:
     for field in cfg["missing_rate"]:
         if field not in dictionary.fields:
             errors.append(f"missing_rate 里的字段 {field} 不在字典里")
+    if set(cfg["traits"]["coupling"]) != set(TRAIT_DIMS):
+        errors.append(f"traits.coupling 的维度必须是 {sorted(TRAIT_DIMS)}")
     if errors:
         raise SynthConfigError("；".join(errors))
+    cfg["text_bank"] = load_text_bank(Path(path).parent / cfg["texts_file"])
     return cfg
+
+
+def load_text_bank(path: Path) -> dict:
+    """短语库：{"self" | "wanted": {维度: {档: [措辞, ...]}}}。"""
+    bank = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    for part in ("self", "wanted"):
+        if set(bank.get(part, {})) != set(TRAIT_DIMS):
+            raise SynthConfigError(f"{path} 的 {part} 必须恰好包含维度 {sorted(TRAIT_DIMS)}")
+        for dim, levels in bank[part].items():
+            if set(levels) != set(TRAIT_LEVELS) or not all(levels.values()):
+                raise SynthConfigError(f"{path} 的 {part}.{dim} 必须给 {list(TRAIT_LEVELS)} 每一档至少一种措辞")
+    return bank
 
 
 # ---------------------------------------------------------------- 一个人的事实
@@ -415,41 +449,98 @@ def _make_preferences(p: _Person, rng, cfg, d) -> tuple[list[Preference], list[R
     return prefs, rules
 
 
-def _make_texts(p: _Person, rng, cfg, d) -> Texts:
+# ---------------------------------------------------------------- 隐藏特征与文字
+
+def _clip(x: float) -> float:
+    return round(min(1.0, max(-1.0, x)), 3)
+
+
+def _make_traits(rng: random.Random, cfg: dict) -> Traits:
+    t = cfg["traits"]
+    own = {d: _clip(rng.gauss(0.0, t["own_sd"])) for d in TRAIT_DIMS}
+    wanted = {}
+    for d in TRAIT_DIMS:
+        c = t["coupling"][d] + rng.gauss(0.0, t["coupling_sd"])
+        wanted[d] = _clip(c * own[d] + rng.gauss(0.0, t["wanted_noise_sd"]))
+    return {"self": own, "wanted": wanted}
+
+
+def trait_level(value: float) -> str | None:
+    """取值所在的档；|取值| < 0.15 时返回 None（这一维不写进文字）。"""
+    if value <= -0.5:
+        return "very_low"
+    if value <= -0.15:
+        return "low"
+    if value < 0.15:
+        return None
+    if value < 0.5:
+        return "high"
+    return "very_high"
+
+
+def describe_traits(values: dict[str, float], bank: dict, rng: random.Random, count: int) -> list[str]:
+    """取 |取值| 最大的 count 个维度（|取值| < 0.15 的跳过），每个维度按所在的档随机选一种措辞。
+    同样的取值和同样状态的 rng 得到同样的结果。"""
+    order = sorted(TRAIT_DIMS, key=lambda d: (-abs(values[d]), list(TRAIT_DIMS).index(d)))
+    phrases = []
+    for d in order[:count]:
+        level = trait_level(values[d])
+        if level is not None:
+            phrases.append(rng.choice(bank[d][level]))
+    return phrases
+
+
+def _make_texts(p: _Person, traits: Traits, rng: random.Random, cfg: dict, d: FieldDictionary) -> Texts:
     v = p.values
-    parts = [f"{v['occupation']}，住在{d.option_label('district', v['district'])}。",
-             f"{rng.choice(cfg['personality'])}。"]
+    bank = cfg["text_bank"]
+    parts = [f"{v['occupation']}，住在{d.option_label('district', v['district'])}。"]
+    parts += [f"{s}。" for s in describe_traits(traits["self"], bank["self"], rng, _uniform_int(rng, cfg["self_trait_count"]))]
     interests = p.known("interests")
     if interests:
         parts.append(f"平时喜欢{d.display('interests', interests)}。")
-    traits = rng.sample(cfg["partner_traits"], 2)
-    ideal = f"希望对方{traits[0]}、{traits[1]}。{cfg['goal_phrases'][v['relationship_goal']]}"
+    wanted = describe_traits(traits["wanted"], bank["wanted"], rng, _uniform_int(rng, cfg["wanted_trait_count"]))
+    ideal = "".join(f"{s}。" for s in wanted) + cfg["goal_phrases"][v["relationship_goal"]]
     return Texts(self_description="".join(parts), ideal_partner=ideal)
 
 
 # ---------------------------------------------------------------- 对外接口
 
-def generate_pool(n: int, seed: int, dictionary: FieldDictionary, as_of: date,
-                  config_path: Path = DEFAULT_SYNTH_PATH) -> list[Profile]:
-    """生成 n 个已入池的虚拟用户，user_id 为 s0001 起的顺序编号。同样的参数得到同样的结果。"""
+def generate_pool_with_traits(n: int, seed: int, dictionary: FieldDictionary, as_of: date,
+                              config_path: Path = DEFAULT_SYNTH_PATH) -> tuple[list[Profile], dict[str, Traits]]:
+    """生成 n 个已入池的虚拟用户和他们的隐藏特征（user_id → Traits）。同样的参数得到同样的结果。
+
+    档案的结构化部分用 seed 的随机流；隐藏特征用另一条由 seed 派生的随机流；每个人的文字用由
+    (seed, user_id) 派生的随机流，所以文字只取决于这个人的特征、事实和 seed。"""
     cfg = load_synth_config(config_path, dictionary)
     rng = random.Random(seed)
+    trait_rng = random.Random(f"{seed}:traits")
     n_male = int(round(n * cfg["male_share"]))
     genders = ["male"] * n_male + ["female"] * (n - n_male)
     rng.shuffle(genders)
 
     pool: list[Profile] = []
+    all_traits: dict[str, Traits] = {}
     for i, gender in enumerate(genders, start=1):
+        user_id = f"s{i:04d}"
         person = _Person(gender)
         _make_facts(person, rng, cfg, dictionary, as_of)
         prefs, rules = _make_preferences(person, rng, cfg, dictionary)
-        profile = Profile(user_id=f"s{i:04d}", status="in_pool", facts=person.facts,
-                          preferences=prefs, rules=rules, texts=_make_texts(person, rng, cfg, dictionary))
+        traits = _make_traits(trait_rng, cfg)
+        texts = _make_texts(person, traits, random.Random(f"{seed}:{user_id}:texts"), cfg, dictionary)
+        profile = Profile(user_id=user_id, status="in_pool", facts=person.facts,
+                          preferences=prefs, rules=rules, texts=texts)
         errors = validate_profile(profile, dictionary, as_of)
         if errors:   # 生成器自己的错误，不应发生
             raise RuntimeError(f"生成的 {profile.user_id} 不合法：{errors}")
         pool.append(profile)
-    return pool
+        all_traits[user_id] = traits
+    return pool, all_traits
+
+
+def generate_pool(n: int, seed: int, dictionary: FieldDictionary, as_of: date,
+                  config_path: Path = DEFAULT_SYNTH_PATH) -> list[Profile]:
+    """生成 n 个已入池的虚拟用户，user_id 为 s0001 起的顺序编号。同样的参数得到同样的结果。"""
+    return generate_pool_with_traits(n, seed, dictionary, as_of, config_path)[0]
 
 
 def save_pool(pool: list[Profile], path: Path) -> None:
@@ -462,3 +553,19 @@ def save_pool(pool: list[Profile], path: Path) -> None:
 def load_pool(path: Path) -> list[Profile]:
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     return [Profile.model_validate(item) for item in data]
+
+
+def traits_path_for(pool_path: Path) -> Path:
+    """池子文件旁边的隐藏特征文件：<池名>.traits.json。"""
+    pool_path = Path(pool_path)
+    return pool_path.with_name(f"{pool_path.stem}.traits.json")
+
+
+def save_traits(traits: dict[str, Traits], path: Path) -> None:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(traits, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def load_traits(path: Path) -> dict[str, Traits]:
+    return json.loads(Path(path).read_text(encoding="utf-8"))

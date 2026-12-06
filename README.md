@@ -30,7 +30,8 @@ pytest -v
 | `config/field_dictionary.yaml` | 字段字典（PRD 7.2）。新增字段只改这里 |
 | `config/params.yaml` | PRD 14.5 的可配置参数。写错键名会报错，删掉的键用默认值 |
 | `config/models.yaml` | 模型提供方。密钥只从 `api_key_env` 指定的环境变量读取 |
-| `config/synth.yaml` | 虚拟用户的分布 |
+| `config/synth/loose.yaml`、`config/synth/tight.yaml` | 虚拟用户的分布：宽松池、偏紧池（上线规模池也用偏紧的分布） |
+| `config/synth/texts.yaml` | 虚拟用户文字描述的短语库，按隐藏性格特征的维度和档位组织 |
 
 ## 怎么跑提取 benchmark
 
@@ -64,38 +65,57 @@ python -m matchmaker.bench.extraction --extractor baseline --model <名字> --ca
 
 ## 怎么跑匹配 benchmark
 
-虚拟用户池 `benchmarks/matching/pool.json`（400 人）由生成器按固定种子产生，可以随时重新生成，结果完全相同：
+虚拟用户池有三种，放在 `benchmarks/matching/pools/`（PRD 13.2：参数要在三种池子上都表现稳定才采用）：
+
+| 池子 | 人数 | 分布配置 | 特点 |
+|---|---|---|---|
+| `loose.json` | 400 | `config/synth/loose.yaml` | 条件宽松：每人 1 到 4 条硬条件，每人双向可配异性数的中位数约 55 |
+| `tight.json` | 400 | `config/synth/tight.yaml` | 条件偏紧：每人 2 到 4 条硬条件、年龄窗口更窄、更多硬条件落在非必填字段；中位数在 15 到 25 之间，至少 30% 的通过配对含未知硬条件。人工标注只针对这个池子 |
+| `launch.json` | 200（男女各 100） | `config/synth/tight.yaml` | 上线规模 |
+
+每个虚拟用户有一组隐藏的性格特征：本人的 6 个维度（外向程度、计划性、事业心、顾家程度、爱冒险程度、情感表达，取值 -1 到 1），以及想要的对方在这 6 个维度上的取值（有的维度倾向相似，有的倾向互补，再加上个体差异）。"我是什么样的人"由本人特征生成，"我想找什么样的人"由想要的特征生成。隐藏特征不进档案，另存为池子旁边的 `<池名>.traits.json`（用户 id → `{"self": {...}, "wanted": {...}}`），只供 benchmark 分析使用；`src/matchmaker/` 里除 `synth` 和 `bench` 之外的代码不得读取它（有测试检查）。
+
+三种池子都由生成器按固定种子产生，可以随时重新生成，结果完全相同（有测试检查提交的文件与重新生成的一致）：
 
 ```bash
-python -m matchmaker.synth --n 400 --seed 20261206 --as-of 2026-12-06 --out benchmarks/matching/pool.json
+python -m matchmaker.synth --n 400 --seed 20261206 --as-of 2026-12-06 --config config/synth/loose.yaml --out benchmarks/matching/pools/loose.json
+python -m matchmaker.synth --n 400 --seed 20261206 --as-of 2026-12-06 --config config/synth/tight.yaml --out benchmarks/matching/pools/tight.json
+python -m matchmaker.synth --n 200 --seed 20261206 --as-of 2026-12-06 --config config/synth/tight.yaml --out benchmarks/matching/pools/launch.json
 ```
 
-评测：
+每条命令同时在输出文件旁边写 `<池名>.traits.json`。
+
+评测（`--labels` 只对 tight 池给；其他池子不给，两个标注指标显示"未标注"）：
 
 ```bash
-python -m matchmaker.bench.matching --matcher baseline --pool benchmarks/matching/pool.json --labels benchmarks/matching/label_sheet.csv --as-of 2026-12-06 --out reports/matching.json
+python -m matchmaker.bench.matching --matcher baseline --pool benchmarks/matching/pools/tight.json --labels benchmarks/matching/label_sheet.csv --as-of 2026-12-06 --out reports/matching-tight.json
+python -m matchmaker.bench.matching --matcher baseline --pool benchmarks/matching/pools/loose.json --as-of 2026-12-06 --out reports/matching-loose.json
+python -m matchmaker.bench.matching --matcher baseline --pool benchmarks/matching/pools/launch.json --as-of 2026-12-06 --out reports/matching-launch.json
 ```
 
 | 指标 | 含义 |
 |---|---|
-| 硬条件违反数 | 输出的配对里违反任一方已确认硬条件（应用规则之后）的数量，必须为 0 |
+| 硬条件违反数 | 输出的配对里违反任一方已确认硬条件（应用规则之后）或不符合资格（同性、不在池中）的数量，必须为 0 |
 | 前 3 名准确率 | 每个重点用户已标注的候选人中，算法排前 3 的人里标为"适合"的比例，再对重点用户取平均 |
 | 排序一致性 | NDCG@5：增益 2^标注 − 1，折扣 log2(名次 + 1) |
 | 覆盖率 | 池子里至少得到 1 个配对的用户比例 |
 | 集中度 | 每人配对数的基尼系数，越大越集中在少数人身上 |
+| 被排除的档案数 | 没通过格式校验、不参与匹配的档案数（PRD 9.5），报告里列出这些 id |
+| 每人可配异性数 | 每个人双向通过硬条件的异性人数的最小、10 分位、中位数、90 分位、最大，反映池子的松紧 |
+| 含未知硬条件的配对比例 | 双向通过硬条件的配对中，至少有一条硬条件因信息未知而暂时放行的比例 |
 
 还没有人工标注时，前 3 名准确率和排序一致性显示"未标注"。目前只有基线 `baseline`（只做硬条件过滤，通过的配对分数都是 1.0，按名额分配）。阶段 2a 的正式匹配算法只要实现 `matchmaker.bench.matching.Matcher` 协议即可直接评分。
 
 ## 怎么标注
 
-1. 打开 `benchmarks/matching/label_cards.md`，开头有标注说明。共 30 个重点用户（男女各半），每人 20 个候选人，所有候选人都已和重点用户双向通过硬条件。
+1. 打开 `benchmarks/matching/label_cards.md`，开头有标注说明。卡片取自偏紧池 `tight.json`：共 30 个重点用户（男女各半），每人最多 20 个候选人，所有候选人都已和重点用户双向通过硬条件。卡片里只有档案内容和两段文字，没有隐藏特征。
 2. 在 `benchmarks/matching/label_sheet.csv` 的 `label` 列填：2 = 适合，1 = 一般，0 = 不适合。判断标准是"如果我是红娘，会不会介绍这两个人认识"。拿不准可以留空，留空的行不计入指标。
-3. 重新跑上面的评测命令，两个标注指标就会有数值。
+3. 重新跑上面 tight 池的评测命令，两个标注指标就会有数值。
 
-重新导出标注表（例如换种子或换池子）：
+重新导出标注表（例如换种子）：
 
 ```bash
-python -m matchmaker.bench.matching --export-labels --pool benchmarks/matching/pool.json --as-of 2026-12-06 --seed 20261206 [--n-focus 30] [--per-focus 20]
+python -m matchmaker.bench.matching --export-labels --pool benchmarks/matching/pools/tight.json --label-dir benchmarks/matching --as-of 2026-12-06 --seed 20261206 [--n-focus 30] [--per-focus 20]
 ```
 
-输出写到池子文件同目录下的 `label_sheet.csv` 和 `label_cards.md`。如果 `label_sheet.csv` 里已经有人工标注，命令会拒绝覆盖。
+输出写到 `--label-dir` 指定的目录（不给时是池子文件所在目录）下的 `label_sheet.csv` 和 `label_cards.md`。如果 `label_sheet.csv` 里已经有人工标注，命令会拒绝覆盖。
