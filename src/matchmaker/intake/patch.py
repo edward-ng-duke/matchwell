@@ -262,6 +262,8 @@ def _apply_fact_op(p: Profile, op: Any, dictionary: FieldDictionary, as_of: date
     if (op.inferred and existing is not None and existing.status == "known" and existing.confirmed
             and _norm(existing.value) != _norm(op.value)):
         return f"推断出的值不能覆盖用户已确认的{fd.label}"
+    if op.inferred and existing is not None and existing.status == "declined":
+        return f"用户拒绝回答了{fd.label}，推断出的值不能覆盖它（拒绝回答的项不再追问）"
     if existing is not None and existing.status == "known" and _norm(existing.value) == _norm(op.value):
         if not op.inferred:
             existing.confirmed = True        # 同一个值重说一遍：只会从未确认变为已确认，不会反过来

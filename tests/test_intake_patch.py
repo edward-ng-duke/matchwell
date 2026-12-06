@@ -336,3 +336,13 @@ def test_birth_year_of_someone_just_turned_18_is_accepted_in_later_years():
     # 推断出来的未满 18 岁的年份、未来的年份照常拒绝
     assert apply_patch(base(), [SetFact(field="birth_year", value=2010, inferred=True)], [], D, as_of, PARAMS).rejected
     assert apply_patch(base(), [SetFact(field="birth_year", value=2028)], [], D, as_of, PARAMS).rejected
+
+
+def test_inferred_value_cannot_overwrite_a_declined_fact():
+    # PRD 7.2、7.4：拒绝回答的项以后不再追问。推断值盖掉"不愿透露"会让 agent 回头去确认这一项（等于又问了一遍）
+    declined = apply(base(), [DeclineFact(field="income_wan")]).profile
+    r = apply(declined, [SetFact(field="income_wan", value=50, inferred=True)])
+    assert len(r.rejected) == 1 and r.profile.facts["income_wan"].status == "declined"
+    # 用户自己改主意、亲口说出来的值照常写入
+    r = apply(declined, [SetFact(field="income_wan", value=50)])
+    assert r.rejected == () and r.profile.facts["income_wan"].value == 50 and r.profile.facts["income_wan"].confirmed
