@@ -7,7 +7,7 @@ from collections import Counter
 from datetime import date
 from typing import Sequence
 
-from matchmaker.bench.matching.matchers import ScoredPair, ordered_pair
+from matchmaker.bench.matching.matchers import ScoredPair, eligible, ordered_pair
 from matchmaker.dictionary import FieldDictionary
 from matchmaker.evaluate import hard_filter
 from matchmaker.profile import Profile
@@ -17,12 +17,13 @@ Labels = dict[str, dict[str, int]]     # 重点用户 id → 候选人 id → 0�
 
 def hard_violations(pairs: Sequence[ScoredPair], pool: Sequence[Profile], dictionary: FieldDictionary,
                     as_of: date) -> int:
-    """违反任一方已确认硬条件（应用规则之后）的配对数。配对里的人不在池子里也算违反（无法验证）。"""
+    """违反的配对数：违反任一方已确认的硬条件（应用规则之后），或不符合配对资格（不是一男一女、
+    任一方不是 in_pool）。配对里的人不在池子里也算违反（无法验证）。"""
     by_id = {p.user_id: p for p in pool}
     count = 0
     for pair in pairs:
         a, b = by_id.get(pair.a_id), by_id.get(pair.b_id)
-        if a is None or b is None or not hard_filter(a, b, dictionary, as_of).passed:
+        if a is None or b is None or not eligible(a, b) or not hard_filter(a, b, dictionary, as_of).passed:
             count += 1
     return count
 

@@ -184,6 +184,17 @@ def test_hard_violations_detects_a_bad_pair():
     assert hard_violations([pair("w", "m", 1.0), pair("w", "m2", 1.0)], [w, m, ok], D, AS_OF) == 1
 
 
+def test_hard_violations_counts_ineligible_pairs():
+    w, w2 = in_pool("w"), in_pool("w2")
+    m = in_pool("m", facts={"gender": "male"})
+    paused = make_profile("m2", status="paused", facts={"gender": "male"})
+    pool = [w, w2, m, paused]
+    assert hard_violations([pair("w", "m", 1.0)], pool, D, AS_OF) == 0
+    assert hard_violations([pair("w", "w2", 1.0)], pool, D, AS_OF) == 1          # 同性
+    assert hard_violations([pair("w", "m2", 1.0)], pool, D, AS_OF) == 1          # 对方不在池中（paused）
+    assert hard_violations([pair("w", "w2", 1.0), pair("w", "m2", 1.0), pair("w", "m", 1.0)], pool, D, AS_OF) == 2
+
+
 @pytest.mark.parametrize("pool", [[], ALL_FEMALE_POOL, NOBODY_PASSES_POOL])
 def test_degenerate_pools(pool):
     r = run(pool, HardFilterOnlyMatcher(D, Params()), {}, D, AS_OF)
