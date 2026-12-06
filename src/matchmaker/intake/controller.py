@@ -309,6 +309,9 @@ def _decide(s: IntakeState, dictionary: FieldDictionary, as_of: date, params: In
     for key in _required_order(dictionary):
         if key not in p.facts:
             return Goal(kind="ask_fact", field=key, content=required_fact_text(key, dictionary))
+    # 入池后照片数变成 0（负责人决定）：请用户重新上传
+    if s.photo_count == 0:
+        return Goal(kind="upload_photo")
     return Goal(kind="ongoing_ack")
 
 

@@ -698,3 +698,14 @@ def test_bare_deny_at_readback_asks_which_item_and_rereads_the_same_summary_at_m
     s, g = step(s, "不对", *sig("deny"))
     s, g = step(s, "年龄改成35", pref("p1", "age", "<=", 35, "hard", "年龄改成35"))
     assert g.kind == "confirm_items"
+
+
+def test_photos_removed_after_pool_entry_asks_to_upload_again():
+    # 负责人决定（三-1(a)）：入池后照片数变成 0，请用户重新上传；传好后回到 ongoing_ack、ready_for_pool 恢复
+    s = at("done", profile_with(texts=TEXTS), photo_count=0, ready_for_pool=True, texts_confirmed=True,
+           notice_acked=True, awaiting=Goal(kind="ongoing_ack"))
+    s, g = step(s, "我把照片删了")
+    assert g.kind == "upload_photo" and not s.ready_for_pool
+    s = s.model_copy(update={"photo_count": 1})
+    s, g = step(s, "传好了")
+    assert g.kind == "ongoing_ack" and s.ready_for_pool
