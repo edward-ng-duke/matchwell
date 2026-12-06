@@ -25,11 +25,26 @@ class PairHistory:
 @dataclass(frozen=True)
 class MatchContext:
     active_counts: Mapping[str, int] = field(default_factory=dict)        # 每人进行中的配对数
-    active_pairs: frozenset[tuple[str, str]] = frozenset()                 # 进行中的配对，id 小的在前
-    blocked: frozenset[tuple[str, str]] = frozenset()                      # 任一方拉黑或举报过，id 小的在前
+    active_pairs: frozenset[tuple[str, str]] = frozenset()                 # 进行中的配对（构造时统一成 id 小的在前）
+    blocked: frozenset[tuple[str, str]] = frozenset()                      # 任一方拉黑或举报过（同上）
     history: Mapping[tuple[str, str], PairHistory] = field(default_factory=dict)
     reliability: Mapping[str, float] = field(default_factory=dict)         # 缺省为 params.reliability_initial
     waiting_days: Mapping[str, int] = field(default_factory=dict)          # 缺省为 0
+
+    def __post_init__(self) -> None:
+        """把 active_pairs、blocked、history 的键统一成 id 小的在前，调用方不必保证顺序。
+        同一对在 history 里以两种顺序出现时取更严格的：次数取大，结束日期取晚。"""
+        object.__setattr__(self, "active_pairs", frozenset(ordered_pair(*k) for k in self.active_pairs))
+        object.__setattr__(self, "blocked", frozenset(ordered_pair(*k) for k in self.blocked))
+        history: dict[tuple[str, str], PairHistory] = {}
+        for k, h in self.history.items():
+            key = ordered_pair(*k)
+            prev = history.get(key)
+            if prev is not None:
+                ends = [d for d in (prev.last_ended, h.last_ended) if d is not None]
+                h = PairHistory(max(prev.times_paired, h.times_paired), max(ends) if ends else None)
+            history[key] = h
+        object.__setattr__(self, "history", history)
 
 
 ExclusionReason = Literal["not_in_pool", "same_gender", "no_capacity", "already_active",

@@ -119,3 +119,24 @@ def test_pool_ready_counts_only_valid_profiles():
     assert pool_ready(men + women + [woman("w998")], p, D, AS_OF)
     e = MatchEngine(D, p)
     assert e.assign(men + women + [bad], AS_OF) == []
+
+
+def test_context_normalizes_pair_order():
+    # 调用方把 id 大的写在前面也要生效
+    rev = ("w1", "m1")
+    ctx = MatchContext(active_pairs=frozenset({rev}), blocked=frozenset({rev}),
+                       history={rev: PairHistory(times_paired=1, last_ended=AS_OF)})
+    assert ctx.active_pairs == frozenset({PAIR}) and ctx.blocked == frozenset({PAIR})
+    assert dict(ctx.history) == {PAIR: PairHistory(times_paired=1, last_ended=AS_OF)}
+    assert exclusion_reason(woman("w1"), man("m1"), MatchContext(blocked=frozenset({rev})), Params(), AS_OF) == "blocked"
+    hist = MatchContext(history={rev: PairHistory(times_paired=2, last_ended=None)})
+    assert exclusion_reason(woman("w1"), man("m1"), hist, Params(), AS_OF) == "max_pairings"
+
+
+def test_context_merges_history_written_in_both_orders_conservatively():
+    # 同一对的两种写法同时出现时取更严格的：次数取大，结束日期取晚
+    early, late = AS_OF - timedelta(days=100), AS_OF - timedelta(days=5)
+    ctx = MatchContext(history={("m1", "w1"): PairHistory(1, late), ("w1", "m1"): PairHistory(0, early)})
+    assert dict(ctx.history) == {PAIR: PairHistory(1, late)}
+    ctx = MatchContext(history={("m1", "w1"): PairHistory(0, None), ("w1", "m1"): PairHistory(1, early)})
+    assert dict(ctx.history) == {PAIR: PairHistory(1, early)}
