@@ -10,7 +10,7 @@ import logging
 
 from matchmaker.dictionary import FieldDictionary, Visibility
 from matchmaker.intake.extractor import render_turns
-from matchmaker.intake.state import Goal, IntakeState
+from matchmaker.intake.state import Goal, IntakeState, clean_text
 from matchmaker.intake.texts import fallback_text
 from matchmaker.llm import ChatMessage, ChatModel, chat_json
 from matchmaker.paths import PROMPTS_DIR
@@ -56,7 +56,7 @@ class Responder:
     def say(self, state: IntakeState, goal: Goal) -> str:
         """模型输出为空、超过 300 字或调用失败时返回 fallback_text。"""
         try:
-            text = (self.model.chat(self.messages(state, goal), temperature=0.7) or "").strip()
+            text = clean_text(self.model.chat(self.messages(state, goal), temperature=0.7) or "").strip()
         except Exception as e:   # noqa: BLE001 — 回复失败用兜底文字
             self.failures += 1
             logger.info("回复失败：%s: %s", type(e).__name__, e)
@@ -88,7 +88,8 @@ class Responder:
         out = []
         for key in ("self_description", "ideal_partner"):
             value = data.get(key)
+            value = clean_text(value) if isinstance(value, str) else value
             if not isinstance(value, str) or not TEXT_MIN_CHARS <= len(value.strip()) <= TEXT_MAX_CHARS:
                 return None
-            out.append(value.strip())
+            out.append(clean_text(value).strip())
         return out[0], out[1]

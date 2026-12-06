@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Literal
+import re
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -12,6 +13,25 @@ Stage = Literal["basics", "needs", "confirm", "texts", "notice", "done", "blocke
 GoalKind = Literal["greet", "ask_fact", "explain_decline", "ask_needs", "confirm_items", "probe_hard",
                    "clarify_rule", "tradeoff", "readback", "pool_small", "draft_texts", "confirm_texts",
                    "visibility_notice", "upload_photo", "done", "ongoing_ack", "underage"]
+
+
+_SURROGATES = re.compile(r"[\ud800-\udfff]")
+
+
+def clean_text(text: str) -> str:
+    """去掉孤立的代理字符（JSON 里的 "\\ud800" 之类）：否则状态无法序列化成 UTF-8。"""
+    return _SURROGATES.sub("", text)
+
+
+def clean_json(value: Any) -> Any:
+    """对模型输出的 JSON 递归做 clean_text。"""
+    if isinstance(value, str):
+        return clean_text(value)
+    if isinstance(value, list):
+        return [clean_json(v) for v in value]
+    if isinstance(value, dict):
+        return {clean_text(k) if isinstance(k, str) else k: clean_json(v) for k, v in value.items()}
+    return value
 
 
 class _Model(BaseModel):

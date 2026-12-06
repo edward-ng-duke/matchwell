@@ -14,7 +14,7 @@ from matchmaker.intake.extractor import TurnExtractor
 from matchmaker.intake.params import IntakeParams
 from matchmaker.intake.patch import MAX_TEXT_CHARS, Rejected, SetText, apply_patch
 from matchmaker.intake.responder import Responder
-from matchmaker.intake.state import Goal, IntakeState, Turn
+from matchmaker.intake.state import Goal, IntakeState, Turn, clean_text
 from matchmaker.intake.texts import fallback_text
 from matchmaker.profile import Profile
 
@@ -55,7 +55,7 @@ class IntakeEngine:
 
     def step(self, state: IntakeState, user_message: str, as_of: date) -> StepResult:
         s = state.model_copy(deep=True)
-        text = (user_message or "").strip()[:self.params.max_message_chars]
+        text = clean_text(user_message or "").strip()[:self.params.max_message_chars]
         s.transcript.append(Turn(role="user", content=text))
 
         if s.stage == "blocked":

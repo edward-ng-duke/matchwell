@@ -11,7 +11,7 @@ from typing import Any
 from matchmaker.dictionary import FieldDictionary
 from matchmaker.intake.params import IntakeParams
 from matchmaker.intake.patch import parse_ops
-from matchmaker.intake.state import IntakeState, Turn
+from matchmaker.intake.state import IntakeState, Turn, clean_json
 from matchmaker.llm import ChatMessage, ChatModel, chat_json
 from matchmaker.paths import PROMPTS_DIR
 from matchmaker.profile import Profile
@@ -114,7 +114,7 @@ class TurnExtractor:
             self.failures += 1
             logger.info("提取失败：%s: %s", type(e).__name__, e)
             return []
-        ops, errors = parse_ops(raw)
+        ops, errors = parse_ops(clean_json(raw))
         self.dropped_entries += len(errors)
         for err in errors:
             logger.info("指令无法解析：%s", err)

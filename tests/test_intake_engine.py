@@ -391,3 +391,17 @@ def test_pool_counter_is_used():
                                             pool_small_threshold=5)
     state, results = run(engine, [m for m, _ in FULL_SCRIPT[:14]])
     assert results[-1].goal.kind == "pool_small" and "2 位" in results[-1].reply
+
+
+# ================================================================ 独立审查补的测试
+
+def test_lone_surrogates_are_cleaned_so_state_can_be_saved():
+    # 用户消息、模型输出里的孤立代理字符（例如 JSON 里的 "\ud800"）会让状态无法序列化：入口处清洗
+    bad_ops = '{"ops": [{"kind": "set_fact", "field": "nickname", "value": "\\ud800小林"}]}'
+    engine, queue, _ = scripted_engine([bad_ops], respond="好\udfff的")
+    r = engine.start("u1", AS_OF)
+    r = engine.step(r.state, "我叫\ud800小林", AS_OF)
+    saved = r.state.model_dump_json()                       # 不抛异常
+    assert IntakeState.model_validate_json(saved) == r.state
+    assert r.state.profile.facts["nickname"].value == "小林"
+    assert "\ud800" not in r.state.transcript[-2].content and "\udfff" not in r.reply
