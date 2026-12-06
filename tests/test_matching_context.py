@@ -11,8 +11,10 @@ from matchmaker.matching.context import (
     reliability_of,
     wait_bonus,
 )
+from matchmaker.matching.engine import MatchEngine
 from matchmaker.params import Params
-from tests.matching_helpers import AS_OF, man, woman
+from matchmaker.profile import validate_profile
+from tests.matching_helpers import AS_OF, D, man, woman
 
 PAIR = ("m1", "w1")      # id 小的在前
 
@@ -96,10 +98,24 @@ def test_pool_ready():
     p = Params()
     men = [man(f"m{i:03d}") for i in range(100)]
     women = [woman(f"w{i:03d}") for i in range(100)]
-    assert not pool_ready(men + women[:99], p)
-    assert pool_ready(men + women, p)
+    assert not pool_ready(men + women[:99], p, D, AS_OF)
+    assert pool_ready(men + women, p, D, AS_OF)
     paused = women[:99] + [woman("w999", status="paused")]
-    assert not pool_ready(men + paused, p)                                    # 已暂停的不计
+    assert not pool_ready(men + paused, p, D, AS_OF)                                    # 已暂停的不计
     no_gender = women[:99] + [woman("w998", facts={"gender": {"status": "declined"}})]
-    assert not pool_ready(men + no_gender, p)                                 # 性别未知的不计
-    assert pool_ready([man("m1"), woman("w1")], Params(min_pool_per_gender=1))
+    assert not pool_ready(men + no_gender, p, D, AS_OF)                                 # 性别未知的不计
+    assert pool_ready([man("m1"), woman("w1")], Params(min_pool_per_gender=1), D, AS_OF)
+
+
+def test_pool_ready_counts_only_valid_profiles():
+    # PRD 9.5：格式不合法的档案不参与匹配，所以也不计入开始匹配的人数
+    p = Params()
+    men = [man(f"m{i:03d}") for i in range(100)]
+    women = [woman(f"w{i:03d}") for i in range(99)]
+    bad = woman("w999", preferences=[{"id": "p", "field": "height_cm", "op": ">=", "value": 170,
+                                      "strength": "soft"}])                  # 软偏好缺权重
+    assert validate_profile(bad, D, AS_OF)
+    assert not pool_ready(men + women + [bad], p, D, AS_OF)
+    assert pool_ready(men + women + [woman("w998")], p, D, AS_OF)
+    e = MatchEngine(D, p)
+    assert e.assign(men + women + [bad], AS_OF) == []

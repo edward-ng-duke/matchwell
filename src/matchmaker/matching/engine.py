@@ -182,7 +182,7 @@ class MatchEngine:
     def assign_candidates(self, pool: Sequence[Profile], as_of: date) -> list[MatchCandidate]:
         """按名额分配（PRD 9.2 第 7 步）。返回成立的配对（带排序分），按成立的先后排列。"""
         p, ctx = self.params, self.context
-        if not pool_ready(pool, p):
+        if not pool_ready(pool, p, self.dictionary, as_of):
             return []
         ranked = []
         for c in self.candidates(pool, as_of):

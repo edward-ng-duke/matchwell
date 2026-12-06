@@ -11,8 +11,9 @@ from datetime import date
 from typing import Literal, Mapping, Sequence
 
 from matchmaker.bench.matching.matchers import ordered_pair
+from matchmaker.dictionary import FieldDictionary
 from matchmaker.params import Params
-from matchmaker.profile import Profile
+from matchmaker.profile import Profile, validate_profile
 
 
 @dataclass(frozen=True)
@@ -80,11 +81,12 @@ def exclusion_reason(a: Profile, b: Profile, ctx: MatchContext, params: Params,
     return None
 
 
-def pool_ready(pool: Sequence[Profile], params: Params) -> bool:
-    """in_pool 且性别已知的男性、女性人数都不少于 params.min_pool_per_gender（PRD 9.1）。"""
+def pool_ready(pool: Sequence[Profile], params: Params, dictionary: FieldDictionary, as_of: date) -> bool:
+    """in_pool、格式合法且性别已知的男性、女性人数都不少于 params.min_pool_per_gender（PRD 9.1）。
+    格式不合法的档案不参与匹配（PRD 9.5），所以也不计入人数。"""
     men = women = 0
     for p in pool:
-        if p.status != "in_pool":
+        if p.status != "in_pool" or validate_profile(p, dictionary, as_of):
             continue
         g = gender_of(p)
         men += g == "male"

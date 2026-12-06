@@ -235,7 +235,7 @@ def _reference(pool, vectors, ctx, p):
                 scores.append(base * max(p.unknown_hard_penalty_floor, 1 - p.unknown_hard_penalty * d.unknown_hard_count))
             mutual[key] = math.sqrt(scores[0] * scores[1])
 
-    in_pool = [x for x in pool if x.status == "in_pool"]
+    in_pool = [x for x in valid if x.status == "in_pool"]
     if min(sum(_ref_gender(x) == g for x in in_pool) for g in ("male", "female")) < p.min_pool_per_gender:
         return mutual, []
 

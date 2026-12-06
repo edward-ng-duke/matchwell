@@ -94,4 +94,4 @@
 
 - `revalidate(a, b, stage, dictionary, as_of)`：档案更新后，对进行中的配对重新做硬条件判断，返回 `keep`、`end_silently`（展示之前）或 `end_not_matched`（决定中）。双方已同意之后始终 `keep`。
 - `compatible_count(user, pool, dictionary, as_of)` 和 `pool_is_small(count, params)`：池子反馈。不要求用户已经入池。
-- `pool_ready(pool, params)`：男女各达到最低人数（默认各 100）之前，`MatchEngine.assign` 返回空列表。
+- `pool_ready(pool, params, dictionary, as_of)`：格式合法的男女各达到最低人数（默认各 100）之前，`MatchEngine.assign` 返回空列表。
