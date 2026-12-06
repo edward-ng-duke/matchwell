@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from datetime import date
 from typing import Annotated, Any, Literal, Sequence, Union
@@ -203,13 +204,32 @@ def _next_id(prefix: str, existing: Sequence[str]) -> str:
     return f"{prefix}{max(numbers, default=0) + 1}"
 
 
-def _quote_error(quote: str, said: Sequence[str]) -> str | None:
-    q = quote.strip()
-    if not q:
-        return "quote 为空"
-    if not any(q in m for m in said):
-        return f"quote「{q}」不是用户说过的原话"
-    return None
+MIN_QUOTE_CHARS = 2
+
+
+def _normalize_with_map(text: str) -> tuple[str, list[int]]:
+    """NFKC（全角半角统一）并去掉所有空白；同时记下规范化后每个字符来自原文的哪个位置。"""
+    out: list[str] = []
+    where: list[int] = []
+    for i, ch in enumerate(text):
+        for c in unicodedata.normalize("NFKC", ch):
+            if not c.isspace():
+                out.append(c)
+                where.append(i)
+    return "".join(out), where
+
+
+def _find_quote(quote: str, said: Sequence[str]) -> tuple[str | None, str | None]:
+    """在用户说过的话里找 quote（双方都规范化后比较）。找到返回 (用户原文里的那一段, None)，否则 (None, 原因)。"""
+    q, _ = _normalize_with_map(quote)
+    if len(q) < MIN_QUOTE_CHARS:
+        return None, f"quote「{quote.strip()}」太短，至少要 {MIN_QUOTE_CHARS} 个字"
+    for message in said:
+        norm, where = _normalize_with_map(message)
+        k = norm.find(q)
+        if k >= 0:
+            return message[where[k]:where[k + len(q) - 1] + 1], None
+    return None, f"quote「{quote.strip()}」不是用户说过的原话"
 
 
 def is_underage_birth_year(value: Any, as_of: date) -> bool:
@@ -277,7 +297,7 @@ def _apply_fact_op(p: Profile, op: Any, dictionary: FieldDictionary, as_of: date
 
 def _apply_preference(p: Profile, op: UpsertPreference, said: Sequence[str], dictionary: FieldDictionary,
                       params: IntakeParams, new_id: str | None = None, aliases: dict | None = None) -> str | None:
-    err = _quote_error(op.quote, said)
+    quote, err = _find_quote(op.quote, said)
     if err:
         return err
     err = condition_error(op.field, op.op, op.value, dictionary)
@@ -300,7 +320,7 @@ def _apply_preference(p: Profile, op: UpsertPreference, said: Sequence[str], dic
             # 换了字段或运算符：按先删后加处理，指向原条目的规则（条件、放宽的值都是针对原条目的）一并删除
             p.rules = [r for r in p.rules if r.then.target != op.id]
         p.preferences[index] = Preference(id=op.id, field=op.field, op=op.op, value=op.value, strength=op.strength,
-                                          weight=weight, quote=op.quote.strip(), confirmed=False)
+                                          weight=weight, quote=quote, confirmed=False)
         return None
     same = next((x for x in p.preferences if _pref_key(x) == key), None)
     if same is not None:
@@ -309,13 +329,13 @@ def _apply_preference(p: Profile, op: UpsertPreference, said: Sequence[str], dic
         return None                           # 与已有的某条完全相同：不重复新增
     pid = new_id or _next_id("p", [x.id for x in p.preferences])
     p.preferences.append(Preference(id=pid, field=op.field, op=op.op,
-                                    value=op.value, strength=op.strength, weight=weight, quote=op.quote.strip(),
+                                    value=op.value, strength=op.strength, weight=weight, quote=quote,
                                     confirmed=False))
     return None
 
 
 def _apply_rule(p: Profile, op: UpsertRule, said: Sequence[str], dictionary: FieldDictionary) -> str | None:
-    err = _quote_error(op.quote, said)
+    quote, err = _find_quote(op.quote, said)
     if err:
         return err
     if not op.when:
@@ -336,7 +356,7 @@ def _apply_rule(p: Profile, op: UpsertRule, said: Sequence[str], dictionary: Fie
     if op.then.action == "downgrade" and not 1 <= op.then.weight <= 5:
         return f"downgrade 规则的 weight 必须在 1 到 5 之间，收到 {op.then.weight}"
     key = _rule_key(op)
-    new = dict(when=op.when, then=op.then, quote=op.quote.strip(), confirmed=False)
+    new = dict(when=op.when, then=op.then, quote=quote, confirmed=False)
     if op.id is not None:
         index = next((i for i, x in enumerate(p.rules) if x.id == op.id), None)
         if index is None:
@@ -370,7 +390,7 @@ def _apply_one(p: Profile, op: Any, said: Sequence[str], dictionary: FieldDictio
         p.rules = [r for r in p.rules if r.id != op.id]
         return None
     if isinstance(op, AddCustomCheck):
-        err = _quote_error(op.quote, said)
+        quote, err = _find_quote(op.quote, said)
         if err:
             return err
         question = op.question.strip()
@@ -378,7 +398,7 @@ def _apply_one(p: Profile, op: Any, said: Sequence[str], dictionary: FieldDictio
             return "自定义确认项的问题不能为空"
         if not any(c.question == question for c in p.custom_checks):
             p.custom_checks.append(CustomCheck(id=_next_id("c", [c.id for c in p.custom_checks]),
-                                               question=question, quote=op.quote.strip()))
+                                               question=question, quote=quote))
         return None
     if isinstance(op, AddExtraFact):
         topic, answer = op.topic.strip(), op.answer.strip()

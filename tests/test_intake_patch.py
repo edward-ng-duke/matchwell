@@ -381,3 +381,19 @@ def test_changing_a_preference_to_another_field_by_id_drops_its_rules():
     # 只改值（字段和运算符不变）时规则保留
     r = apply(p, [pref("p1", "age", "<=", 35, "hard", "我希望对方30岁以下")])
     assert [x.id for x in r.profile.rules] == ["r1"]
+
+
+def test_quote_is_compared_after_nfkc_and_whitespace_removal_but_stored_as_said():
+    said = ["我希望对方３０岁以下，  最好175以上！"]
+    r = apply_patch(base(), [pref(None, "age", "<=", 30, "hard", "对方30岁以下,最好"),
+                             pref(None, "height_cm", ">=", 175, "soft", "最好 175 以上!")], said, D, AS_OF, PARAMS)
+    assert r.rejected == ()
+    assert [p.quote for p in r.profile.preferences] == ["对方３０岁以下，  最好", "最好175以上！"]   # 存用户原文
+
+
+def test_quote_needs_at_least_two_chars():
+    said = ["我希望对方30岁以下"]
+    for quote in ("3", " 我 ", "对"):
+        r = apply_patch(base(), [pref(None, "age", "<=", 30, "hard", quote)], said, D, AS_OF, PARAMS)
+        assert len(r.rejected) == 1 and "2" in r.rejected[0].reason, quote
+    assert apply_patch(base(), [pref(None, "age", "<=", 30, "hard", "30")], said, D, AS_OF, PARAMS).rejected == ()
