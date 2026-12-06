@@ -1,0 +1,8 @@
+# 阶段 2b 个人 agent（第一次对话和之后的对话）的参数。删掉某一行即使用代码里的默认值，写错键名会报错。
+max_confirm_items_per_turn: 3      # 一次最多确认几条（偏好、规则、事实）
+max_needs_turns: 8                 # 择偶需求环节最多问几轮，之后进入确认轮
+max_tradeoff_questions: 4          # 取舍题最多出几道
+downgraded_weight: 4               # 用户说"可以商量"后，硬条件降为软偏好的权重
+default_soft_weight: 3             # 软偏好没给权重时用的权重
+extraction_window_turns: 12        # 交给提取模型的最近对话条数（agent 和用户各算一条）
+max_message_chars: 2000            # 用户消息超出部分截断后再处理
