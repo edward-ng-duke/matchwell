@@ -15,7 +15,7 @@ from typing import Annotated, Any, Literal, Sequence, Union
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
-from matchmaker.dictionary import FieldDictionary, Visibility
+from matchmaker.dictionary import FieldDictionary, FieldType, Visibility
 from matchmaker.intake.params import IntakeParams
 from matchmaker.profile import (
     MIN_AGE,
@@ -36,6 +36,7 @@ from matchmaker.profile import (
 )
 
 MAX_TEXT_CHARS = 300
+MAX_TEXT_FACT_CHARS = 50      # 昵称、职业这类文本事实
 SIGNAL_NAMES = ("affirm", "deny", "flexible", "firm", "no_limit", "choose_a", "choose_b", "unsure", "needs_done")
 FORBIDDEN_KEYS = frozenset({"verified", "status"})
 
@@ -253,6 +254,8 @@ def _apply_fact_op(p: Profile, op: Any, dictionary: FieldDictionary, as_of: date
             p.facts[op.field] = Fact(status="declined", value=None, visibility=visibility)
         return None
     err = fact_value_error(fd, op.value)
+    if err is None and fd.type is FieldType.TEXT and len(op.value.strip()) > MAX_TEXT_FACT_CHARS:
+        return f"{fd.label}不能超过 {MAX_TEXT_FACT_CHARS} 字，收到 {len(op.value.strip())} 字"
     # 未满 18 岁的出生年份（即使字典给了上限、超出了它）也照存，交给 controller 封禁；只限用户亲口说的
     if err and not (op.field == "birth_year" and not op.inferred and is_underage_birth_year(op.value, as_of)
                     and (fd.min is None or op.value >= fd.min)):

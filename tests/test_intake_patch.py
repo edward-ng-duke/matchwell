@@ -358,3 +358,12 @@ def test_visibility_request_before_the_fact_in_the_same_message_still_applies():
     # 整条消息里都没有这项事实：照常拒绝
     r = apply(base(), [SetVisibility(field="income_wan", visibility="match_only")])
     assert len(r.rejected) == 1 and "income_wan" not in r.profile.facts
+
+
+def test_text_facts_are_limited_to_50_chars():
+    # 昵称、职业这类文本事实会原样出现在可见性告知和第三步里：超过 50 字的整条拒绝
+    ok = apply(base(), [SetFact(field="nickname", value="小" * 50)])
+    assert ok.rejected == () and ok.profile.facts["nickname"].value == "小" * 50
+    r = apply(base(), [SetFact(field="occupation", value="产" * 51), SetFact(field="height_cm", value=163)])
+    assert len(r.rejected) == 1 and "50" in r.rejected[0].reason and "occupation" not in r.profile.facts
+    assert r.profile.facts["height_cm"].value == 163
