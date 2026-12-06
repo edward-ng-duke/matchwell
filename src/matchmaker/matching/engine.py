@@ -10,6 +10,7 @@ import json
 from collections import Counter, OrderedDict
 from dataclasses import dataclass, replace
 from datetime import date
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Mapping, Sequence
 
 from matchmaker.bench.matching.labels import pool_hash
@@ -43,7 +44,7 @@ class MatchCandidate:
     structural: tuple[float, float]                    # (a→b, b→a)
     semantic: tuple[float | None, float | None]
     filter: PairResult                                 # 逐条偏好的判断明细（PRD 9.4），方向与 a、b 对应
-    pending: Mapping[str, tuple[str, ...]]             # 用户 id → 需要去问这个用户的字段
+    pending: Mapping[str, tuple[str, ...]]             # 用户 id → 需要去问这个用户的字段（只读，缓存里共享）
     llm_score: float | None = None
     ranking: float | None = None                       # 排序分，只在分配结果里有值
 
@@ -158,7 +159,7 @@ class MatchEngine:
         return MatchCandidate(
             a_id=base.a_id, b_id=base.b_id, mutual=mutual_score(a_to_b, b_to_a), a_to_b=a_to_b, b_to_a=b_to_a,
             structural=base.structural, semantic=base.semantic, filter=f,
-            pending={base.b_id: f.a_to_b.pending_fields, base.a_id: f.b_to_a.pending_fields},
+            pending=MappingProxyType({base.b_id: f.a_to_b.pending_fields, base.a_id: f.b_to_a.pending_fields}),
         )
 
     def candidates(self, pool: Sequence[Profile], as_of: date) -> list[MatchCandidate]:

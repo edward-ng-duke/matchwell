@@ -272,3 +272,18 @@ def test_engine_matches_independent_reference_implementation(seed, alpha, thresh
     assert all(got[k] == pytest.approx(mutual[k], abs=1e-12) for k in got)
     assert [(c.a_id, c.b_id) for c in e.assign_candidates(pool, AS_OF)] == assigned
     assert assigned
+
+
+# ---------------------------------------------------------------- 审查后负责人要求修的疑点
+
+def test_caller_cannot_modify_pending_in_cached_candidates():
+    pool = [woman("w1", preferences=[hard("h", "accepts_pets", "==", True)]), man("m1")]
+    e = MatchEngine(D, Params(min_pool_per_gender=1))
+    [c] = e.candidates(pool, AS_OF)
+    with pytest.raises(TypeError):
+        c.pending["m1"] = ("被调用方改掉",)
+    [assigned] = e.assign_candidates(pool, AS_OF)
+    with pytest.raises(TypeError):
+        assigned.pending["w1"] = ("被调用方改掉",)
+    [again] = e.candidates(pool, AS_OF)
+    assert dict(again.pending) == {"m1": ("accepts_pets",), "w1": ()}
