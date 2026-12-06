@@ -36,7 +36,14 @@ METRIC_NAMES = {
     "scored_pairs": "通过硬条件的配对数",
     "assigned_pairs": "分配后的配对数",
     "invalid_profiles": "格式不合法、被排除的档案数",
+    "candidates_min": "每人可配异性数：最小",
+    "candidates_p10": "每人可配异性数：10 分位",
+    "candidates_median": "每人可配异性数：中位数",
+    "candidates_p90": "每人可配异性数：90 分位",
+    "candidates_max": "每人可配异性数：最大",
+    "unknown_hard_pair_share": "通过的配对中含未知硬条件的比例",
 }
+UNDEFINED_WHEN_NONE = {"precision_at_3": "未标注", "ndcg_at_5": "未标注"}
 
 
 def _pad(text: str, width: int) -> str:
@@ -48,14 +55,16 @@ def format_report(report: MatchingReport, pool_size: int) -> str:
     lines = [f"匹配 benchmark：{report.matcher}（池子 {pool_size} 人，已标注 {report.labeled_pairs} 对）", ""]
     for key, value in report.metrics.items():
         if value is None:
-            shown = "未标注"
+            shown = UNDEFINED_WHEN_NONE.get(key, "无")
         elif key == "hard_violations":
             shown = f"{value}" + ("（必须为 0）" if value else "")
+        elif key.startswith("candidates_"):
+            shown = f"{value:g}"
         elif isinstance(value, float):
             shown = f"{value:.4f}"
         else:
             shown = str(value)
-        lines.append(_pad(METRIC_NAMES.get(key, key), 26) + shown)
+        lines.append(_pad(METRIC_NAMES.get(key, key), 34) + shown)
     if report.invalid_profiles:
         lines.append("被排除的档案：" + "、".join(report.invalid_profiles))
     return "\n".join(lines)

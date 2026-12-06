@@ -9,6 +9,7 @@ import pytest
 
 from matchmaker.bench.matching import (
     HardFilterOnlyMatcher,
+    candidate_stats,
     LabelError,
     ScoredPair,
     concentration,
@@ -109,6 +110,40 @@ def test_coverage_and_concentration():
     assert coverage(assigned, pool) == pytest.approx(3 / 4)
     assert concentration(assigned, pool) == pytest.approx(gini([1, 1, 2, 0]))
     assert coverage([], []) == 0.0 and concentration([], []) == 0.0
+
+
+def _stats_pool():
+    # w1 与 m1、m2 都通过；w2 只与 m1 通过，且 m1 是否接受宠物未知（含未知硬条件）；w2 拒绝 m2（身高）
+    w1 = in_pool("w1")
+    w2 = in_pool("w2", preferences=[{"id": "p1", "field": "accepts_pets", "op": "==", "value": True, "strength": "hard"},
+                                    {"id": "p2", "field": "height_cm", "op": ">=", "value": 175, "strength": "hard"}])
+    m1 = in_pool("m1", facts={"gender": "male", "height_cm": 180})
+    m2 = in_pool("m2", facts={"gender": "male", "height_cm": 170, "accepts_pets": True})
+    return [w1, w2, m1, m2]
+
+
+def test_candidate_stats():
+    st = candidate_stats(_stats_pool(), D, AS_OF)            # 每人可配人数：w1=2, w2=1, m1=2, m2=1
+    assert (st["candidates_min"], st["candidates_median"], st["candidates_max"]) == (1, 1.5, 2)
+    assert (st["candidates_p10"], st["candidates_p90"]) == (1, 2)
+    assert st["unknown_hard_pair_share"] == pytest.approx(1 / 3)
+
+
+def test_candidate_stats_degenerate_pools():
+    assert all(v is None for v in candidate_stats([], D, AS_OF).values())
+    st = candidate_stats(ALL_FEMALE_POOL, D, AS_OF)
+    assert st["candidates_max"] == 0 and st["candidates_median"] == 0 and st["unknown_hard_pair_share"] is None
+    st = candidate_stats(NOBODY_PASSES_POOL, D, AS_OF)
+    assert st["candidates_max"] == 0 and st["unknown_hard_pair_share"] is None
+
+
+def test_candidate_stats_ignore_invalid_profiles_and_appear_in_report():
+    pool = _stats_pool() + [in_pool("w_bad", preferences=[{"id": "p1", "field": "height_cm", "op": ">=",
+                                                           "value": "190", "strength": "hard"}])]
+    st = candidate_stats(pool, D, AS_OF)
+    assert st["candidates_max"] == 2 and st["candidates_min"] == 1
+    r = run(pool, HardFilterOnlyMatcher(D, Params()), {}, D, AS_OF)
+    assert {k: r.metrics[k] for k in st} == st
 
 
 # ---------------------------------------------------------------- 基线匹配器

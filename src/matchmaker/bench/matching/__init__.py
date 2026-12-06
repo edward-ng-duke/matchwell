@@ -10,6 +10,7 @@ from matchmaker.bench.matching.labels import LabelError, export_label_sheet, has
 from matchmaker.bench.matching.matchers import HardFilterOnlyMatcher, Matcher, ScoredPair, eligible, split_valid
 from matchmaker.bench.matching.metrics import (
     Labels,
+    candidate_stats,
     concentration,
     coverage,
     gini,
@@ -45,6 +46,7 @@ def run(pool: Sequence[Profile], matcher: Matcher, labels: Labels, dictionary: F
         "scored_pairs": len(scored),
         "assigned_pairs": len(assigned),
         "invalid_profiles": len(invalid),
+        **candidate_stats(pool, dictionary, as_of),
     }
     return MatchingReport(matcher=getattr(matcher, "name", type(matcher).__name__), metrics=metrics,
                           labeled_pairs=sum(len(v) for v in labels.values()), invalid_profiles=invalid)
@@ -53,6 +55,6 @@ def run(pool: Sequence[Profile], matcher: Matcher, labels: Labels, dictionary: F
 __all__ = [
     "LabelError", "export_label_sheet", "has_any_label", "load_labels",
     "HardFilterOnlyMatcher", "Matcher", "ScoredPair", "eligible", "split_valid",
-    "Labels", "concentration", "coverage", "gini", "hard_violations", "ndcg_at_5", "precision_at_3",
+    "Labels", "candidate_stats", "concentration", "coverage", "gini", "hard_violations", "ndcg_at_5", "precision_at_3",
     "MatchingReport", "run",
 ]

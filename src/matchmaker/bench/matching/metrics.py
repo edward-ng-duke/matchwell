@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import math
+import statistics
 from collections import Counter
 from datetime import date
 from typing import Sequence
 
-from matchmaker.bench.matching.matchers import ScoredPair, eligible, ordered_pair
+from matchmaker.bench.matching.matchers import ScoredPair, eligible, ordered_pair, split_valid
 from matchmaker.dictionary import FieldDictionary
 from matchmaker.evaluate import hard_filter
 from matchmaker.profile import Profile
@@ -95,6 +96,46 @@ def coverage(assigned: Sequence[ScoredPair], pool: Sequence[Profile]) -> float:
         return 0.0
     counts = _assigned_counts(assigned)
     return sum(counts[i] > 0 for i in ids) / len(ids)
+
+
+CANDIDATE_STAT_KEYS = ("candidates_min", "candidates_p10", "candidates_median", "candidates_p90",
+                       "candidates_max", "unknown_hard_pair_share")
+
+
+def candidate_stats(pool: Sequence[Profile], dictionary: FieldDictionary, as_of: date) -> dict[str, float | None]:
+    """池子的松紧（与被测算法无关）：
+
+    - 每人"双向通过硬条件的异性人数"的分布：最小、10 分位、中位数、90 分位、最大。只算通过格式校验的
+      in_pool 用户；分位数用 statistics.quantiles 的 inclusive 方法。没有这样的用户时全为 None。
+    - unknown_hard_pair_share：通过的配对中，任一方向含未知硬条件的比例；没有通过的配对时为 None。
+    """
+    valid, _ = split_valid(pool, dictionary, as_of)
+    people = sorted((p for p in valid if p.status == "in_pool"), key=lambda p: p.user_id)
+    counts: Counter[str] = Counter({p.user_id: 0 for p in people})
+    passing = with_unknown = 0
+    for i, a in enumerate(people):
+        for b in people[i + 1:]:
+            if not eligible(a, b):
+                continue
+            result = hard_filter(a, b, dictionary, as_of)
+            if result.passed:
+                passing += 1
+                counts[a.user_id] += 1
+                counts[b.user_id] += 1
+                with_unknown += bool(result.a_to_b.unknown_hard_count or result.b_to_a.unknown_hard_count)
+    share = with_unknown / passing if passing else None
+    values = sorted(counts.values())
+    if not values:
+        return {**dict.fromkeys(CANDIDATE_STAT_KEYS), "unknown_hard_pair_share": share}
+    deciles = statistics.quantiles(values, n=10, method="inclusive") if len(values) > 1 else [values[0]] * 9
+    return {
+        "candidates_min": values[0],
+        "candidates_p10": deciles[0],
+        "candidates_median": statistics.median(values),
+        "candidates_p90": deciles[-1],
+        "candidates_max": values[-1],
+        "unknown_hard_pair_share": share,
+    }
 
 
 def concentration(assigned: Sequence[ScoredPair], pool: Sequence[Profile]) -> float:
