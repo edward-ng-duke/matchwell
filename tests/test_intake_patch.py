@@ -266,3 +266,63 @@ def test_underage_birth_year_is_kept_for_the_controller():
         assert apply(base(), [SetFact(field="birth_year", value=year)]).rejected
     assert apply_patch(base(), [SetFact(field="birth_year", value=2008)], [], D, date(2026, 12, 6),
                        PARAMS).profile.facts["birth_year"].value == 2008
+
+
+# ---------------------------------------------------------------- 最终审查后补的测试
+
+def test_new_preference_ids_are_reserved_in_order_even_when_rejected():
+    # 提示词告诉模型"同一条消息里先新增的偏好拿第一个编号"：前一条新增被拒绝时，后面的编号不能前移，
+    # 否则指向 p1 的规则会悄悄挂到身高上
+    said = ["我希望对方30岁以下，身高175以上，如果对方有1000万，年龄不是问题"]
+    r = apply_patch(base(), [pref(None, "age", "<=", 30, "hard", "我希望对方30岁一下"),     # 原话对不上，被拒绝
+                             pref(None, "height_cm", ">=", 175, "hard", "身高175以上"),
+                             rule(None, ASSET_WHEN, "p1", "waive", "如果对方有1000万，年龄不是问题")],
+                    said, D, AS_OF, PARAMS)
+    assert [(p.id, p.field) for p in r.profile.preferences] == [("p2", "height_cm")]
+    assert r.profile.rules == []
+    assert len(r.rejected) == 2 and "p1" in r.rejected[1].reason
+
+
+def test_duplicate_new_preference_keeps_its_number_pointing_at_the_existing_one():
+    # 档案里已有 p1；模型把它当新的再输出一次（编号 p2），后面新增身高（编号 p3），规则指向 p2：
+    # 规则应当指向已有的 p1，身高拿 p3
+    profile = apply(base(), [AGE_PREF]).profile
+    said = SAID + ["身高175以上"]
+    r = apply_patch(profile, [AGE_PREF, pref(None, "height_cm", ">=", 175, "hard", "身高175以上"),
+                              rule(None, ASSET_WHEN, "p2", "waive", "如果对方有1000万，年龄不是问题")],
+                    said, D, AS_OF, PARAMS)
+    assert r.rejected == ()
+    assert [(p.id, p.field) for p in r.profile.preferences] == [("p1", "age"), ("p3", "height_cm")]
+    assert [x.then.target for x in r.profile.rules] == ["p1"]
+
+
+def test_inferred_value_cannot_overwrite_a_confirmed_fact():
+    profile = apply(base(), [SetFact(field="district", value="xuhui")]).profile
+    r = apply(profile, [SetFact(field="district", value="songjiang", inferred=True)])
+    assert len(r.rejected) == 1 and r.profile.facts["district"].value == "xuhui"
+    assert r.profile.facts["district"].confirmed
+    # 未确认的推断值可以被新的推断值替换；用户亲口说的新值照常覆盖
+    inferred = apply(base(), [SetFact(field="district", value="xuhui", inferred=True)]).profile
+    r = apply(inferred, [SetFact(field="district", value="songjiang", inferred=True)])
+    assert r.rejected == () and r.profile.facts["district"].value == "songjiang"
+    r = apply(profile, [SetFact(field="district", value="songjiang")])
+    assert r.rejected == () and r.profile.facts["district"].value == "songjiang"
+
+
+def test_extra_fact_visibility_can_be_set_when_added_and_changed_later():
+    # PRD 7.1：补充事实同样带可见性标记；7.3：用户可以改任何一条事实的可见性
+    r = apply(base(), [AddExtraFact(topic="出差", answer="每个月一半时间在出差", visibility="match_only")])
+    assert r.rejected == () and r.profile.extra_facts[0].visibility is Visibility.MATCH_ONLY
+    r = apply(r.profile, [AddExtraFact(topic="出差", answer="每个月大概一半时间出差")])
+    assert r.profile.extra_facts[0].visibility is Visibility.MATCH_ONLY       # 只改回答时可见性不变
+    r = apply(r.profile, [SetVisibility(field="出差", visibility="ask_first")])
+    assert r.rejected == () and r.profile.extra_facts[0].visibility is Visibility.ASK_FIRST
+    plain = apply(base(), [AddExtraFact(topic="养花", answer="阳台上养了很多花")]).profile
+    assert plain.extra_facts[0].visibility is Visibility.SAYABLE
+
+
+def test_inferred_underage_birth_year_is_rejected():
+    # 未满 18 岁的例外只给用户亲口说的出生年份（之后会被封禁）；推断出来的超范围值不存，免得没被封禁的档案不合法
+    r = apply(base(), [SetFact(field="birth_year", value=2010, inferred=True)])
+    assert len(r.rejected) == 1 and "birth_year" not in r.profile.facts
+    assert apply(base(), [SetFact(field="birth_year", value=2010)]).profile.facts["birth_year"].value == 2010

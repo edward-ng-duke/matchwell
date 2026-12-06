@@ -84,12 +84,20 @@ def test_replay_affirm_confirms_pending_and_flexible_downgrades_latest_hard():
     assert not profile.preferences[0].confirmed
 
 
-def test_replay_affirm_does_not_confirm_inferred_facts():
-    transcript = T(("agent", "周末干嘛？"), ("user", "周末都在遛狗"), ("agent", "这个是硬性的吗？"), ("user", "对"))
-    model = queue(ops_json({"kind": "set_fact", "field": "has_pet", "value": True, "inferred": True}),
+def test_replay_affirm_confirms_only_facts_inferred_in_the_previous_user_message():
+    # 实际对话里，推断出一条事实后下一轮就是确认它（next_goal 第 4 行），所以紧跟着的"对"确认的是它（implicit-002）
+    transcript = T(("agent", "压力大吗？"), ("user", "主要是房贷压力有点大"), ("agent", "你在上海买房了？"),
+                   ("user", "对，前年买的"))
+    model = queue(ops_json({"kind": "set_fact", "field": "has_property", "value": True, "inferred": True}),
                   ops_json(sig("affirm")))
+    assert IntakeReplayExtractor(model, PARAMS).extract(transcript, D, AS_OF).facts["has_property"].confirmed
+    # 推断之后隔了一条消息才说"对"：肯定的是别的事，推断的事实仍未确认（implicit-001）
+    transcript = T(("agent", "周末干嘛？"), ("user", "周末都在遛狗"), ("agent", "对另一半有要求吗？"),
+                   ("user", "年龄28到35吧"), ("agent", "这个是硬性的吗？"), ("user", "对"))
+    model = queue(ops_json({"kind": "set_fact", "field": "has_pet", "value": True, "inferred": True}),
+                  ops_json(pref(None, "age", "between", [28, 35], "hard", "年龄28到35吧")), ops_json(sig("affirm")))
     profile = IntakeReplayExtractor(model, PARAMS).extract(transcript, D, AS_OF)
-    assert not profile.facts["has_pet"].confirmed
+    assert not profile.facts["has_pet"].confirmed and profile.preferences[0].confirmed
 
 
 def test_replay_survives_a_failed_turn():

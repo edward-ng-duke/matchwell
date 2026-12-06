@@ -4,11 +4,13 @@ import pytest
 
 from matchmaker.intake.state import Goal, GoalKind, IntakeState, Turn
 from matchmaker.intake.texts import (
+    ask_fact_question,
     borderline_example,
     confirm_items_text,
     decline_consequence_text,
     fallback_text,
     readback_text,
+    required_fact_text,
     visibility_notice_text,
 )
 from matchmaker.profile import CustomCheck, ExtraFact, Fact, Preference, Profile, Rule
@@ -137,3 +139,17 @@ def test_state_roundtrips_through_json():
                         awaiting=Goal(kind="tradeoff", ids=["p1", "p2"], content="A 还是 B？"),
                         asked_facts=["weight_kg"], tradeoffs_done=[["p1", "p2"]], readback_version=3)
     assert IntakeState.model_validate_json(state.model_dump_json()) == state
+
+
+def test_decline_of_a_required_field_says_it_is_needed_and_does_not_promise_never_asking():
+    # 必填项拒绝回答后，入池前还会再问（第 18 行），所以不能说"以后不会再问你"
+    text = decline_consequence_text("education", D)
+    assert "学历" in text and "必须" in text and "不会再问" not in text
+    assert "不会再问" in decline_consequence_text("income_wan", D)
+
+
+def test_required_fact_text_ends_with_the_question_and_fallback_does_not_repeat_it():
+    # 回复模型被要求不在过渡语里提问，所以问题必须在 content 里
+    text = required_fact_text("education", D)
+    assert "开始匹配必须" in text and text.endswith(ask_fact_question("education", D))
+    assert fallback_text(Goal(kind="ask_fact", field="education", content=text), D) == text

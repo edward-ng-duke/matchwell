@@ -207,7 +207,9 @@ def texts_content(profile: Profile) -> str:
 
 
 def required_fact_text(field: str, dictionary: FieldDictionary) -> str:
-    return f"{plain_label(field, dictionary)}是开始匹配必须要有的一项，不说的话暂时没法帮你开始匹配。"
+    """问入池必填项（第 18 行，以及入池后必填项变成未知时）。问题本身也在里面：回复模型不在过渡语里提问。"""
+    return (f"{plain_label(field, dictionary)}是开始匹配必须要有的一项，不说的话暂时没法帮你开始匹配。"
+            f"{ask_fact_question(field, dictionary)}")
 
 
 # ---------------------------------------------------------------- 可见性告知、拒绝回答
@@ -239,8 +241,11 @@ def visibility_notice_text(profile: Profile, dictionary: FieldDictionary) -> str
 
 
 def decline_consequence_text(field: str, dictionary: FieldDictionary) -> str:
-    """拒绝回答的后果（PRD 7.2）。"""
+    """拒绝回答的后果（PRD 7.2）。入池必填项不能"以后不再问"：开始匹配之前还会再问（第 18 行）。"""
     label = plain_label(field, dictionary)
+    if dictionary.get(field).required_for_pool:
+        return (f"不想说{label}的话，我先记成「不愿透露」。不过{label}是开始匹配必须要有的一项，"
+                f"没有它暂时没法帮你匹配；想好了随时告诉我。这样可以吗？")
     return (f"不想说{label}也没关系，我记成「不愿透露」，以后不会再问你。"
             f"提醒一下：对{label}有硬性要求的人，就不会匹配到你了。这样可以吗？")
 
@@ -298,8 +303,7 @@ def fallback_text(goal: Goal, dictionary: FieldDictionary) -> str:
     """每种 Goal 一段不依赖模型的中文；content 非空时一定原样包含 content。"""
     kind, content = goal.kind, goal.content
     if kind == "ask_fact":
-        question = ask_fact_question(goal.field, dictionary)
-        return f"{content}\n{question}" if content else question
+        return content or ask_fact_question(goal.field, dictionary)      # content（必填项说明）已经带着问题
     if kind == "explain_decline" and not content:
         return decline_consequence_text(goal.field, dictionary) if goal.field else "不想说也没关系，我记下了。"
     if kind == "draft_texts":

@@ -106,6 +106,7 @@ class AddExtraFact(_Op):
     kind: Literal["add_extra_fact"] = "add_extra_fact"
     topic: str
     answer: str
+    visibility: Visibility | None = None    # 不给时：新增的为 sayable，更新已有话题时保持原来的可见性
 
 
 class SetText(_Op):
@@ -227,6 +228,11 @@ def _errors(profile: Profile, dictionary: FieldDictionary, as_of: date) -> set[s
 
 def _apply_fact_op(p: Profile, op: Any, dictionary: FieldDictionary, as_of: date) -> str | None:
     fd = dictionary.fields.get(op.field)
+    if isinstance(op, SetVisibility) and op.field not in p.facts:
+        extra = next((e for e in p.extra_facts if e.topic == op.field.strip()), None)
+        if extra is not None:                 # PRD 7.1、7.3：补充事实同样带可见性，用户可以改
+            extra.visibility = op.visibility
+            return None
     if isinstance(op, (RemoveFact, SetVisibility)):
         fact = p.facts.get(op.field)
         if fact is None:
@@ -247,9 +253,13 @@ def _apply_fact_op(p: Profile, op: Any, dictionary: FieldDictionary, as_of: date
             p.facts[op.field] = Fact(status="declined", value=None, visibility=visibility)
         return None
     err = fact_value_error(fd, op.value)
-    if err and not (op.field == "birth_year" and is_underage_birth_year(op.value, as_of)
+    # 未满 18 岁的出生年份虽然超出字典上限，也照存，交给 controller 封禁；只限用户亲口说的（推断出来的不存）
+    if err and not (op.field == "birth_year" and not op.inferred and is_underage_birth_year(op.value, as_of)
                     and (fd.min is None or op.value >= fd.min)):
         return err
+    if (op.inferred and existing is not None and existing.status == "known" and existing.confirmed
+            and _norm(existing.value) != _norm(op.value)):
+        return f"推断出的值不能覆盖用户已确认的{fd.label}"
     if existing is not None and existing.status == "known" and _norm(existing.value) == _norm(op.value):
         if not op.inferred:
             existing.confirmed = True        # 同一个值重说一遍：只会从未确认变为已确认，不会反过来
@@ -259,7 +269,7 @@ def _apply_fact_op(p: Profile, op: Any, dictionary: FieldDictionary, as_of: date
 
 
 def _apply_preference(p: Profile, op: UpsertPreference, said: Sequence[str], dictionary: FieldDictionary,
-                      params: IntakeParams) -> str | None:
+                      params: IntakeParams, new_id: str | None = None, aliases: dict | None = None) -> str | None:
     err = _quote_error(op.quote, said)
     if err:
         return err
@@ -281,9 +291,13 @@ def _apply_preference(p: Profile, op: UpsertPreference, said: Sequence[str], dic
         p.preferences[index] = Preference(id=op.id, field=op.field, op=op.op, value=op.value, strength=op.strength,
                                           weight=weight, quote=op.quote.strip(), confirmed=False)
         return None
-    if any(_pref_key(x) == key for x in p.preferences):
+    same = next((x for x in p.preferences if _pref_key(x) == key), None)
+    if same is not None:
+        if new_id is not None and aliases is not None:
+            aliases[new_id] = same.id         # 预留的编号指向已有的那一条，同一批里指向它的规则照常生效
         return None                           # 与已有的某条完全相同：不重复新增
-    p.preferences.append(Preference(id=_next_id("p", [x.id for x in p.preferences]), field=op.field, op=op.op,
+    pid = new_id or _next_id("p", [x.id for x in p.preferences])
+    p.preferences.append(Preference(id=pid, field=op.field, op=op.op,
                                     value=op.value, strength=op.strength, weight=weight, quote=op.quote.strip(),
                                     confirmed=False))
     return None
@@ -325,12 +339,12 @@ def _apply_rule(p: Profile, op: UpsertRule, said: Sequence[str], dictionary: Fie
 
 
 def _apply_one(p: Profile, op: Any, said: Sequence[str], dictionary: FieldDictionary, as_of: date,
-               params: IntakeParams) -> str | None:
+               params: IntakeParams, new_id: str | None = None, aliases: dict | None = None) -> str | None:
     """在 p 上原地应用一条指令；接受返回 None，拒绝返回原因。"""
     if isinstance(op, (SetFact, DeclineFact, RemoveFact, SetVisibility)):
         return _apply_fact_op(p, op, dictionary, as_of)
     if isinstance(op, UpsertPreference):
-        return _apply_preference(p, op, said, dictionary, params)
+        return _apply_preference(p, op, said, dictionary, params, new_id, aliases)
     if isinstance(op, RemovePreference):
         if not any(x.id == op.id for x in p.preferences):
             return f"偏好 {op.id} 不存在"
@@ -362,8 +376,11 @@ def _apply_one(p: Profile, op: Any, said: Sequence[str], dictionary: FieldDictio
         for e in p.extra_facts:
             if e.topic == topic:
                 e.answer = answer
+                if op.visibility is not None:
+                    e.visibility = op.visibility
                 return None
-        p.extra_facts.append(ExtraFact(topic=topic, answer=answer))
+        p.extra_facts.append(ExtraFact(topic=topic, answer=answer,
+                                       visibility=op.visibility or Visibility.SAYABLE))
         return None
     if isinstance(op, SetText):
         text = op.text.strip()
@@ -380,6 +397,26 @@ def _content(profile: Profile) -> dict:
     return profile.model_dump(mode="json", exclude={"profile_version"})
 
 
+def _resolve_pref_refs(op: Any, aliases: dict[str, str | None]) -> tuple[Any, str | None]:
+    """把指令里引用的、本批预留的偏好编号换成实际的 id。编号对应的新增被拒绝时，返回拒绝原因。"""
+    if isinstance(op, UpsertRule):
+        ref = op.then.target
+    elif isinstance(op, (UpsertPreference, RemovePreference)):
+        ref = op.id
+    else:
+        return op, None
+    if ref is None or ref not in aliases:
+        return op, None
+    actual = aliases[ref]
+    if actual is None:
+        return op, f"偏好 {ref} 在这一次没有新增成功，不能引用它"
+    if actual == ref:
+        return op, None
+    if isinstance(op, UpsertRule):
+        return op.model_copy(update={"then": op.then.model_copy(update={"target": actual})}), None
+    return op.model_copy(update={"id": actual}), None
+
+
 def apply_patch(profile: Profile, ops: Sequence[Any], user_messages: Sequence[str], dictionary: FieldDictionary,
                 as_of: date, params: IntakeParams) -> PatchResult:
     """按顺序逐条校验并应用指令，返回新档案（原档案不被修改）。规则见计划 Task 1 的表格。"""
@@ -389,14 +426,22 @@ def apply_patch(profile: Profile, ops: Sequence[Any], user_messages: Sequence[st
     applied: list[Any] = []
     rejected: list[Rejected] = []
     signals: list[str] = []
+    # 新增偏好（id 为空）按出现顺序预留编号 p{最大编号+1}、p{最大编号+2}……，和提取提示词里"新编号"一行一致；
+    # 被拒绝的新增也占一个编号，免得后面的编号前移、规则挂到别的偏好上
+    first = int(_next_id("p", [x.id for x in profile.preferences])[1:])
+    reserved = iter(f"p{first + k}" for k in range(len(ops)))
+    aliases: dict[str, str | None] = {}       # 预留编号 → 实际 id（被拒绝为 None）
     for op in ops:
         if isinstance(op, Signal):
             signals.append(op.name)
             applied.append(op)
             continue
+        new_id = next(reserved) if isinstance(op, UpsertPreference) and op.id is None else None
         candidate = work.model_copy(deep=True)
         try:
-            reason = _apply_one(candidate, op, said, dictionary, as_of, params)
+            op_used, reason = _resolve_pref_refs(op, aliases)
+            if reason is None:
+                reason = _apply_one(candidate, op_used, said, dictionary, as_of, params, new_id, aliases)
         except Exception as e:   # noqa: BLE001 — 任何意外都只拒绝这一条
             reason = f"应用失败：{type(e).__name__}: {e}"
         if reason is None:
@@ -406,7 +451,11 @@ def apply_patch(profile: Profile, ops: Sequence[Any], user_messages: Sequence[st
                 reason = "；".join(new_errors)
         if reason is not None:
             rejected.append(Rejected(op=op, reason=reason))
+            if new_id is not None:
+                aliases[new_id] = None
             continue
+        if new_id is not None:
+            aliases.setdefault(new_id, new_id)
         work = candidate
         applied.append(op)
 

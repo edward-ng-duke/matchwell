@@ -178,3 +178,24 @@ def test_prompts_exist_and_mention_required_rules():
     texts = (PROMPTS_DIR / "intake_texts.md").read_text(encoding="utf-8")
     for word in ("self_description", "ideal_partner", "60", "150", "第一人称"):
         assert word in texts, word
+
+
+# ---------------------------------------------------------------- 最终审查后补的测试
+
+def test_extractor_shows_extra_fact_visibility_and_prompt_explains_it():
+    # 补充事实也带可见性（PRD 7.1）：提取模型要看得到，也要知道怎么设
+    from matchmaker.intake.extractor import render_profile
+    from matchmaker.profile import ExtraFact
+    p = Profile(user_id="u1", extra_facts=[ExtraFact(topic="出差", answer="每个月一半时间出差", visibility="match_only")])
+    assert "出差：每个月一半时间出差，可见性 match_only" in render_profile(p, D)
+    extract = (PROMPTS_DIR / "intake_extract.md").read_text(encoding="utf-8")
+    line = next(x for x in extract.splitlines() if "`add_extra_fact`" in x and "topic" in x)
+    assert "visibility" in line
+    assert "补充事实的话题" in extract       # set_visibility 也可以指向补充事实
+
+
+def test_respond_prompt_follows_up_vague_needs():
+    # 提取提示词让模型对"不要太矮"这类说法不编数值、等 agent 追问；回复提示词必须真的去追问
+    respond = (PROMPTS_DIR / "intake_respond.md").read_text(encoding="utf-8")
+    line = next(x for x in respond.splitlines() if x.startswith("- `ask_needs`"))
+    assert "具体" in line and "追问" in line and "不要太矮" in line

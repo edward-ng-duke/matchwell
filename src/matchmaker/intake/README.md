@@ -46,7 +46,7 @@ basics ──► needs ──► confirm ──► texts ──► notice ──
 | Goal | 什么时候出现 | 说什么 |
 |---|---|---|
 | `greet` | 对话刚开始 | 打招呼，问怎么称呼 |
-| `ask_fact` | basics 阶段：入池必填的事实还不知道，或"会问、可不答"的字段还没问过；notice 阶段发现必填项缺失 | 问一项事实 |
+| `ask_fact` | basics 阶段：入池必填的事实还不知道，或"会问、可不答"的字段还没问过；notice 阶段发现必填项缺失；入池后某个必填项变成未知（用户收回了说过的值） | 问一项事实 |
 | `explain_decline` | 用户刚拒绝回答某一项 | 说明不填的后果（content 固定） |
 | `ask_needs` | needs 阶段 | 问对另一半的要求 |
 | `confirm_items` | 有未确认的偏好、规则、推断出的事实（每次最多 3 条） | 复述，请用户确认（content 固定） |

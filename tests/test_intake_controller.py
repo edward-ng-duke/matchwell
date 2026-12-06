@@ -6,6 +6,8 @@ from matchmaker.intake.controller import absorb, next_goal
 from matchmaker.intake.params import IntakeParams
 from matchmaker.intake.patch import (
     DeclineFact,
+    RemoveFact,
+    RemovePreference,
     SetFact,
     SetText,
     Signal,
@@ -549,3 +551,54 @@ def test_birth_year_as_of_matters():
     s = at("basics", profile_with(facts={"birth_year": Fact(value=2008)}))
     _, g = next_goal(s, D, date(2026, 12, 6), PARAMS)
     assert g.kind != "underage"
+
+
+# ================================================================ 最终审查后补的测试
+
+def test_unconfirmed_underage_birth_year_is_confirmed_before_blocking():
+    # PRD 7.4：未确认的事实按未知处理，不能直接永久封禁（apply_patch 已经不存推断出的超范围年份，这里是第二道保险）
+    p = profile_with()
+    p.facts["birth_year"] = Fact(value=2010, confirmed=False)
+    s, g = next_goal(at("basics", p), D, AS_OF, PARAMS)
+    assert s.stage != "blocked" and g.kind == "confirm_items" and "birth_year" in g.ids
+    denied, g2 = step(s, "不是，那是我来上海的年份", *sig("deny"))
+    assert denied.stage != "blocked" and "birth_year" not in denied.profile.facts
+    assert (g2.kind, g2.field) == ("ask_fact", "birth_year")
+    s, g = step(s, "对", *sig("affirm"))
+    assert g.kind == "underage" and s.stage == "blocked"
+
+
+def test_new_hard_condition_reusing_a_deleted_id_is_still_probed():
+    # 删掉 p1 之后新加的硬条件会重新拿到 p1；"追问过"的记录不能被它继承（PRD 8.2：每条硬条件都要举例追问）
+    s = at("confirm", profile_with(prefs=[P("p1", "age", "<=", 30)]), probed=["p1"], awaiting=Goal(kind="readback"))
+    s, g = step(s, "年龄无所谓了", RemovePreference(id="p1"))
+    assert g.kind == "readback" and s.probed == []
+    s, g = step(s, "不过身高必须175以上", pref(None, "height_cm", ">=", 175, "hard", "身高必须175以上"))
+    assert (g.kind, g.ids) == ("confirm_items", ["p1"])
+    s, g = step(s, "对", *sig("affirm"))
+    assert (g.kind, g.ids) == ("probe_hard", ["p1"])
+
+
+def test_tradeoff_and_clarify_records_are_dropped_with_their_items():
+    prefs = [P("p1", "height_cm", ">=", 175, "soft"), P("p2", "smoking", "==", "never", "soft")]
+    s = at("confirm", profile_with(prefs=prefs, rules=[R("r1", "p1")]), tradeoffs_done=[["p1", "p2"]],
+           clarified_rules=["r1"], awaiting=Goal(kind="readback"))
+    s, g = step(s, "身高无所谓了", RemovePreference(id="p1"))
+    assert s.tradeoffs_done == [] and s.clarified_rules == [] and g.kind == "readback"
+
+
+def test_done_user_who_loses_a_required_fact_is_asked_for_it_again():
+    # 入池后必填事实变成未知（例如用户收回了说过的学历）：不能悄悄掉出池子，要像第 5 行那样问到知道或明确拒绝为止
+    s = at("done", profile_with(texts=TEXTS), texts_confirmed=True, notice_acked=True, photo_count=1,
+           ready_for_pool=True)
+    s, g = step(s, "我学历说错了，先删掉吧", RemoveFact(field="education"))
+    assert s.stage == "done" and not s.ready_for_pool
+    assert (g.kind, g.field) == ("ask_fact", "education") and "开始匹配必须" in g.content
+    assert g.content.rstrip().endswith("？")
+    s, g = step(s, "硕士", SetFact(field="education", value="master"))
+    assert g.kind == "ongoing_ack" and s.ready_for_pool
+    # 入池后明确拒绝回答必填项：解释一次（说明暂时没法匹配），之后不追着问
+    s, g = step(s, "学历我不想说了", DeclineFact(field="education"))
+    assert g.kind == "explain_decline" and "必须" in g.content and not s.ready_for_pool
+    s, g = step(s, "嗯")
+    assert g.kind == "ongoing_ack" and not s.ready_for_pool

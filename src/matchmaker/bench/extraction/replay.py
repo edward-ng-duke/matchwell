@@ -2,7 +2,8 @@
 
 把用例里的对话按顺序重放：每遇到一条用户消息，就用"到这条消息为止的对话"调用一次提取模型，再 apply_patch。
 不调用回复模型，agent 的话直接用用例里写好的。重放时没有 controller 给出的 awaiting，所以确认用宽松的规则：
-- 收到 affirm：当前所有未确认的偏好、规则设为已确认（事实不动：推断出来的事实要由模型直接给出已确认的 set_fact）；
+- 收到 affirm：当前所有未确认的偏好、规则设为已确认；上一条用户消息里新推断出的事实也设为已确认
+  （实际对话里，推断出事实后的下一轮就是确认它；更早推断的事实不动）；
 - 收到 flexible：最后新增或修改的那条硬条件降为软偏好，权重 downgraded_weight。
 重放结束后，仍未确认的偏好和规则保留在结果里（评分不看偏好的 confirmed）。任何一轮失败都不影响后面的轮次。
 """
@@ -38,15 +39,20 @@ class IntakeReplayExtractor:
         turns = [IntakeTurn(role=t.role, content=t.content) for t in transcript]
         profile = Profile(user_id="extracted")
         latest_hard: str | None = None
+        last_inferred: set[str] = set()          # 上一条用户消息新推断出的事实
         for i, turn in enumerate(turns):
             if turn.role != "user":
                 continue
+            inferred_before, last_inferred = last_inferred, set()
             try:
                 state = IntakeState(profile=profile, transcript=turns[:i + 1])
                 ops = [op for op in extractor.extract(state, as_of) if not isinstance(op, SetText)]
                 said = [t.content for t in turns[:i + 1] if t.role == "user"]
                 result = apply_patch(profile, ops, said, dictionary, as_of, self.params)
+                before = profile
                 profile = result.profile.model_copy(deep=True)
+                newly_inferred = {k for k, f in profile.facts.items()
+                                  if f.status == "known" and not f.confirmed and before.facts.get(k) != f}
                 for pid in result.changed_ids:
                     if any(p.id == pid and p.strength == "hard" for p in profile.preferences):
                         latest_hard = pid
@@ -57,6 +63,11 @@ class IntakeReplayExtractor:
                 if "affirm" in result.signals:
                     for item in [*profile.preferences, *profile.rules]:
                         item.confirmed = True
+                    for key in inferred_before:
+                        fact = profile.facts.get(key)
+                        if fact is not None and fact.status == "known":
+                            fact.confirmed = True
+                last_inferred = newly_inferred
             except Exception as e:   # noqa: BLE001 — 一轮失败不影响后面的轮次
                 logger.info("重放第 %d 条消息失败：%s: %s", i + 1, type(e).__name__, e)
         return profile

@@ -46,6 +46,7 @@
 - agent 问"你是不是养了狗？"这类推断，用户回答"对"时：输出 `affirm` 信号（见下）。
 - 用户不愿意回答某一项（"收入就不说了""这个保密"），用 `decline_fact`，不要写值。用户只是暂时说不清（"下次再说""不知道怎么算"），什么都不输出。
 - 用户要求某一项不要告诉别人（"收入别告诉对方"），用 `set_visibility`，`visibility` 为 `match_only`（只用于匹配，永远不说）；"别人问到时先问我"用 `ask_first`；"可以说"用 `sayable`。
+- `set_visibility` 也可以用于补充事实：`field` 写补充事实的话题，和"当前档案"里补充事实的话题一字不差。
 
 ## 带条件的需求写成规则
 
@@ -63,7 +64,7 @@
 
 - 用户很看重、但字段字典里没有对应字段的要求（"他不能介意我经常出差"），用 `add_custom_check`：`question` 写成一个 agent 以后要问对方的问题（"对方是否介意另一半经常出差？"），`quote` 照抄原话。不要把它硬塞进不相干的字段。
 - 能用兴趣等标签表达的，写进标签字段。
-- 关于用户本人、字典里没有字段的事实（"我每个月有一半时间在出差"），用 `add_extra_fact`，`topic` 写话题，`answer` 写用户的说法。
+- 关于用户本人、字典里没有字段的事实（"我每个月有一半时间在出差"），用 `add_extra_fact`，`topic` 写话题，`answer` 写用户的说法。用户同时说了不要告诉对方（"这个别跟对方说"），加上 `"visibility": "match_only"`（"问到先问我"用 `ask_first`）；没说就不写 `visibility`。
 - 星座、血型、属相这类没有字段的要求，不要换算成年龄或出生年份。
 
 ## 信号：结合"上一轮 agent 在问什么"判断
@@ -108,6 +109,7 @@
 - `{"kind": "remove_rule", "id": "r1"}`
 - `{"kind": "add_custom_check", "question": "对方是否介意另一半经常出差？", "quote": "他不能介意我经常出差"}`
 - `{"kind": "add_extra_fact", "topic": "出差频率", "answer": "每个月有一半时间在外地"}`
+- `{"kind": "add_extra_fact", "topic": "前任", "answer": "离过一次婚", "visibility": "ask_first"}`
 - `{"kind": "signal", "name": "affirm"}`
 
 - `{"kind": "set_text", "which": "ideal_partner", "text": "改好之后的整段文字"}`：**只在上一轮 agent 在问 `confirm_texts`（请用户确认两段文字描述）、而用户要求修改时使用**。`which` 是 `self_description`（我是什么样的人）或 `ideal_partner`（我想找什么样的人），`text` 是按用户的意思改好之后的完整一段（不超过 300 字），只改用户要求改的地方。其他时候不要输出 `set_text`。

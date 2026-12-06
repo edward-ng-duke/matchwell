@@ -127,15 +127,33 @@ def absorb(state: IntakeState, result: PatchResult, dictionary: FieldDictionary,
                      or [x.model_dump() for x in patched.rules] != [x.model_dump() for x in old.rules])
     if prefs_changed and s.stage in _AFTER_CONFIRM:
         s.stage = "confirm"                              # 总结要重念
+    _drop_stale_records(s, old, p)
     s.profile = p
     return s
+
+
+def _drop_stale_records(s: IntakeState, old: Profile, new: Profile) -> None:
+    """被删掉、或者换了字段/运算符的偏好和规则，清掉它们"追问过""澄清过""问过取舍题"的记录。
+    编号会被重新使用（删掉最大号之后新增的条目拿到同一个号），不清的话新条目会继承旧条目的记录。"""
+    now_prefs = {x.id: (x.field, x.op) for x in new.preferences}
+    stale = {x.id for x in old.preferences if now_prefs.get(x.id) != (x.field, x.op)}
+    now_rules = {r.id: (_when_key(r), r.then.target) for r in new.rules}
+    stale_rules = {r.id for r in old.rules if now_rules.get(r.id) != (_when_key(r), r.then.target)}
+    s.probed = [i for i in s.probed if i not in stale]
+    s.tradeoffs_done = [pair for pair in s.tradeoffs_done if not stale.intersection(pair)]
+    s.clarified_rules = [i for i in s.clarified_rules if i not in stale_rules]
+
+
+def _when_key(r) -> list:
+    return sorted(c.model_dump_json() for c in r.when)
 
 
 # ---------------------------------------------------------------- next_goal
 
 def _underage(profile: Profile, as_of: date) -> bool:
+    """只看已确认的出生年份：推断出来的先走第 4 行确认（PRD 7.4：推断的事实在确认之前按未知处理）。"""
     by = profile.facts.get("birth_year")
-    return by is not None and by.status == "known" and is_underage_birth_year(by.value, as_of)
+    return by is not None and by.status == "known" and by.confirmed and is_underage_birth_year(by.value, as_of)
 
 
 def _asked(s: IntakeState, field: str) -> None:
@@ -171,9 +189,7 @@ def _decide(s: IntakeState, dictionary: FieldDictionary, as_of: date, params: In
 
     if s.stage == "basics":
         # 第 5 行：未知的入池必填字段（nickname 最先，其余按字典顺序）
-        required = [k for k, fd in dictionary.fields.items() if fd.required_for_pool]
-        required.sort(key=lambda k: k != "nickname")
-        for key in required:
+        for key in _required_order(dictionary):
             if key not in p.facts:
                 _asked(s, key)
                 return Goal(kind="ask_fact", field=key)
@@ -241,8 +257,19 @@ def _decide(s: IntakeState, dictionary: FieldDictionary, as_of: date, params: In
         s.ready_for_pool = True
         return Goal(kind="done")
 
-    # 第 20 行：入池之后
+    # 第 20 行：入池之后。表里没有覆盖"入池后必填事实变成未知"（用户收回了说过的值）：
+    # 按第 5 行的做法问到知道或明确拒绝为止（明确拒绝时第 3 行已经说明过后果，不再追问），而不是悄悄掉出池子
+    for key in _required_order(dictionary):
+        if key not in p.facts:
+            return Goal(kind="ask_fact", field=key, content=required_fact_text(key, dictionary))
     return Goal(kind="ongoing_ack")
+
+
+def _required_order(dictionary: FieldDictionary) -> list[str]:
+    """入池必填字段：nickname 最先，其余按字典顺序。"""
+    required = [k for k, fd in dictionary.fields.items() if fd.required_for_pool]
+    required.sort(key=lambda k: k != "nickname")
+    return required
 
 
 def next_goal(state: IntakeState, dictionary: FieldDictionary, as_of: date, params: IntakeParams,

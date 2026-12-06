@@ -62,7 +62,7 @@ def render_profile(profile: Profile, dictionary: FieldDictionary) -> str:
         lines += [f"- {c.id}：{c.question}" for c in profile.custom_checks]
     if profile.extra_facts:
         lines.append("补充事实：")
-        lines += [f"- {e.topic}：{e.answer}" for e in profile.extra_facts]
+        lines += [f"- {e.topic}：{e.answer}，可见性 {e.visibility.value}" for e in profile.extra_facts]
     lines.append(f"新编号：本次新增的偏好依次编号为 {_next_ids('p', [p.id for p in profile.preferences])}……；"
                  f"新增的规则依次编号为 {_next_ids('r', [r.id for r in profile.rules])}……")
     return "\n".join(lines)
