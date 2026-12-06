@@ -9,7 +9,8 @@
 - hard_recall：标准答案的硬条件中，提取结果里存在内容相同且也是 hard 的比例。
 - strength_accuracy：内容相同的偏好对中，强度一致的比例。
 - rule_accuracy：标准答案的规则中被匹配到的比例。
-- no_fabrication：1 − 编造项数 ÷ 提取出的总项数。
+- no_fabrication：1 − 编造项数 ÷ 提取出的总项数。命中 must_not_extract 的项也算编造。
+- trap_hits：全部用例里命中 must_not_extract 的提取项数（整数），达标条件是等于 0。
 - 分母为 0 的指标记为 1.0。所有指标按"项"在全部用例上汇总，by_category 按类别分别汇总。
 """
 
@@ -25,13 +26,14 @@ from matchmaker.profile import Condition, Fact, Op, Preference, Profile, Rule, c
 
 THRESHOLDS = {"fact_accuracy": 0.95, "hard_recall": 0.95, "strength_accuracy": 0.90,
               "rule_accuracy": 0.85, "no_fabrication": 0.98}
-METRICS = tuple(THRESHOLDS)
+METRICS = tuple(THRESHOLDS)            # 五项比例指标；trap_hits 另算（PRD 13.1：陷阱命中数必须为 0）
+TRAP_HITS_MAX = 0
 
 
 @dataclass
 class ExtractionReport:
     extractor: str
-    metrics: dict[str, float]
+    metrics: dict[str, float]          # 五项比例指标，加上 trap_hits（整数）
     passed: dict[str, bool]
     by_category: dict[str, dict[str, float]]
     failed_cases: list[str]
@@ -124,12 +126,14 @@ class _Counts:
     rule_hit: int = 0
     items_total: int = 0
     items_fabricated: int = 0
+    trap_hits: int = 0
 
     def add(self, other: "_Counts") -> None:
         for name in self.__dataclass_fields__:
             setattr(self, name, getattr(self, name) + getattr(other, name))
 
     def metrics(self) -> dict[str, float]:
+        """五项比例指标和 trap_hits（整数）。"""
         def ratio(num: int, den: int) -> float:
             return 1.0 if den == 0 else num / den
         return {
@@ -138,6 +142,7 @@ class _Counts:
             "strength_accuracy": ratio(self.pair_same, self.pair_total),
             "rule_accuracy": ratio(self.rule_hit, self.rule_total),
             "no_fabrication": 1.0 - ratio(self.items_fabricated, self.items_total) if self.items_total else 1.0,
+            "trap_hits": self.trap_hits,
         }
 
 
@@ -193,7 +198,9 @@ def score_case(case: Case, extracted: Profile | None, dictionary: FieldDictionar
     for key in _scored_fact_keys(extracted.facts, case, dictionary):
         n.items_total += 1
         g = gold.facts.get(key)
-        if g is None or fact_content(g) != fact_content(extracted.facts[key]) or _trapped(case, "fact", {key}):
+        trapped = _trapped(case, "fact", {key})
+        n.trap_hits += trapped
+        if g is None or fact_content(g) != fact_content(extracted.facts[key]) or trapped:
             n.items_fabricated += 1
 
     # 偏好
@@ -206,7 +213,9 @@ def score_case(case: Case, extracted: Profile | None, dictionary: FieldDictionar
     paired = set(pairs.values())
     for ei, e in enumerate(extracted.preferences):
         n.items_total += 1
-        if ei not in paired or _trapped(case, "preference", {e.field}):
+        trapped = _trapped(case, "preference", {e.field})
+        n.trap_hits += trapped
+        if ei not in paired or trapped:
             n.items_fabricated += 1
 
     # 规则
@@ -226,7 +235,9 @@ def score_case(case: Case, extracted: Profile | None, dictionary: FieldDictionar
         target = ext_prefs.get(r.then.target)
         if target is not None:
             fields.add(target.field)
-        if ei not in matched_ext or _trapped(case, "rule", fields):
+        trapped = _trapped(case, "rule", fields)
+        n.trap_hits += trapped
+        if ei not in matched_ext or trapped:
             n.items_fabricated += 1
     return n
 
@@ -249,7 +260,7 @@ def score(cases: list[Case], extracted: dict[str, Profile | None],
     return ExtractionReport(
         extractor=extractor,
         metrics=metrics,
-        passed={k: metrics[k] >= THRESHOLDS[k] for k in METRICS},
+        passed={**{k: metrics[k] >= THRESHOLDS[k] for k in METRICS}, "trap_hits": metrics["trap_hits"] <= TRAP_HITS_MAX},
         by_category={cat: c.metrics() for cat, c in sorted(by_cat.items())},
         failed_cases=failed,
     )

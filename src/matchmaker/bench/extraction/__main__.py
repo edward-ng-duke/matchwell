@@ -11,6 +11,7 @@ from pathlib import Path
 from matchmaker.bench.extraction import (
     METRICS,
     THRESHOLDS,
+    TRAP_HITS_MAX,
     BaselineLLMExtractor,
     EmptyExtractor,
     ExtractionReport,
@@ -27,6 +28,7 @@ METRIC_NAMES = {
     "strength_accuracy": "硬软分类准确率",
     "rule_accuracy": "条件规则准确率",
     "no_fabrication": "无编造率",
+    "trap_hits": "陷阱命中数",
 }
 CATEGORY_NAMES = {
     "explicit": "明确需求", "fuzzy": "模糊需求", "conditional": "条件需求", "soft_hard": "看似硬实际可商量",
@@ -48,9 +50,14 @@ def format_report(report: ExtractionReport, n_cases: int) -> str:
         verdict = "达标" if report.passed[key] else "未达标"
         lines.append(_pad(METRIC_NAMES[key], 18) + _pad(f"{report.metrics[key]:.2f}", 8)
                      + _pad(f"≥{THRESHOLDS[key]:.2f}", 8) + verdict)
-    lines += ["", "按类别：", _pad("类别", 20) + "".join(_pad(METRIC_NAMES[k][:4], 10) for k in METRICS)]
+    verdict = "达标" if report.passed["trap_hits"] else "未达标"
+    lines.append(_pad(METRIC_NAMES["trap_hits"], 18) + _pad(str(report.metrics["trap_hits"]), 8)
+                 + _pad(f"={TRAP_HITS_MAX}", 8) + verdict)
+    lines += ["", "按类别：", _pad("类别", 20) + "".join(_pad(METRIC_NAMES[k][:4], 10) for k in METRICS)
+              + _pad("陷阱命中", 10)]
     for cat, metrics in report.by_category.items():
-        lines.append(_pad(CATEGORY_NAMES.get(cat, cat), 20) + "".join(_pad(f"{metrics[k]:.2f}", 10) for k in METRICS))
+        lines.append(_pad(CATEGORY_NAMES.get(cat, cat), 20) + "".join(_pad(f"{metrics[k]:.2f}", 10) for k in METRICS)
+                     + _pad(str(metrics["trap_hits"]), 10))
     if report.failed_cases:
         lines += ["", "提取失败的用例：" + "、".join(report.failed_cases)]
     return "\n".join(lines)

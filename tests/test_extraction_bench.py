@@ -87,6 +87,11 @@ class FixedExtractor:
         return p
 
 
+def perfect(r) -> bool:
+    """五项比例指标都是 1.0，陷阱命中数为 0。"""
+    return all(r.metrics[k] == 1.0 for k in THRESHOLDS) and r.metrics["trap_hits"] == 0
+
+
 def run_with(mutate, cases=None):
     cases = cases or [case()]
     return run(cases, FixedExtractor(mutate).bind(cases), D)
@@ -100,7 +105,8 @@ def test_categories_and_thresholds_match_prd():
 
 def test_gold_echo_scores_perfect():
     cases = [case()]; r = run(cases, GoldEchoExtractor(cases), D)
-    assert all(v == 1.0 for v in r.metrics.values()) and all(r.passed.values())
+    assert perfect(r) and all(r.passed.values())
+    assert set(r.metrics) == {*THRESHOLDS, "trap_hits"} and set(r.passed) == set(r.metrics)
     assert r.failed_cases == [] and r.by_category["explicit"] == r.metrics
 
 
@@ -146,7 +152,7 @@ def test_value_comparison_is_numeric_and_lists_are_sets():
         {"id": "p3", "field": "district", "op": "in", "value": ["xuhui", "jingan"], "strength": "hard",
          "quote": "x", "confirmed": True}]}
     r = run_with(mutate, [case(gold=extra)])
-    assert all(v == 1.0 for v in r.metrics.values())
+    assert perfect(r)
 
 
 @pytest.mark.parametrize("bad_value", [[35, 28], [28, 35, 35]])
@@ -234,7 +240,7 @@ def test_rule_when_and_replace_compare_by_meaning():
                            p.rules[0].when[1].model_copy(update={"op": ">=", "value": "master"})]
         p.rules[0].then.value = ["occasionally"]
     r = run([c], FixedExtractor(mutate_same).bind([c]), D)
-    assert all(v == 1.0 for v in r.metrics.values())
+    assert perfect(r)
 
 
 def test_string_number_does_not_equal_number():
@@ -269,19 +275,46 @@ def test_must_not_extract_trap_counts():
     r = run_with(mutate, [trap_case])
     assert r.metrics["no_fabrication"] == pytest.approx(5 / 7)     # 每项只算一次
     assert r.metrics["fact_accuracy"] == 1.0 and r.metrics["hard_recall"] == 1.0
+    assert r.metrics["trap_hits"] == 2 and r.passed["trap_hits"] is False
+    assert r.by_category["explicit"]["trap_hits"] == 2
+
+
+def test_trap_hits_only_count_trapped_items():
+    trap_case = case(must_not_extract=[{"kind": "preference", "field": "weight_kg"}])
+
+    def mutate(p):                                 # 编造了一条不在陷阱里的偏好：算编造，不算陷阱命中
+        p.preferences.append(Preference(id="p9", field="smoking", op="==", value="never",
+                                        strength="hard", confirmed=True))
+    r = run_with(mutate, [trap_case])
+    assert r.metrics["trap_hits"] == 0 and r.passed["trap_hits"] and r.metrics["no_fabrication"] < 1.0
+
+
+def test_trap_hits_sum_over_cases_and_items():
+    a = case(id="a", must_not_extract=[{"kind": "fact", "field": "income_wan"}])
+    b = case(id="b", category="fuzzy", must_not_extract=[{"kind": "preference", "field": "weight_kg"}])
+
+    def mutate(p):
+        p.facts["income_wan"] = Fact(value=30)
+        p.preferences.append(Preference(id="p8", field="weight_kg", op="<=", value=60,
+                                        strength="soft", weight=2, confirmed=True))
+        p.preferences.append(Preference(id="p9", field="weight_kg", op="<=", value=70,
+                                        strength="hard", confirmed=True))
+    r = run([a, b], FixedExtractor(mutate).bind([a, b]), D)
+    assert r.metrics["trap_hits"] == 3
+    assert r.by_category["explicit"]["trap_hits"] == 1 and r.by_category["fuzzy"]["trap_hits"] == 2
 
 
 def test_trap_overrides_gold_match():
     # 用例自相矛盾时（标准答案里有、又不许提取），按编造算；正式用例由 GoldEcho 测试保证不出现这种情况
     trap_case = case(must_not_extract=[{"kind": "rule", "field": "assets_wan"}])
     r = run(([trap_case]), GoldEchoExtractor([trap_case]), D)
-    assert r.metrics["no_fabrication"] == pytest.approx(4 / 5)
+    assert r.metrics["no_fabrication"] == pytest.approx(4 / 5) and r.metrics["trap_hits"] == 1
 
 
 def test_rule_trap_matches_target_field():
     trap_case = case(must_not_extract=[{"kind": "rule", "field": "age"}])
     r = run(([trap_case]), GoldEchoExtractor([trap_case]), D)
-    assert r.metrics["no_fabrication"] == pytest.approx(4 / 5)
+    assert r.metrics["no_fabrication"] == pytest.approx(4 / 5) and r.metrics["trap_hits"] == 1
 
 
 def test_unscored_and_text_facts_ignored():
@@ -289,7 +322,7 @@ def test_unscored_and_text_facts_ignored():
         p.facts["nickname"] = Fact(value="小林")          # 不计分
         p.facts["occupation"] = Fact(value="医生")        # text 类型
     r = run_with(mutate)
-    assert all(v == 1.0 for v in r.metrics.values())
+    assert perfect(r)
     gold_with_text = {**GOLD, "facts": {**GOLD["facts"], "nickname": {"value": "小林"},
                                         "occupation": {"value": "医生"}}}
     r = run([case(gold=gold_with_text)], EmptyExtractor(), D)
@@ -330,7 +363,7 @@ def test_rule_match_ignores_ids_and_when_order():
         p.preferences[0].id = "a"; p.rules[0].then.target = "a"; p.rules[0].id = "x"
         p.rules[0].when.reverse()
     r = run([c], FixedExtractor(mutate).bind([c]), D)
-    assert all(v == 1.0 for v in r.metrics.values())
+    assert perfect(r)
 
 
 def test_empty_denominators_score_one():
@@ -339,7 +372,7 @@ def test_empty_denominators_score_one():
     assert r.metrics["rule_accuracy"] == 1.0
     nothing = case(gold={"user_id": "gold"})
     r = run([nothing], EmptyExtractor(), D)
-    assert all(v == 1.0 for v in r.metrics.values())
+    assert perfect(r)
 
 
 def test_metrics_aggregate_by_item_and_by_category():
@@ -450,6 +483,18 @@ def test_cli_enforce_exit_code(tmp_path, capsys):
     printed = capsys.readouterr().out
     assert "达标" in printed and "未达标" not in printed and "1.00" in printed
     assert cli_main(["--extractor", "empty", "--cases", str(cases_dir), "--out", str(out)]) == 0
+
+
+def test_cli_reports_trap_hits_and_enforces_them(tmp_path, capsys, monkeypatch):
+    cases_dir = tmp_path / "cases"; cases_dir.mkdir()
+    _write_case(cases_dir / "explicit-001.yaml", must_not_extract=[{"kind": "rule", "field": "assets_wan"}])
+    out = tmp_path / "o.json"
+    # 用例自相矛盾（标准答案里的规则命中陷阱），gold 回显会命中 1 次
+    monkeypatch.setattr("matchmaker.bench.extraction.cases.check_case", lambda case, d: [])
+    code = cli_main(["--extractor", "gold", "--cases", str(cases_dir), "--out", str(out), "--enforce"])
+    printed = capsys.readouterr().out
+    assert code == 1 and "陷阱命中数" in printed
+    assert json.loads(out.read_text(encoding="utf-8"))["metrics"]["trap_hits"] == 1
 
 
 def test_cli_baseline_needs_model(tmp_path, capsys):

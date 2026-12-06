@@ -1,7 +1,7 @@
 from collections import Counter
 from pathlib import Path
 
-from matchmaker.bench.extraction import GoldEchoExtractor, load_cases, run
+from matchmaker.bench.extraction import THRESHOLDS, GoldEchoExtractor, load_cases, run
 from matchmaker.dictionary import load_dictionary
 from matchmaker.paths import REPO_ROOT
 
@@ -60,4 +60,5 @@ def test_conditional_cases_have_rules():
 
 
 def test_gold_echo_is_perfect_on_real_cases():
-    assert all(v == 1.0 for v in run(CASES, GoldEchoExtractor(CASES), D).metrics.values())
+    r = run(CASES, GoldEchoExtractor(CASES), D)
+    assert all(r.metrics[k] == 1.0 for k in THRESHOLDS) and r.metrics["trap_hits"] == 0 and all(r.passed.values())
