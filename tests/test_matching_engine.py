@@ -182,7 +182,8 @@ def test_deterministic_and_order_independent():
     pool = list(_pool("launch")); e = MatchEngine(D, Params(), vectors=_fake_vectors())
     first = e.assign_candidates(pool, AS_OF)
     assert first and all(isinstance(c, MatchCandidate) and c.ranking is not None for c in first)
-    assert first == e.assign_candidates(list(reversed(pool)), AS_OF)
+    # 同一个引擎再调用会命中缓存，测不出计算是否与顺序有关，所以用新引擎跑倒序的池子
+    assert first == MatchEngine(D, Params(), vectors=_fake_vectors()).assign_candidates(list(reversed(pool)), AS_OF)
     assert first == MatchEngine(D, Params(), vectors=_fake_vectors()).assign_candidates(pool, AS_OF)
     cands = e.candidates(pool, AS_OF)
     assert [(c.a_id, c.b_id) for c in cands] == sorted((c.a_id, c.b_id) for c in cands)
