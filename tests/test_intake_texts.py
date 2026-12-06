@@ -153,3 +153,12 @@ def test_required_fact_text_ends_with_the_question_and_fallback_does_not_repeat_
     text = required_fact_text("education", D)
     assert "开始匹配必须" in text and text.endswith(ask_fact_question("education", D))
     assert fallback_text(Goal(kind="ask_fact", field="education", content=text), D) == text
+
+
+def test_visibility_notice_explains_which_of_the_two_texts_the_other_side_sees():
+    # 负责人决定 I：「我是什么样的人」给对方看；「我想找什么样的人」只用于匹配
+    text = visibility_notice_text(Profile(user_id="u1"), D)
+    line = next(x for x in text.splitlines() if "我想找什么样的人" in x)
+    assert "只用来匹配" in line and "不会给对方看" in line
+    line = next(x for x in text.splitlines() if "我是什么样的人" in x)
+    assert "会给对方看" in line and "不会给对方看" not in line

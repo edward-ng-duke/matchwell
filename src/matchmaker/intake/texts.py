@@ -247,6 +247,8 @@ def visibility_notice_text(profile: Profile, dictionary: FieldDictionary) -> str
         parts.append(f"{heading}：\n" + ("\n".join(lines) if lines else "- （暂无）"))
     parts.append("你对另一半的要求和择偶条件，永远只用来匹配，不会给对方看，也不会被转述。"
                  "照片只在你们双方都有意向之后才会给对方看。")
+    parts.append("两段文字介绍里，「我是什么样的人」会给对方看；\n"
+                 "「我想找什么样的人」只用来匹配，不会给对方看。")
     parts.append("以上任何一项都可以随时改，比如想把某一项改成不告诉别人，直接跟我说就行。这样可以吗？")
     return "\n\n".join(parts)
 
