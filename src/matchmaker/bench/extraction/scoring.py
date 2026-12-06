@@ -1,6 +1,6 @@
 """提取结果与标准答案比对（PRD 13.1）。
 
-- 内容相同：偏好看 (field, op, value)，列表按集合比较，数字按数值比较；规则看 when 的条件集合、
+- 内容相同：偏好看 (field, op, value)，列表按集合比较（between 的 [低, 高] 除外，按顺序比较），数字按数值比较；规则看 when 的条件集合、
   action、value，以及目标偏好的内容相同。
 - fact_accuracy：标准答案里计分的事实中，提取结果的状态、值、是否已确认都相同的比例。
   text 类型字段和 unscored_facts 不计分。
@@ -52,13 +52,21 @@ def norm(v: Any) -> Any:
     return ("other", repr(v))
 
 
+def norm_for_op(op: Op | str, v: Any) -> Any:
+    """按运算符规整条件的值：between 的值是有序的 [低, 高]，不能按集合比较（写反的上下界不算相同）。"""
+    if Op(op) is Op.BETWEEN and isinstance(v, (list, tuple)):
+        return ("seq", tuple(norm(x) for x in v))
+    return norm(v)
+
+
 def condition_key(c: Condition) -> tuple:
-    return (c.field, Op(c.op).value, norm(c.value))
+    return (c.field, Op(c.op).value, norm_for_op(c.op, c.value))
 
 
 def rule_key(rule: Rule, prefs_by_id: dict[str, Preference]) -> tuple:
     target = prefs_by_id.get(rule.then.target)
-    return (frozenset(condition_key(c) for c in rule.when), rule.then.action, norm(rule.then.value),
+    new_value = norm_for_op(target.op, rule.then.value) if target is not None else norm(rule.then.value)
+    return (frozenset(condition_key(c) for c in rule.when), rule.then.action, new_value,
             condition_key(target) if target is not None else None)
 
 

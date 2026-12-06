@@ -149,6 +149,27 @@ def test_value_comparison_is_numeric_and_lists_are_sets():
     assert all(v == 1.0 for v in r.metrics.values())
 
 
+@pytest.mark.parametrize("bad_value", [[35, 28], [28, 35, 35]])
+def test_between_bounds_are_ordered_not_a_set(bad_value):
+    # between 的值是有序的 [低, 高]，不是集合：上下界写反（计划 Review Focus 2 列出的常见模型错误）
+    # 或多出一个元素都是不合法的条件，在匹配里会被判为 UNKNOWN 而失去过滤作用，不能算提取正确
+    gold = {**GOLD, "preferences": [{**GOLD["preferences"][0], "op": "between", "value": [28, 35]},
+                                    GOLD["preferences"][1]]}
+    c = case(gold=gold)
+    r = run([c], FixedExtractor(lambda p: setattr(p.preferences[0], "value", bad_value)).bind([c]), D)
+    assert r.metrics["hard_recall"] == 0.0 and r.metrics["no_fabrication"] < 1.0
+
+
+def test_rule_replacing_a_between_needs_ordered_bounds():
+    gold = {**GOLD,
+            "preferences": [{**GOLD["preferences"][0], "op": "between", "value": [28, 30]}, GOLD["preferences"][1]],
+            "rules": [{**GOLD["rules"][0], "then": {"target": "p1", "action": "replace", "value": [28, 45]}}]}
+    c = case(gold=gold)
+    assert run([c], GoldEchoExtractor([c]), D).metrics["rule_accuracy"] == 1.0
+    r = run([c], FixedExtractor(lambda p: setattr(p.rules[0].then, "value", [45, 28])).bind([c]), D)
+    assert r.metrics["rule_accuracy"] == 0.0
+
+
 def test_string_number_does_not_equal_number():
     def mutate(p):
         p.preferences[0].value = "30"
