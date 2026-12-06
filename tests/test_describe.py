@@ -30,3 +30,8 @@ def test_describe_rule():
     assert describe_rule(waive, target, D).endswith("那么「年龄不超过 30」不再要求")
     down = rule.model_copy(update={"then": rule.then.model_copy(update={"action": "downgrade", "value": None})})
     assert describe_rule(down, target, D).endswith("那么「年龄不超过 30」从硬条件降为加分项")
+
+
+def test_describe_ordered_enum_upper_bound_reads_naturally():
+    assert describe_condition(c("smoking", "<=", "occasionally"), D) == "吸烟最多为偶尔吸"
+    assert describe_condition(c("drinking", "<=", "socially"), D) == "饮酒最多为社交场合喝"

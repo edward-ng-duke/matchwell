@@ -28,7 +28,7 @@ def describe_condition(cond: Condition, dictionary: FieldDictionary) -> str:
     is_enum = fd.type is not FieldType.NUMBER
     sep = "是" if is_enum else " "
     if op is Op.LE:
-        return f"{label}不超过{sep}{show(cond.value)}"
+        return f"{label}最多为{show(cond.value)}" if is_enum else f"{label}不超过 {show(cond.value)}"
     if op is Op.GE:
         return f"{label}至少{sep}{show(cond.value)}"
     if op is Op.EQ:

@@ -1,0 +1,282 @@
+import csv
+import json
+import math
+from collections import Counter
+from datetime import date
+from functools import lru_cache
+
+import pytest
+
+from matchmaker.bench.matching import (
+    HardFilterOnlyMatcher,
+    LabelError,
+    ScoredPair,
+    concentration,
+    coverage,
+    eligible,
+    export_label_sheet,
+    gini,
+    hard_violations,
+    load_labels,
+    ndcg_at_5,
+    precision_at_3,
+    run,
+)
+from matchmaker.bench.matching.__main__ import main as cli_main
+from matchmaker.dictionary import load_dictionary
+from matchmaker.evaluate import hard_filter
+from matchmaker.params import Params
+from matchmaker.synth import generate_pool, save_pool
+from tests.factories import make_profile
+
+D = load_dictionary()
+AS_OF = date(2026, 12, 6)
+
+
+def pair(x, y, score):
+    a, b = sorted((x, y))
+    return ScoredPair(a, b, score, score, score)
+
+
+@lru_cache(maxsize=None)
+def _pool(n, seed):
+    return tuple(generate_pool(n, seed, D, AS_OF))
+
+
+def in_pool(user_id, **kw):
+    return make_profile(user_id, status="in_pool", **kw)
+
+
+ALL_FEMALE_POOL = [in_pool("f1"), in_pool("f2"), in_pool("f3")]
+NOBODY_PASSES_POOL = [
+    in_pool("f1", preferences=[{"id": "p1", "field": "height_cm", "op": ">=", "value": 190, "strength": "hard"}]),
+    in_pool("m1", facts={"gender": "male", "height_cm": 178}),
+]
+
+
+# ---------------------------------------------------------------- 指标
+
+def test_gini():
+    assert gini([1, 1, 1, 1]) == 0.0 and gini([]) == 0.0 and gini([0, 0]) == 0.0
+    assert gini([0, 0, 0, 4]) == pytest.approx(0.75)
+    assert gini([1, 3]) == pytest.approx(0.25)
+
+
+def test_precision_and_ndcg():
+    labels = {"f1": {"c1": 2, "c2": 0, "c3": 2, "c4": 1}}
+    scored = [pair("f1", "c1", 0.9), pair("f1", "c2", 0.8), pair("f1", "c3", 0.7), pair("f1", "c4", 0.6)]
+    assert precision_at_3(scored, labels) == pytest.approx(2 / 3)
+    assert ndcg_at_5(scored, labels) == pytest.approx(0.9143, abs=1e-3)
+
+
+def test_perfect_ranking_and_missing_candidates():
+    labels = {"f1": {"c1": 2, "c2": 1, "c3": 0}}
+    perfect = [pair("f1", "c1", 0.9), pair("f1", "c2", 0.5)]          # c3 没出现在 scored 里，分数记为 0
+    assert ndcg_at_5(perfect, labels) == pytest.approx(1.0)
+    assert precision_at_3(perfect, labels) == pytest.approx(1 / 3)
+    # 都没打分时按 id 升序：c1(2), c2(1), c3(0) 恰好是理想顺序
+    assert ndcg_at_5([], labels) == pytest.approx(1.0)
+
+
+def test_ties_are_broken_by_candidate_id():
+    labels = {"f1": {"c2": 2, "c1": 0, "c3": 0, "c4": 0}}
+    scored = [pair("f1", c, 0.5) for c in ("c1", "c2", "c3", "c4")]
+    assert precision_at_3(scored, labels) == pytest.approx(1 / 3)
+    dcg = 3 / math.log2(3)
+    assert ndcg_at_5(scored, labels) == pytest.approx(dcg / 3)
+
+
+def test_metrics_average_over_focus_users_and_pairs_work_in_either_order():
+    labels = {"f1": {"c1": 2}, "m9": {"a1": 0, "a2": 2}}
+    scored = [pair("f1", "c1", 0.9), pair("a1", "m9", 0.8), pair("a2", "m9", 0.1)]
+    assert precision_at_3(scored, labels) == pytest.approx((1.0 + 0.5) / 2)
+
+
+def test_unlabeled_metrics_are_none():
+    assert precision_at_3([], {}) is None and ndcg_at_5([], {}) is None
+
+
+def test_all_zero_labels_do_not_divide_by_zero():
+    labels = {"f1": {"c1": 0, "c2": 0}}
+    assert precision_at_3([], labels) == 0.0
+    assert ndcg_at_5([], labels) is None
+
+
+def test_coverage_and_concentration():
+    pool = [in_pool("f1"), in_pool("f2"), in_pool("m1", facts={"gender": "male"}),
+            in_pool("m2", facts={"gender": "male"})]
+    assigned = [pair("f1", "m1", 1.0), pair("f2", "m1", 1.0)]
+    assert coverage(assigned, pool) == pytest.approx(3 / 4)
+    assert concentration(assigned, pool) == pytest.approx(gini([1, 1, 2, 0]))
+    assert coverage([], []) == 0.0 and concentration([], []) == 0.0
+
+
+# ---------------------------------------------------------------- 基线匹配器
+
+def test_eligible_excludes_same_gender_and_paused():
+    w, m = in_pool("w"), in_pool("m", facts={"gender": "male"})
+    assert eligible(w, m) and eligible(m, w)
+    assert not eligible(w, in_pool("w2"))
+    assert not eligible(w, m.model_copy(update={"status": "paused"}))
+    assert not eligible(make_profile("w3"), m)                      # onboarding 不在池子里
+    unknown_gender = in_pool("x"); del unknown_gender.facts["gender"]
+    assert not eligible(unknown_gender, m)
+
+
+def test_baseline_has_no_hard_violations_and_respects_capacity():
+    pool = list(_pool(200, 3)); m = HardFilterOnlyMatcher(D, Params())
+    assigned = m.assign(pool, AS_OF)
+    assert hard_violations(assigned, pool, D, AS_OF) == 0
+    assert max(Counter(i for p in assigned for i in (p.a_id, p.b_id)).values()) <= 3
+    assert m.assign(pool, AS_OF) == assigned                      # 可重复
+
+
+def test_baseline_scored_pairs_are_exactly_the_passing_eligible_pairs():
+    pool = list(_pool(60, 11)); m = HardFilterOnlyMatcher(D, Params())
+    scored = m.score_pairs(pool, AS_OF)
+    expected = {tuple(sorted((a.user_id, b.user_id))) for i, a in enumerate(pool) for b in pool[i + 1:]
+                if eligible(a, b) and hard_filter(a, b, D, AS_OF).passed}
+    assert {(p.a_id, p.b_id) for p in scored} == expected
+    assert all(p.a_id < p.b_id and p.mutual == p.a_to_b == p.b_to_a == 1.0 for p in scored)
+
+
+def test_capacity_comes_from_params():
+    pool = list(_pool(60, 11))
+    assigned = HardFilterOnlyMatcher(D, Params(max_active_matches=1)).assign(pool, AS_OF)
+    assert max(Counter(i for p in assigned for i in (p.a_id, p.b_id)).values()) == 1
+
+
+def test_assign_order_is_by_score_then_ids():
+    class Scored(HardFilterOnlyMatcher):
+        def score_pairs(self, pool, as_of):
+            return [pair("a", "x", 0.5), pair("b", "x", 0.9), pair("a", "y", 0.9), pair("b", "y", 0.1)]
+    assigned = Scored(D, Params(max_active_matches=1)).assign([], AS_OF)
+    assert [(p.a_id, p.b_id) for p in assigned] == [("a", "y"), ("b", "x")]
+
+
+def test_hard_violations_detects_a_bad_pair():
+    w = in_pool("w", preferences=[{"id": "p1", "field": "height_cm", "op": ">=", "value": 180, "strength": "hard"}])
+    m = in_pool("m", facts={"gender": "male", "height_cm": 170})
+    ok = in_pool("m2", facts={"gender": "male", "height_cm": 185})
+    assert hard_violations([pair("w", "m", 1.0), pair("w", "m2", 1.0)], [w, m, ok], D, AS_OF) == 1
+
+
+@pytest.mark.parametrize("pool", [[], ALL_FEMALE_POOL, NOBODY_PASSES_POOL])
+def test_degenerate_pools(pool):
+    r = run(pool, HardFilterOnlyMatcher(D, Params()), {}, D, AS_OF)
+    assert r.metrics["coverage"] == 0.0 and r.metrics["concentration"] == 0.0 and r.metrics["hard_violations"] == 0
+    assert r.metrics["precision_at_3"] is None and r.metrics["ndcg_at_5"] is None and r.labeled_pairs == 0
+
+
+def test_run_reports_labels():
+    pool = list(_pool(60, 11)); matcher = HardFilterOnlyMatcher(D, Params())
+    scored = matcher.score_pairs(pool, AS_OF)
+    f = scored[0].a_id
+    labels = {f: {scored[0].b_id: 2}}
+    r = run(pool, matcher, labels, D, AS_OF)
+    assert r.labeled_pairs == 1 and r.metrics["precision_at_3"] == 1.0 and r.metrics["ndcg_at_5"] == 1.0
+    assert r.matcher == "hard_filter_only"
+
+
+# ---------------------------------------------------------------- 标注表
+
+def test_label_sheet(tmp_path):
+    pool = list(_pool(200, 3))
+    csv_path, cards_path = tmp_path / "label_sheet.csv", tmp_path / "label_cards.md"
+    export_label_sheet(pool, D, AS_OF, n_focus=10, per_focus=20, seed=1, csv_path=csv_path, cards_path=cards_path)
+    with open(csv_path, encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    assert list(rows[0]) == ["focus_id", "candidate_id", "label"]
+    assert len({r["focus_id"] for r in rows}) == 10 and all(r["label"] == "" for r in rows)
+    assert max(Counter(r["focus_id"] for r in rows).values()) <= 20
+    by_id = {p.user_id: p for p in pool}
+    focus_genders = Counter(by_id[f].facts["gender"].value for f in {r["focus_id"] for r in rows})
+    assert focus_genders == {"male": 5, "female": 5}
+    # 每一行的两个人都双向通过 hard_filter，且是一男一女
+    for r in rows:
+        a, b = by_id[r["focus_id"]], by_id[r["candidate_id"]]
+        assert eligible(a, b) and hard_filter(a, b, D, AS_OF).passed
+    assert len({(r["focus_id"], r["candidate_id"]) for r in rows}) == len(rows)
+    # 相同参数导出两次，文件内容相同
+    first = (csv_path.read_bytes(), cards_path.read_bytes())
+    export_label_sheet(pool, D, AS_OF, n_focus=10, per_focus=20, seed=1, csv_path=csv_path, cards_path=cards_path)
+    assert (csv_path.read_bytes(), cards_path.read_bytes()) == first
+    assert load_labels(csv_path, pool) == {}                      # 全空 → 没有标注
+    cards = cards_path.read_text(encoding="utf-8")
+    assert "2 = 适合" in cards and "如果我是红娘" in cards
+    assert "身高（厘米）" in cards and "我是什么样的人" in cards
+    assert cards.count("## 重点用户") == 10
+
+
+def test_label_sheet_different_seed_differs(tmp_path):
+    pool = list(_pool(200, 3))
+    outs = []
+    for seed in (1, 2):
+        p = tmp_path / f"s{seed}.csv"
+        export_label_sheet(pool, D, AS_OF, n_focus=10, per_focus=20, seed=seed, csv_path=p,
+                           cards_path=tmp_path / f"s{seed}.md")
+        outs.append(p.read_text(encoding="utf-8"))
+    assert outs[0] != outs[1]
+
+
+def _write_labels(path, rows):
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["focus_id", "candidate_id", "label"])
+        w.writerows(rows)
+
+
+def test_load_labels_reads_filled_rows(tmp_path):
+    pool = list(_pool(60, 11))
+    a, b, c = (p.user_id for p in pool[:3])
+    path = tmp_path / "l.csv"
+    _write_labels(path, [(a, b, "2"), (a, c, ""), (b, c, " 0 ")])
+    assert load_labels(path, pool) == {a: {b: 2}, b: {c: 0}}
+
+
+@pytest.mark.parametrize("row", [("s0001", "s0002", "3"), ("s0001", "nobody", "1"), ("nobody", "s0002", "1"),
+                                 ("s0001", "s0002", "适合")])
+def test_load_labels_validates(tmp_path, row):
+    pool = list(_pool(60, 11))
+    path = tmp_path / "l.csv"
+    _write_labels(path, [row])
+    with pytest.raises(LabelError):
+        load_labels(path, pool)
+
+
+def test_load_labels_rejects_wrong_header(tmp_path):
+    path = tmp_path / "l.csv"
+    path.write_text("a,b\n1,2\n", encoding="utf-8")
+    with pytest.raises(LabelError):
+        load_labels(path, list(_pool(60, 11)))
+
+
+# ---------------------------------------------------------------- 命令行
+
+def test_cli_export_and_run(tmp_path, capsys):
+    pool_path = tmp_path / "pool.json"
+    save_pool(list(_pool(60, 11)), pool_path)
+    args = ["--export-labels", "--pool", str(pool_path), "--as-of", "2026-12-06", "--seed", "5",
+            "--n-focus", "4", "--per-focus", "5"]
+    assert cli_main(args) == 0
+    sheet = tmp_path / "label_sheet.csv"
+    assert sheet.exists() and (tmp_path / "label_cards.md").exists()
+    out = tmp_path / "reports" / "matching.json"
+    assert cli_main(["--matcher", "baseline", "--pool", str(pool_path), "--labels", str(sheet),
+                     "--as-of", "2026-12-06", "--out", str(out)]) == 0
+    printed = capsys.readouterr().out
+    assert "未标注" in printed and "硬条件违反数" in printed
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["metrics"]["hard_violations"] == 0 and report["metrics"]["precision_at_3"] is None
+    # 填了一个标注之后，再导出会拒绝覆盖
+    with open(sheet, encoding="utf-8", newline="") as fh:
+        rows = list(csv.reader(fh))
+    rows[1][2] = "2"
+    with open(sheet, "w", encoding="utf-8", newline="") as fh:
+        csv.writer(fh).writerows(rows)
+    before = sheet.read_bytes()
+    assert cli_main(args) == 1
+    assert sheet.read_bytes() == before
+    assert cli_main(["--matcher", "baseline", "--pool", str(pool_path), "--labels", str(sheet),
+                     "--as-of", "2026-12-06", "--out", str(out)]) == 0
+    assert json.loads(out.read_text(encoding="utf-8"))["labeled_pairs"] == 1
