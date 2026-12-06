@@ -613,3 +613,13 @@ def test_user_found_underage_after_pool_entry_is_no_longer_ready_for_pool():
     s, g = step(s, "其实我是2010年的", SetFact(field="birth_year", value=2010))
     assert g.kind == "underage" and s.stage == "blocked"
     assert not s.ready_for_pool
+
+
+def test_tradeoff_with_both_choices_in_one_message_is_not_applied():
+    # 和 affirm/deny、flexible/firm 一样：同一句话里既选 A 又选 B，不能按信号的先后随便采用一个
+    prefs = [P("p1", "height_cm", ">=", 175, "soft", weight=3), P("p2", "smoking", "==", "never", "soft", weight=3)]
+    s, g = next_goal(at("confirm", profile_with(prefs=prefs)), D, AS_OF, PARAMS)
+    for order in (("choose_a", "choose_b"), ("choose_b", "choose_a")):
+        s2, g2 = step(s, "A吧，不对B，算了都行", *sig(*order))
+        assert [x.weight for x in s2.profile.preferences] == [3, 3]
+        assert g2.kind == "tradeoff" and s2.tradeoffs_done == []

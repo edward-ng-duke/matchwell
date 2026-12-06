@@ -94,7 +94,8 @@ def absorb(state: IntakeState, result: PatchResult, dictionary: FieldDictionary,
         if "no_limit" in signals or ids[0] in changed:
             s.clarified_rules.append(ids[0])
     elif kind == "tradeoff" and len(ids) == 2:
-        choice = next((x for x in signals if x in ("choose_a", "choose_b", "unsure")), None)
+        choices = {x for x in signals if x in ("choose_a", "choose_b", "unsure")}
+        choice = choices.pop() if len(choices) == 1 else None      # 互相矛盾的回答都不采用，再问一次
         if choice is not None:
             p = apply_tradeoff(p, ids, {"choose_a": "a", "choose_b": "b", "unsure": "unsure"}[choice])
             s.tradeoffs_done.append(ids)
