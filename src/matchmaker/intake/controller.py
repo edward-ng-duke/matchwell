@@ -1,0 +1,254 @@
+"""流程控制（PRD 8.2、8.3、8.6）：解释信号（absorb），决定下一步做什么（next_goal）。
+
+两个函数都是纯函数：不修改传入的状态，不调用模型。规则见计划 Task 3 的两张表，
+本文件里的注释"absorb 表"和"next_goal 第 N 行"与那两张表逐行对应。
+"""
+
+from __future__ import annotations
+
+from datetime import date
+from typing import Callable
+
+from matchmaker.dictionary import FieldDictionary
+from matchmaker.intake.params import IntakeParams
+from matchmaker.intake.patch import PatchResult, is_underage_birth_year
+from matchmaker.intake.state import Goal, IntakeState
+from matchmaker.intake.texts import (
+    borderline_example,
+    clarify_rule_text,
+    confirm_items_text,
+    decline_consequence_text,
+    pool_small_text,
+    readback_text,
+    required_fact_text,
+    texts_content,
+    visibility_notice_text,
+)
+from matchmaker.intake.tradeoff import apply_tradeoff, next_tradeoff
+from matchmaker.profile import Profile, pool_entry_gaps
+
+PoolCounter = Callable[[Profile], int]       # 当前池子里与这个档案双向可配的人数（阶段三接上 2a 的实现）
+
+_AFTER_CONFIRM = ("texts", "notice")         # 偏好变化时要退回 confirm 的阶段（done 不退回，PRD 8.6）
+
+
+def _content(profile: Profile) -> dict:
+    return profile.model_dump(mode="json", exclude={"profile_version"})
+
+
+def _same_fact(a, b) -> bool:
+    return a is not None and b is not None and a.status == b.status and a.value == b.value
+
+
+def _confirm(p: Profile, old: Profile, ids: list[str], changed: set[str]) -> None:
+    """awaiting.ids 里仍然存在、本轮没有被改动的偏好、规则、事实设为已确认。"""
+    for x in [*p.preferences, *p.rules]:
+        if x.id in ids and x.id not in changed:
+            x.confirmed = True
+    for key in ids:
+        fact = p.facts.get(key)
+        if fact is not None and fact.status == "known" and _same_fact(fact, old.facts.get(key)):
+            fact.confirmed = True
+
+
+def _deny(p: Profile, old: Profile, ids: list[str], changed: set[str]) -> None:
+    """删除 ids 里未确认、本轮没有被改动的偏好和规则（连同指向被删偏好的规则），以及未确认的事实。"""
+    drop_prefs = {x.id for x in p.preferences if x.id in ids and not x.confirmed and x.id not in changed}
+    drop_rules = {r.id for r in p.rules if r.id in ids and not r.confirmed and r.id not in changed}
+    p.preferences = [x for x in p.preferences if x.id not in drop_prefs]
+    p.rules = [r for r in p.rules if r.id not in drop_rules and r.then.target not in drop_prefs]
+    for key in ids:
+        fact = p.facts.get(key)
+        if fact is not None and fact.status == "known" and not fact.confirmed and _same_fact(fact, old.facts.get(key)):
+            del p.facts[key]
+
+
+def absorb(state: IntakeState, result: PatchResult, dictionary: FieldDictionary, as_of: date,
+           params: IntakeParams) -> IntakeState:
+    """把 state.profile 换成 result.profile，再按上一轮问的是什么（state.awaiting）解释信号。没有列出的组合一律忽略。"""
+    s = state.model_copy(deep=True)
+    old = state.profile
+    p = result.profile.model_copy(deep=True)
+    patched = p.model_copy(deep=True)
+    signals = list(result.signals)
+    changed = set(result.changed_ids)
+    aw = s.awaiting
+    kind = aw.kind if aw is not None else None
+    ids = list(aw.ids) if aw is not None else []
+
+    # ---- absorb 表
+    if kind == "confirm_items":
+        if "affirm" in signals and "deny" not in signals:
+            _confirm(p, old, ids, changed)
+        elif "deny" in signals and "affirm" not in signals:
+            _deny(p, old, ids, changed)
+    elif kind == "probe_hard" and ids:
+        if "flexible" in signals and "firm" not in signals:
+            for x in p.preferences:
+                if x.id == ids[0]:
+                    x.strength, x.weight = "soft", params.downgraded_weight     # confirmed 保持不变
+            s.probed.append(ids[0])
+        elif "firm" in signals and "flexible" not in signals:
+            s.probed.append(ids[0])
+    elif kind == "clarify_rule" and ids:
+        if "no_limit" in signals or ids[0] in changed:
+            s.clarified_rules.append(ids[0])
+    elif kind == "tradeoff" and len(ids) == 2:
+        choice = next((x for x in signals if x in ("choose_a", "choose_b", "unsure")), None)
+        if choice is not None:
+            p = apply_tradeoff(p, ids, {"choose_a": "a", "choose_b": "b", "unsure": "unsure"}[choice])
+            s.tradeoffs_done.append(ids)
+    elif kind == "ask_needs":
+        if "needs_done" in signals and s.stage == "needs":
+            s.stage = "confirm"
+    elif kind == "readback":
+        if "affirm" in signals and s.stage == "confirm" and p.profile_version == s.readback_version:
+            s.stage = "texts"
+    elif kind == "confirm_texts":
+        # 本轮文字被改动时不算确认：改过的文字要再确认一次
+        if "affirm" in signals and s.stage == "texts" and p.texts == old.texts:
+            s.texts_confirmed = True
+            s.stage = "notice"
+    elif kind == "visibility_notice":
+        if "affirm" in signals:
+            s.notice_acked = True
+
+    # ---- 无论在等什么
+    if kind == "ask_needs":
+        s.needs_turns += 1
+        if s.stage == "needs" and s.needs_turns >= params.max_needs_turns:
+            s.stage = "confirm"
+    if _content(p) != _content(patched) and patched.profile_version == old.profile_version:
+        p.profile_version = old.profile_version + 1      # absorb 自己的改动也算一次修改（每轮最多加 1）
+    if p.texts != old.texts and s.texts_confirmed and s.stage != "done":
+        s.texts_confirmed = False
+        s.stage = "texts"
+    prefs_changed = ([x.model_dump() for x in patched.preferences] != [x.model_dump() for x in old.preferences]
+                     or [x.model_dump() for x in patched.rules] != [x.model_dump() for x in old.rules])
+    if prefs_changed and s.stage in _AFTER_CONFIRM:
+        s.stage = "confirm"                              # 总结要重念
+    s.profile = p
+    return s
+
+
+# ---------------------------------------------------------------- next_goal
+
+def _underage(profile: Profile, as_of: date) -> bool:
+    by = profile.facts.get("birth_year")
+    return by is not None and by.status == "known" and is_underage_birth_year(by.value, as_of)
+
+
+def _asked(s: IntakeState, field: str) -> None:
+    if field not in s.asked_facts:
+        s.asked_facts.append(field)
+
+
+def _decide(s: IntakeState, dictionary: FieldDictionary, as_of: date, params: IntakeParams,
+            pool_counter: PoolCounter | None, pool_small_threshold: int) -> Goal:
+    p = s.profile
+    # 第 1 行：未满 18 岁
+    if s.stage == "blocked" or _underage(p, as_of):
+        s.stage = "blocked"
+        return Goal(kind="underage")
+    # 第 2 行
+    if not s.transcript:
+        return Goal(kind="greet")
+    if s.stage == "done":                      # 第 20 行的"每次都重算"，放在第 3、4 行之前，保证标记始终是最新的
+        s.ready_for_pool = pool_entry_gaps(p, dictionary, s.photo_count) == []
+    # 第 3 行：刚拒绝回答、还没解释过后果的字段
+    for key in dictionary.fields:
+        fact = p.facts.get(key)
+        if fact is not None and fact.status == "declined" and key not in s.explained_declines:
+            s.explained_declines.append(key)
+            return Goal(kind="explain_decline", field=key, content=decline_consequence_text(key, dictionary))
+    # 第 4 行：未确认的偏好、规则、事实
+    pending = [x.id for x in p.preferences if not x.confirmed] + [r.id for r in p.rules if not r.confirmed]
+    pending += [k for k in dictionary.fields
+                if k in p.facts and p.facts[k].status == "known" and not p.facts[k].confirmed]
+    if pending:
+        ids = pending[:params.max_confirm_items_per_turn]
+        return Goal(kind="confirm_items", ids=ids, content=confirm_items_text(p, ids, dictionary))
+
+    if s.stage == "basics":
+        # 第 5 行：未知的入池必填字段（nickname 最先，其余按字典顺序）
+        required = [k for k, fd in dictionary.fields.items() if fd.required_for_pool]
+        required.sort(key=lambda k: k != "nickname")
+        for key in required:
+            if key not in p.facts:
+                _asked(s, key)
+                return Goal(kind="ask_fact", field=key)
+        # 第 6 行：没问过的"会问、可不答"字段
+        for key, fd in dictionary.fields.items():
+            if fd.ask_at_intake and key not in s.asked_facts and key not in p.facts:
+                _asked(s, key)
+                return Goal(kind="ask_fact", field=key)
+        # 第 7 行
+        s.stage = "needs"
+    # 第 8 行
+    if s.stage == "needs":
+        return Goal(kind="ask_needs")
+
+    if s.stage == "confirm":
+        # 第 9 行：已确认、未追问过的硬条件
+        for x in p.preferences:
+            if x.strength == "hard" and x.confirmed and x.id not in s.probed:
+                example = borderline_example(x, dictionary)
+                if example is None:
+                    s.probed.append(x.id)
+                    continue
+                return Goal(kind="probe_hard", ids=[x.id], content=example)
+        # 第 10 行：waive、已确认、未澄清的规则
+        for r in p.rules:
+            if r.then.action == "waive" and r.confirmed and r.id not in s.clarified_rules:
+                return Goal(kind="clarify_rule", ids=[r.id], content=clarify_rule_text(p, r.id, dictionary))
+        # 第 11 行：取舍题
+        q = next_tradeoff(p, s.tradeoffs_done, dictionary, params)
+        if q is not None:
+            return Goal(kind="tradeoff", ids=[q.first_id, q.second_id], content=q.text)
+        # 第 12 行：池子太小
+        if pool_counter is not None and s.pool_warned_version != p.profile_version:
+            count = pool_counter(p)
+            if count < pool_small_threshold:
+                s.pool_warned_version = p.profile_version
+                return Goal(kind="pool_small", content=pool_small_text(count))
+        # 第 13 行：念总结
+        s.readback_version = p.profile_version
+        return Goal(kind="readback", content=readback_text(p, dictionary))
+
+    if s.stage == "texts":
+        # 第 14、15 行
+        if not p.texts.self_description.strip() or not p.texts.ideal_partner.strip():
+            return Goal(kind="draft_texts")
+        return Goal(kind="confirm_texts", content=texts_content(p))
+
+    if s.stage == "notice":
+        # 第 16、17 行
+        if not s.notice_acked:
+            return Goal(kind="visibility_notice", content=visibility_notice_text(p, dictionary))
+        if s.photo_count == 0:
+            return Goal(kind="upload_photo")
+        # 第 18 行：入池必填的事实还缺（用户拒绝回答了必填项）
+        gaps = pool_entry_gaps(p, dictionary, s.photo_count)
+        missing = [g for g in gaps if g in dictionary.fields]
+        if missing:
+            return Goal(kind="ask_fact", field=missing[0], content=required_fact_text(missing[0], dictionary))
+        if gaps:
+            # 表里没有覆盖的情况（例如文字描述被清空）：退回文字描述环节，而不是错误地入池
+            s.stage, s.texts_confirmed = "texts", False
+            return _decide(s, dictionary, as_of, params, pool_counter, pool_small_threshold)
+        # 第 19 行
+        s.stage = "done"
+        s.ready_for_pool = True
+        return Goal(kind="done")
+
+    # 第 20 行：入池之后
+    return Goal(kind="ongoing_ack")
+
+
+def next_goal(state: IntakeState, dictionary: FieldDictionary, as_of: date, params: IntakeParams,
+              pool_counter: PoolCounter | None = None, pool_small_threshold: int = 10) -> tuple[IntakeState, Goal]:
+    """返回下一步要做什么；会更新 asked_facts 等记录，并把 state.awaiting 设为返回的 Goal（不修改传入的 state）。"""
+    s = state.model_copy(deep=True)
+    goal = _decide(s, dictionary, as_of, params, pool_counter, pool_small_threshold)
+    s.awaiting = goal
+    return s, goal

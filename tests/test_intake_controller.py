@@ -1,0 +1,551 @@
+"""流程控制（计划 Task 3）：absorb 和 next_goal 两张表逐行测试。用脚本化的 PatchResult 逐轮喂入，不调用模型。"""
+
+from datetime import date
+
+from matchmaker.intake.controller import absorb, next_goal
+from matchmaker.intake.params import IntakeParams
+from matchmaker.intake.patch import (
+    DeclineFact,
+    SetFact,
+    SetText,
+    Signal,
+    apply_patch,
+)
+from matchmaker.intake.state import Goal, IntakeState, Turn
+from matchmaker.profile import Fact, Preference, Profile, Rule, Texts, pool_entry_gaps, validate_profile
+from tests.intake_helpers import AS_OF, D, PARAMS, REQUIRED_VALUES, pref, rule
+
+ASK_AT_INTAKE = [k for k, fd in D.fields.items() if fd.ask_at_intake]
+REQUIRED = [k for k, fd in D.fields.items() if fd.required_for_pool]
+ASSET_WHEN = [{"field": "assets_wan", "op": ">=", "value": 1000}]
+VALUES = {**REQUIRED_VALUES, "weight_kg": 50, "income_wan": 30, "assets_wan": 200}
+TEXTS = Texts(self_description="慢热，熟了以后话很多，周末喜欢做饭。", ideal_partner="情绪稳定，愿意沟通。")
+
+
+def sig(*names):
+    return [Signal(name=n) for n in names]
+
+
+def step(state: IntakeState, text: str, *ops, params: IntakeParams = PARAMS, **kw):
+    """模拟一轮：记入用户消息 → apply_patch → absorb → next_goal，返回 (新状态, Goal)。"""
+    state = state.model_copy(deep=True)
+    state.transcript.append(Turn(role="user", content=text))
+    said = [t.content for t in state.transcript if t.role == "user"]
+    result = apply_patch(state.profile, list(ops), said, D, AS_OF, params)
+    assert result.rejected == (), result.rejected
+    state = absorb(state, result, D, AS_OF, params)
+    state, goal = next_goal(state, D, AS_OF, params, **kw)
+    state.transcript.append(Turn(role="agent", content=goal.content or goal.kind))
+    return state, goal
+
+
+def start() -> tuple[IntakeState, Goal]:
+    return next_goal(IntakeState(profile=Profile(user_id="u1")), D, AS_OF, PARAMS)
+
+
+def profile_with(prefs=(), rules=(), facts=None, texts=None) -> Profile:
+    data = {k: Fact(value=v) for k, v in REQUIRED_VALUES.items()}
+    data.update(facts or {})
+    return Profile(user_id="u1", facts=data, preferences=list(prefs), rules=list(rules), texts=texts or Texts())
+
+
+def at(stage, profile, awaiting=None, history=(), **kw) -> IntakeState:
+    """某个阶段中途的状态：默认基本信息已经问完。history 是之前说过的用户原话。"""
+    kw.setdefault("asked_facts", list(ASK_AT_INTAKE))
+    transcript = [Turn(role="agent", content="……")]
+    for text in history:
+        transcript += [Turn(role="user", content=text), Turn(role="agent", content="……")]
+    return IntakeState(profile=profile, stage=stage, awaiting=awaiting, transcript=transcript, **kw)
+
+
+def P(id, field, op, value, strength="hard", confirmed=True, weight=None, quote="原话"):
+    if strength == "soft" and weight is None:
+        weight = 3
+    return Preference(id=id, field=field, op=op, value=value, strength=strength, weight=weight, quote=quote,
+                      confirmed=confirmed)
+
+
+def R(id, target, action="waive", value=None, confirmed=True, quote="原话"):
+    return Rule(id=id, when=ASSET_WHEN, then={"target": target, "action": action, "value": value}, quote=quote,
+                confirmed=confirmed)
+
+
+# ================================================================ 完整流程
+
+def test_happy_path_goal_sequence():
+    s, g = start()
+    kinds = [g.kind]
+    s, g = step(s, "你好呀")
+    kinds.append(g.kind)
+    while g.kind == "ask_fact":
+        value = VALUES[g.field]
+        s, g = step(s, f"{value}", SetFact(field=g.field, value=value))
+        kinds.append(g.kind)
+    s, g = step(s, "我希望对方30岁以下，最好175以上",
+                pref(None, "age", "<=", 30, "hard", "我希望对方30岁以下"),
+                pref(None, "height_cm", ">=", 175, "soft", "最好175以上"))
+    kinds.append(g.kind)
+    assert g.ids == ["p1", "p2"]
+    s, g = step(s, "对", *sig("affirm"))
+    kinds.append(g.kind)
+    s, g = step(s, "最好不抽烟，住徐汇或者静安更好，没别的了",
+                pref(None, "smoking", "==", "never", "soft", "最好不抽烟"),
+                pref(None, "district", "in", ["xuhui", "jingan"], "soft", "住徐汇或者静安更好"), *sig("needs_done"))
+    kinds.append(g.kind)
+    s, g = step(s, "对的", *sig("affirm"))
+    kinds.append(g.kind)
+    assert g.ids == ["p1"] and "31 岁" in g.content
+    s, g = step(s, "不行，必须30以下", *sig("firm"))
+    kinds.append(g.kind)
+    while g.kind == "tradeoff":
+        s, g = step(s, "A", *sig("choose_a"))
+        kinds.append(g.kind)
+    assert "年龄不超过 30" in g.content and s.readback_version == s.profile.profile_version
+    s, g = step(s, "对", *sig("affirm"))
+    kinds.append(g.kind)
+    # 引擎起草两段文字后，经 apply_patch 写入
+    result = apply_patch(s.profile, [SetText(which="self_description", text=TEXTS.self_description),
+                                     SetText(which="ideal_partner", text=TEXTS.ideal_partner)], [], D, AS_OF, PARAMS)
+    s, g = next_goal(absorb(s, result, D, AS_OF, PARAMS), D, AS_OF, PARAMS)
+    kinds.append(g.kind)
+    assert TEXTS.self_description in g.content
+    s, g = step(s, "可以", *sig("affirm"))
+    kinds.append(g.kind)
+    s, g = step(s, "好的", *sig("affirm"))
+    kinds.append(g.kind)
+    s = s.model_copy(update={"photo_count": 1})
+    s, g = step(s, "传好了")
+    kinds.append(g.kind)
+
+    assert kinds == (["greet"] + ["ask_fact"] * (len(REQUIRED) + 3)
+                     + ["ask_needs", "confirm_items", "ask_needs", "confirm_items", "probe_hard"]
+                     + ["tradeoff"] * 3
+                     + ["readback", "draft_texts", "confirm_texts", "visibility_notice", "upload_photo", "done"])
+    assert s.stage == "done" and s.ready_for_pool and s.texts_confirmed and s.notice_acked
+    assert validate_profile(s.profile, D, AS_OF) == [] and pool_entry_gaps(s.profile, D, 1) == []
+    assert all(p.confirmed for p in s.profile.preferences)
+    assert [p.weight for p in s.profile.preferences if p.strength == "soft"] == [5, 3, 1]
+    assert s.awaiting == g and s.profile.status == "onboarding"
+
+
+def test_first_questions_follow_dictionary_order_nickname_first():
+    s, g = start()
+    assert g.kind == "greet"
+    s, g = step(s, "嗨")
+    asked = [g.field]
+    while g.kind == "ask_fact":
+        s, g = step(s, "x", SetFact(field=g.field, value=VALUES[g.field]))
+        asked.append(g.field)
+    assert asked[:-1] == REQUIRED + ASK_AT_INTAKE and asked[0] == "nickname"
+    assert s.asked_facts == REQUIRED + ASK_AT_INTAKE and s.stage == "needs"
+
+
+def test_known_facts_are_not_asked_again():
+    # 用户在回答昵称时顺带说了年龄和身高 → 不再问这两项；主动说了收入 → 也不问收入
+    s, g = start()
+    s, g = step(s, "你好")
+    assert g.field == "nickname"
+    s, g = step(s, "叫我小林，96年的，163，年薪30万", SetFact(field="nickname", value="小林"),
+                SetFact(field="birth_year", value=1996), SetFact(field="height_cm", value=163),
+                SetFact(field="income_wan", value=30))
+    asked = []
+    while g.kind == "ask_fact":
+        asked.append(g.field)
+        s, g = step(s, "x", SetFact(field=g.field, value=VALUES[g.field]))
+    assert not {"nickname", "birth_year", "height_cm", "income_wan"} & set(asked)
+    assert asked == [k for k in REQUIRED + ASK_AT_INTAKE if k not in ("nickname", "birth_year", "height_cm",
+                                                                       "income_wan")]
+    assert g.kind == "ask_needs"
+
+
+def test_answering_a_different_question_still_counts_and_reasks_missing_required():
+    # 问身高时用户答了学历：学历记下，身高还会再问
+    s = at("basics", profile_with(facts={}), asked_facts=[])
+    s.profile.facts.pop("height_cm")
+    s.profile.facts.pop("education")
+    s, g = next_goal(s, D, AS_OF, PARAMS)
+    assert (g.kind, g.field) == ("ask_fact", "height_cm")
+    s, g = step(s, "我是本科", SetFact(field="education", value="bachelor"))
+    assert (g.kind, g.field) == ("ask_fact", "height_cm") and s.profile.facts["education"].value == "bachelor"
+
+
+# ================================================================ absorb 表
+
+def test_confirm_items_affirm_confirms_only_untouched_ids():
+    p = profile_with(prefs=[P("p1", "age", "<=", 30, confirmed=False),
+                            P("p2", "height_cm", ">=", 175, "soft", confirmed=False)],
+                     facts={"has_pet": Fact(value=True, confirmed=False)})
+    s = at("needs", p, awaiting=Goal(kind="confirm_items", ids=["p1", "p2", "has_pet"]))
+    s, g = step(s, "对，不过年龄改成35以下吧", *sig("affirm"),
+                pref("p1", "age", "<=", 35, "hard", "年龄改成35以下"))
+    prefs = {x.id: x for x in s.profile.preferences}
+    assert not prefs["p1"].confirmed and prefs["p1"].value == 35 and prefs["p2"].confirmed
+    assert s.profile.facts["has_pet"].confirmed
+    assert g.kind == "confirm_items" and g.ids == ["p1"] and "年龄不超过 35" in g.content
+
+
+def test_confirm_items_affirm_does_not_confirm_items_not_asked_about():
+    p = profile_with(prefs=[P("p1", "age", "<=", 30, confirmed=False), P("p2", "smoking", "==", "never",
+                                                                         confirmed=False)])
+    s = at("needs", p, awaiting=Goal(kind="confirm_items", ids=["p1"]))
+    s, g = step(s, "对", *sig("affirm"))
+    assert [x.confirmed for x in s.profile.preferences] == [True, False]
+    assert g.kind == "confirm_items" and g.ids == ["p2"]
+
+
+def test_confirm_items_deny_removes_pending_and_their_rules():
+    p = profile_with(prefs=[P("p1", "age", "<=", 30, confirmed=False), P("p2", "height_cm", ">=", 170),
+                            P("p3", "smoking", "==", "never", confirmed=False)],
+                     rules=[R("r1", "p1", confirmed=True), R("r2", "p2", confirmed=False)],
+                     facts={"has_pet": Fact(value=True, confirmed=False), "has_car": Fact(value=True)})
+    s = at("needs", p, awaiting=Goal(kind="confirm_items", ids=["p1", "r2", "has_pet"]))
+    s, g = step(s, "不对", *sig("deny"))
+    assert [x.id for x in s.profile.preferences] == ["p2", "p3"]
+    assert s.profile.rules == []                       # r1 指向被删的 p1；r2 本身被否认
+    assert "has_pet" not in s.profile.facts and "has_car" in s.profile.facts
+    assert g.kind == "confirm_items" and g.ids == ["p3"]
+
+
+def test_confirm_items_deny_keeps_item_corrected_in_the_same_message():
+    p = profile_with(prefs=[P("p1", "age", "<=", 30, confirmed=False)])
+    s = at("needs", p, awaiting=Goal(kind="confirm_items", ids=["p1"]))
+    s, g = step(s, "不对，是35岁以下", *sig("deny"), pref("p1", "age", "<=", 35, "hard", "35岁以下"))
+    assert [(x.id, x.value, x.confirmed) for x in s.profile.preferences] == [("p1", 35, False)]
+    assert g.kind == "confirm_items" and g.ids == ["p1"]
+
+
+def test_confirm_items_order_and_cap():
+    p = profile_with(prefs=[P(f"p{i}", "height_cm", ">=", 160 + i, confirmed=False) for i in range(1, 4)],
+                     rules=[R("r1", "p1", confirmed=False)], facts={"has_pet": Fact(value=True, confirmed=False)})
+    s, g = next_goal(at("needs", p), D, AS_OF, PARAMS)
+    assert g.ids == ["p1", "p2", "p3"]
+    s, g = step(s, "对", *sig("affirm"))
+    assert g.ids == ["r1", "has_pet"]
+    s, g = step(s, "对", *sig("affirm"))
+    assert g.kind == "ask_needs"
+
+
+def test_probe_flexible_downgrades_with_weight_4_and_stays_confirmed():
+    s = at("confirm", profile_with(prefs=[P("p1", "age", "<=", 30)]))
+    s, g = next_goal(s, D, AS_OF, PARAMS)
+    assert g.kind == "probe_hard" and g.ids == ["p1"] and g.content == (
+        "如果有个人各方面都合适，但是 31 岁，你愿意认识吗？")
+    version = s.profile.profile_version
+    s, g = step(s, "那也可以", *sig("flexible"))
+    p1 = s.profile.preferences[0]
+    assert (p1.strength, p1.weight, p1.confirmed) == ("soft", PARAMS.downgraded_weight, True)
+    assert s.probed == ["p1"] and s.profile.profile_version == version + 1
+    assert g.kind == "readback"
+
+
+def test_probe_firm_keeps_hard():
+    s, g = next_goal(at("confirm", profile_with(prefs=[P("p1", "age", "<=", 30), P("p2", "height_cm", ">=", 175)])),
+                     D, AS_OF, PARAMS)
+    s, g = step(s, "不行", *sig("firm"))
+    assert s.profile.preferences[0].strength == "hard" and s.probed == ["p1"]
+    assert g.kind == "probe_hard" and g.ids == ["p2"] and "174" in g.content
+    s, g = step(s, "也不行", *sig("firm"))
+    assert g.kind == "readback" and s.probed == ["p1", "p2"]
+
+
+def test_probe_without_answer_asks_again():
+    s, g = next_goal(at("confirm", profile_with(prefs=[P("p1", "age", "<=", 30)])), D, AS_OF, PARAMS)
+    s, g = step(s, "你猜")
+    assert g.kind == "probe_hard" and g.ids == ["p1"] and s.probed == []
+
+
+def test_hard_condition_without_example_is_marked_probed_directly():
+    s = at("confirm", profile_with(prefs=[P("p1", "interests", "contains_any", ["hiking"]), P("p2", "age", "<=", 30)]))
+    s, g = next_goal(s, D, AS_OF, PARAMS)
+    assert g.kind == "probe_hard" and g.ids == ["p2"] and s.probed == ["p1"]
+
+
+def test_waive_rule_is_clarified_once():
+    base_prefs = [P("p1", "age", "<=", 30)]
+    # 回答"完全不限"
+    s = at("confirm", profile_with(prefs=base_prefs, rules=[R("r1", "p1", quote="有1000万，年龄不是问题")]),
+           probed=["p1"])
+    s, g = next_goal(s, D, AS_OF, PARAMS)
+    assert g.kind == "clarify_rule" and g.ids == ["r1"] and "有1000万，年龄不是问题" in g.content
+    assert "完全不限" in g.content
+    s, g = step(s, "完全不限", *sig("no_limit"))
+    assert s.clarified_rules == ["r1"] and g.kind == "readback"
+    # 回答一个边界：规则被改成 replace，记为已澄清，新值仍需确认
+    s = at("confirm", profile_with(prefs=base_prefs, rules=[R("r1", "p1", quote="有1000万，年龄不是问题")]),
+           probed=["p1"], history=["不过如果对方有1000万，年龄不是问题"])
+    s, g = next_goal(s, D, AS_OF, PARAMS)
+    s, g = step(s, "那也别超过45吧", rule("r1", ASSET_WHEN, "p1", "replace", "有1000万，年龄不是问题", value=45))
+    assert s.clarified_rules == ["r1"] and g.kind == "confirm_items" and g.ids == ["r1"]
+    s, g = step(s, "对", *sig("affirm"))
+    assert g.kind == "readback"
+    # 没有回答：再问一次
+    s = at("confirm", profile_with(prefs=base_prefs, rules=[R("r1", "p1")]), probed=["p1"])
+    s, g = next_goal(s, D, AS_OF, PARAMS)
+    s, g = step(s, "嗯……")
+    assert g.kind == "clarify_rule" and s.clarified_rules == []
+
+
+def test_unconfirmed_waive_rule_is_confirmed_before_clarifying():
+    s = at("confirm", profile_with(prefs=[P("p1", "age", "<=", 30)], rules=[R("r1", "p1", confirmed=False)]),
+           probed=["p1"])
+    s, g = next_goal(s, D, AS_OF, PARAMS)
+    assert g.kind == "confirm_items" and g.ids == ["r1"]
+    s, g = step(s, "对", *sig("affirm"))
+    assert g.kind == "clarify_rule"
+
+
+def _softs(n):
+    return [P(f"p{i}", "height_cm", ">=", 160 + i, "soft") for i in range(1, n + 1)]
+
+
+def test_tradeoff_count_is_capped_by_pairs_and_max():
+    for n, expected in ((2, 1), (3, 3), (5, 4), (1, 0)):
+        s, g = next_goal(at("confirm", profile_with(prefs=_softs(n))), D, AS_OF, PARAMS)
+        count = 0
+        while g.kind == "tradeoff":
+            count += 1
+            s, g = step(s, "B", *sig("choose_b"))
+        assert count == expected and g.kind == "readback"
+        assert len(s.tradeoffs_done) == expected
+
+
+def test_tradeoff_choices_change_weights():
+    prefs = [P("p1", "height_cm", ">=", 175, "soft", weight=3), P("p2", "smoking", "==", "never", "soft", weight=3)]
+    s, g = next_goal(at("confirm", profile_with(prefs=prefs)), D, AS_OF, PARAMS)
+    assert g.ids == ["p1", "p2"] and g.content.startswith("A 满足")
+    s2, _ = step(s, "A", *sig("choose_a"))
+    assert [x.weight for x in s2.profile.preferences] == [4, 2] and s2.tradeoffs_done == [["p1", "p2"]]
+    s3, _ = step(s, "说不好", *sig("unsure"))
+    assert [x.weight for x in s3.profile.preferences] == [3, 3] and s3.tradeoffs_done == [["p1", "p2"]]
+    s4, g4 = step(s, "都行吧哈哈")                    # 没有选择：再问一次
+    assert g4.kind == "tradeoff" and s4.tradeoffs_done == []
+
+
+def test_needs_stage_ends_on_signal_or_after_max_turns():
+    s, g = next_goal(at("needs", profile_with()), D, AS_OF, PARAMS)
+    assert g.kind == "ask_needs"
+    s2, g2 = step(s, "没有了", *sig("needs_done"))
+    assert s2.stage == "confirm" and g2.kind == "readback"
+    turns = 0
+    while g.kind == "ask_needs":
+        turns += 1
+        s, g = step(s, "嗯……让我想想")
+    assert turns == PARAMS.max_needs_turns and s.needs_turns == PARAMS.max_needs_turns and g.kind == "readback"
+    # 确认之后回到 ask_needs 不算一轮需求；needs_done 只在问需求时有效
+    s, g = next_goal(at("needs", profile_with(prefs=[P("p1", "age", "<=", 30, confirmed=False)])), D, AS_OF, PARAMS)
+    s, g = step(s, "对，没别的了", *sig("affirm", "needs_done"))
+    assert s.stage == "needs" and s.needs_turns == 0 and g.kind == "ask_needs"
+
+
+def test_readback_affirm_moves_to_texts():
+    s, g = next_goal(at("confirm", profile_with(), probed=[]), D, AS_OF, PARAMS)
+    assert g.kind == "readback"
+    s, g = step(s, "对", *sig("affirm"))
+    assert s.stage == "texts" and g.kind == "draft_texts"
+
+
+def test_readback_affirm_ignored_if_profile_changed_since():
+    # 改口后必须重念
+    s, g = next_goal(at("confirm", profile_with(prefs=[P("p1", "age", "<=", 30)]), probed=["p1"]), D, AS_OF, PARAMS)
+    assert g.kind == "readback"
+    first_version = s.readback_version
+    s, g = step(s, "对，哦我刚才说错了，我其实165", *sig("affirm"), SetFact(field="height_cm", value=165))
+    assert s.stage == "confirm" and g.kind == "readback" and s.readback_version == first_version + 1
+    s, g = step(s, "对，年龄改成32以下", *sig("affirm"), pref("p1", "age", "<=", 32, "hard", "年龄改成32以下"))
+    assert s.stage == "confirm" and g.kind == "confirm_items"
+    s, g = step(s, "对", *sig("affirm"))
+    # 已经追问过的硬条件只是改了数值：按流程表不再追问（probed 按 id 记录）
+    assert g.kind == "readback" and "年龄不超过 32" in g.content
+    s, g = step(s, "对", *sig("affirm"))
+    assert s.stage == "texts"
+
+
+def test_confirm_texts_affirm_and_edit():
+    p = profile_with(texts=TEXTS)
+    s, g = next_goal(at("texts", p), D, AS_OF, PARAMS)
+    assert g.kind == "confirm_texts" and TEXTS.ideal_partner in g.content
+    # 用户改了一段并说"其他都行"：改过的文字要再确认一次
+    s2, g2 = step(s, "第二段改成：希望对方幽默一点，其他都行", *sig("affirm"),
+                  SetText(which="ideal_partner", text="希望对方幽默一点。"))
+    assert not s2.texts_confirmed and s2.stage == "texts" and g2.kind == "confirm_texts"
+    assert "希望对方幽默一点。" in g2.content
+    s3, g3 = step(s2, "可以了", *sig("affirm"))
+    assert s3.texts_confirmed and s3.stage == "notice" and g3.kind == "visibility_notice"
+
+
+def test_texts_changed_after_confirmed_go_back_to_texts():
+    p = profile_with(texts=TEXTS)
+    s = at("notice", p, texts_confirmed=True, awaiting=Goal(kind="confirm_texts"))
+    s, g = step(s, "第一段我想改一下", SetText(which="self_description", text="其实我挺外向的。"))
+    assert not s.texts_confirmed and s.stage == "texts" and g.kind == "confirm_texts"
+
+
+def test_visibility_notice_affirm_and_repeat():
+    p = profile_with(texts=TEXTS)
+    s, g = next_goal(at("notice", p, texts_confirmed=True), D, AS_OF, PARAMS)
+    assert g.kind == "visibility_notice" and "永远" in g.content
+    s2, g2 = step(s, "收入别告诉别人", SetFact(field="income_wan", value=30))
+    assert g2.kind == "visibility_notice" and not s2.notice_acked
+    s3, g3 = step(s, "好的", *sig("affirm"))
+    assert s3.notice_acked and g3.kind == "upload_photo"
+
+
+def test_photo_required_before_done():
+    p = profile_with(texts=TEXTS)
+    s, g = next_goal(at("notice", p, texts_confirmed=True, notice_acked=True), D, AS_OF, PARAMS)
+    assert g.kind == "upload_photo"
+    s, g = step(s, "传好了")                      # 其实没有传
+    assert g.kind == "upload_photo" and s.stage == "notice" and not s.ready_for_pool
+    s = s.model_copy(update={"photo_count": 2})
+    s, g = step(s, "这次真的传好了")
+    assert g.kind == "done" and s.stage == "done" and s.ready_for_pool
+
+
+def test_change_after_texts_returns_to_confirm():
+    p = profile_with(prefs=[P("p1", "age", "<=", 30)], texts=TEXTS)
+    s = at("notice", p, texts_confirmed=True, probed=["p1"], awaiting=Goal(kind="visibility_notice"))
+    s, g = step(s, "等下，我还要求对方不抽烟", pref(None, "smoking", "==", "never", "hard", "对方不抽烟"))
+    assert s.stage == "confirm" and g.kind == "confirm_items" and g.ids == ["p2"]
+    s, g = step(s, "对", *sig("affirm"))
+    assert g.kind == "probe_hard" and g.ids == ["p2"]
+    s, g = step(s, "不行", *sig("firm"))
+    assert g.kind == "readback" and "吸烟" in g.content
+    s, g = step(s, "对", *sig("affirm"))
+    assert s.stage == "texts" and g.kind == "confirm_texts"       # 文字还在，直接再确认一次
+    s, g = step(s, "可以", *sig("affirm"))
+    assert s.stage == "notice" and g.kind == "visibility_notice"
+    s, g = step(s, "好", *sig("affirm"))
+    assert g.kind == "upload_photo"
+
+
+def test_change_during_texts_stage_returns_to_confirm():
+    p = profile_with(prefs=[P("p1", "age", "<=", 30)], texts=TEXTS)
+    s = at("texts", p, probed=["p1"], awaiting=Goal(kind="confirm_texts"))
+    s, g = step(s, "年龄改成35以下吧", pref("p1", "age", "<=", 35, "hard", "年龄改成35以下"))
+    assert s.stage == "confirm" and g.kind == "confirm_items"
+
+
+def test_decline_triggers_one_explanation():
+    s = at("basics", profile_with(), asked_facts=[])
+    s, g = next_goal(s, D, AS_OF, PARAMS)
+    assert (g.kind, g.field) == ("ask_fact", "weight_kg")
+    s, g = step(s, "体重就不说了", DeclineFact(field="weight_kg"))
+    assert (g.kind, g.field) == ("explain_decline", "weight_kg") and "体重" in g.content
+    assert "硬性要求" in g.content and s.explained_declines == ["weight_kg"]
+    s, g = step(s, "没关系")
+    assert (g.kind, g.field) == ("ask_fact", "income_wan")
+    # 两项一起拒绝：一次解释一项；已经解释过的不再解释
+    s, g = step(s, "收入资产都不说，体重也别问了", DeclineFact(field="income_wan"), DeclineFact(field="assets_wan"),
+                DeclineFact(field="weight_kg"))
+    assert (g.kind, g.field) == ("explain_decline", "income_wan")
+    s, g = step(s, "嗯")
+    assert (g.kind, g.field) == ("explain_decline", "assets_wan")
+    s, g = step(s, "嗯")
+    assert g.kind == "ask_needs"
+
+
+def test_declined_required_fact_blocks_done_until_answered():
+    p = profile_with(texts=TEXTS)
+    p.facts["gender"] = Fact(status="declined", value=None)
+    s = at("notice", p, texts_confirmed=True, notice_acked=True, photo_count=1, explained_declines=["gender"])
+    s, g = next_goal(s, D, AS_OF, PARAMS)
+    assert (g.kind, g.field) == ("ask_fact", "gender") and "开始匹配必须" in g.content
+    s, g = step(s, "还是不想说", DeclineFact(field="gender"))
+    assert (g.kind, g.field) == ("ask_fact", "gender") and s.stage == "notice" and not s.ready_for_pool
+    s, g = step(s, "好吧，女", SetFact(field="gender", value="female"))
+    assert g.kind == "done" and s.ready_for_pool
+
+
+def test_declined_required_fact_is_skipped_in_basics():
+    s = at("basics", profile_with(facts={}), asked_facts=[])
+    s.profile.facts.pop("gender")
+    s, g = next_goal(s, D, AS_OF, PARAMS)
+    assert (g.kind, g.field) == ("ask_fact", "gender")
+    s, g = step(s, "这个不想说", DeclineFact(field="gender"))
+    assert g.kind == "explain_decline"
+    s, g = step(s, "嗯")
+    assert (g.kind, g.field) == ("ask_fact", "weight_kg")
+
+
+def test_pool_small_warning_once_per_version():
+    # pool_counter 返回 3 → pool_small；同一版本不重复提醒
+    kw = dict(pool_counter=lambda profile: 3, pool_small_threshold=10)
+    s = at("confirm", profile_with(prefs=[P("p1", "age", "<=", 30)]), probed=["p1"])
+    s, g = next_goal(s, D, AS_OF, PARAMS, **kw)
+    assert g.kind == "pool_small" and "3 位" in g.content and s.pool_warned_version == s.profile.profile_version
+    s, g = step(s, "我再想想", **kw)
+    assert g.kind == "readback"
+    # 用户改了条件：版本变了，确认后再次提醒
+    s, g = step(s, "那年龄放宽到35吧", pref("p1", "age", "<=", 35, "hard", "年龄放宽到35"), **kw)
+    assert g.kind == "confirm_items"
+    s, g = step(s, "对", *sig("affirm"), **kw)
+    assert g.kind == "pool_small"
+    # 人数够多时不提醒
+    s, g = next_goal(at("confirm", profile_with(), probed=[]), D, AS_OF, PARAMS, pool_counter=lambda p: 50)
+    assert g.kind == "readback"
+
+
+def test_underage_blocks_forever():
+    s, g = start()
+    s, g = step(s, "我叫小林，2010年的", SetFact(field="nickname", value="小林"),
+                SetFact(field="birth_year", value=2010))
+    assert g.kind == "underage" and s.stage == "blocked"
+    s, g = step(s, "我改一下，其实是1996年的", SetFact(field="birth_year", value=1996))
+    assert g.kind == "underage" and s.stage == "blocked"
+    s, g = step(s, "对", *sig("affirm"))
+    assert g.kind == "underage"
+
+
+def test_done_then_new_preference_is_confirmed_inline_and_ready_flag_recomputed():
+    p = profile_with(prefs=[P("p1", "age", "<=", 30)], texts=TEXTS)
+    s = at("notice", p, texts_confirmed=True, notice_acked=True, photo_count=1, probed=["p1"])
+    s, g = next_goal(s, D, AS_OF, PARAMS)
+    assert g.kind == "done" and s.ready_for_pool
+    s, g = step(s, "谢谢")
+    assert g.kind == "ongoing_ack" and s.ready_for_pool
+    s, g = step(s, "对了，我希望对方不抽烟", pref(None, "smoking", "==", "never", "hard", "我希望对方不抽烟"))
+    assert s.stage == "done" and g.kind == "confirm_items" and g.ids == ["p2"] and not s.ready_for_pool
+    s, g = step(s, "对", *sig("affirm"))
+    assert s.stage == "done" and g.kind == "ongoing_ack" and s.ready_for_pool
+    # 入池之后拒绝回答：照常解释一次
+    s, g = step(s, "收入我不想说了", DeclineFact(field="income_wan"))
+    assert g.kind == "explain_decline" and s.stage == "done"
+
+
+def test_irrelevant_signals_are_ignored():
+    # 在 ask_fact 时收到 affirm、choose_a：状态不变
+    s = at("basics", profile_with())
+    s.profile.facts.pop("height_cm")
+    s, g = next_goal(s, D, AS_OF, PARAMS)
+    assert (g.kind, g.field) == ("ask_fact", "height_cm")
+    before = s.model_copy(deep=True)
+    s2, g2 = step(s, "对，A", *sig("affirm", "choose_a", "flexible", "needs_done", "deny", "no_limit"))
+    assert s2.profile == before.profile and g2 == g
+    assert s2.model_dump(exclude={"transcript"}) == before.model_dump(exclude={"transcript"})
+    # 在 readback 时收到 deny、choose_b：不推进
+    s, g = next_goal(at("confirm", profile_with(), probed=[]), D, AS_OF, PARAMS)
+    s2, g2 = step(s, "不", *sig("deny", "choose_b"))
+    assert s2.stage == "confirm" and g2.kind == "readback"
+
+
+def test_next_goal_does_not_mutate_input_and_sets_awaiting():
+    s = at("confirm", profile_with(prefs=[P("p1", "interests", "contains_any", ["hiking"])]))
+    before = s.model_dump()
+    s2, g = next_goal(s, D, AS_OF, PARAMS)
+    assert s.model_dump() == before and s2.awaiting == g and s2.probed == ["p1"]
+
+
+def test_absorb_does_not_mutate_input():
+    s = at("needs", profile_with(prefs=[P("p1", "age", "<=", 30, confirmed=False)]),
+           awaiting=Goal(kind="confirm_items", ids=["p1"]))
+    before = s.model_dump()
+    result = apply_patch(s.profile, sig("affirm"), [], D, AS_OF, PARAMS)
+    absorb(s, result, D, AS_OF, PARAMS)
+    assert s.model_dump() == before
+
+
+def test_birth_year_as_of_matters():
+    # 2008 年出生：2026 年满 18 岁，可以继续
+    s = at("basics", profile_with(facts={"birth_year": Fact(value=2008)}))
+    _, g = next_goal(s, D, date(2026, 12, 6), PARAMS)
+    assert g.kind != "underage"
