@@ -170,6 +170,73 @@ def test_rule_replacing_a_between_needs_ordered_bounds():
     assert r.metrics["rule_accuracy"] == 0.0
 
 
+def _gold_with(pref: dict) -> dict:
+    return {**GOLD, "preferences": [GOLD["preferences"][0], GOLD["preferences"][1],
+                                    {"id": "p3", "strength": "hard", "quote": "x", "confirmed": True, **pref}]}
+
+
+@pytest.mark.parametrize("gold_cond, extracted_cond", [
+    (("drinking", "!=", "regularly"), ("drinking", "<=", "socially")),
+    (("drinking", "!=", "regularly"), ("drinking", "in", ["never", "socially"])),
+    (("marital_status", "==", "never_married"), ("marital_status", "not_in", ["divorced", "widowed"])),
+    (("has_pet", "!=", False), ("has_pet", "==", True)),
+    (("education", "==", "doctorate"), ("education", ">=", "doctorate")),
+    (("district", "==", "pudong"), ("district", "in", ["pudong"])),
+])
+def test_option_and_bool_conditions_compare_by_meaning(gold_cond, extracted_cond):
+    f, op, v = gold_cond
+    c = case(gold=_gold_with({"field": f, "op": op, "value": v}))
+
+    def mutate(p):
+        ef, eop, ev = extracted_cond
+        p.preferences[2] = p.preferences[2].model_copy(update={"field": ef, "op": eop, "value": ev})
+    r = run([c], FixedExtractor(mutate).bind([c]), D)
+    assert r.metrics["hard_recall"] == 1.0 and r.metrics["no_fabrication"] == 1.0
+
+
+@pytest.mark.parametrize("gold_cond, extracted_cond", [
+    (("drinking", "!=", "regularly"), ("drinking", "==", "never")),
+    (("marital_status", "==", "never_married"), ("marital_status", "!=", "divorced")),
+    (("has_pet", "!=", False), ("has_pet", "==", False)),
+    (("education", ">=", "bachelor"), ("education", ">=", "master")),
+])
+def test_different_option_sets_are_still_different(gold_cond, extracted_cond):
+    f, op, v = gold_cond
+    c = case(gold=_gold_with({"field": f, "op": op, "value": v}))
+
+    def mutate(p):
+        ef, eop, ev = extracted_cond
+        p.preferences[2] = p.preferences[2].model_copy(update={"field": ef, "op": eop, "value": ev})
+    r = run([c], FixedExtractor(mutate).bind([c]), D)
+    assert r.metrics["hard_recall"] == pytest.approx(1 / 2) and r.metrics["no_fabrication"] < 1.0
+
+
+def test_rule_when_and_replace_compare_by_meaning():
+    gold = {**GOLD, "preferences": [{**GOLD["preferences"][0], "field": "smoking", "op": "==", "value": "never"},
+                                    GOLD["preferences"][1]],
+            "rules": [{"id": "r1", "when": [{"field": "has_property", "op": "==", "value": True},
+                                            {"field": "education", "op": "in", "value": ["master", "doctorate"]}],
+                       "then": {"target": "p1", "action": "replace", "value": "occasionally"},
+                       "quote": "x", "confirmed": True}]}
+    c = case(gold=gold)
+
+    def mutate(p):
+        p.preferences[0] = p.preferences[0].model_copy(update={"op": "<=", "value": "never"})
+        p.rules[0].when = [p.rules[0].when[0].model_copy(update={"op": "!=", "value": False}),
+                           p.rules[0].when[1].model_copy(update={"op": ">=", "value": "master"})]
+        p.rules[0].then.value = "occasionally"          # 目标改成 <= 之后，<= occasionally 与 == occasionally 含义不同
+    r = run([c], FixedExtractor(mutate).bind([c]), D)
+    assert r.metrics["hard_recall"] == 1.0 and r.metrics["rule_accuracy"] == 0.0
+
+    def mutate_same(p):                                 # 偏好写成 in [never]，replace 之后是 in [occasionally]
+        p.preferences[0] = p.preferences[0].model_copy(update={"op": "in", "value": ["never"]})
+        p.rules[0].when = [p.rules[0].when[0].model_copy(update={"op": "!=", "value": False}),
+                           p.rules[0].when[1].model_copy(update={"op": ">=", "value": "master"})]
+        p.rules[0].then.value = ["occasionally"]
+    r = run([c], FixedExtractor(mutate_same).bind([c]), D)
+    assert all(v == 1.0 for v in r.metrics.values())
+
+
 def test_string_number_does_not_equal_number():
     def mutate(p):
         p.preferences[0].value = "30"

@@ -1,7 +1,9 @@
 """提取结果与标准答案比对（PRD 13.1）。
 
-- 内容相同：偏好看 (field, op, value)，列表按集合比较（between 的 [低, 高] 除外，按顺序比较），数字按数值比较；规则看 when 的条件集合、
-  action、value，以及目标偏好的内容相同。
+- 内容相同：比较条件的含义，不比较写法（PRD 13.1）。选项类和是否类字段（enum、ordered_enum、district、bool）
+  先换算成"满足它的取值集合"，集合相同即相同；数值和 tags 字段看 (field, op, value)，列表按集合比较
+  （between 的 [低, 高] 除外，按顺序比较），数字按数值比较。规则看 when 的条件集合、action、
+  replace 之后的条件，以及目标偏好的内容相同。
 - fact_accuracy：标准答案里计分的事实中，提取结果的状态、值、是否已确认都相同的比例。
   text 类型字段和 unscored_facts 不计分。
 - hard_recall：标准答案的硬条件中，提取结果里存在内容相同且也是 hard 的比例。
@@ -19,7 +21,7 @@ from typing import Any
 
 from matchmaker.bench.extraction.cases import Case
 from matchmaker.dictionary import FieldDictionary, FieldType, load_dictionary
-from matchmaker.profile import Condition, Fact, Op, Preference, Profile, Rule, is_number
+from matchmaker.profile import Condition, Fact, Op, Preference, Profile, Rule, condition_error, is_number
 
 THRESHOLDS = {"fact_accuracy": 0.95, "hard_recall": 0.95, "strength_accuracy": 0.90,
               "rule_accuracy": 0.85, "no_fabrication": 0.98}
@@ -59,15 +61,49 @@ def norm_for_op(op: Op | str, v: Any) -> Any:
     return norm(v)
 
 
-def condition_key(c: Condition) -> tuple:
+# 按含义比较的字段类型：条件换算成"满足它的取值集合"
+_SET_TYPES = frozenset({FieldType.ENUM, FieldType.ORDERED_ENUM, FieldType.DISTRICT, FieldType.BOOL})
+
+
+def satisfying_values(field: str, op: Op | str, value: Any, dictionary: FieldDictionary) -> frozenset | None:
+    """选项类和是否类字段的条件所对应的"满足它的取值集合"。其他类型或条件本身不合法时返回 None。"""
+    fd = dictionary.fields.get(field)
+    if fd is None or fd.type not in _SET_TYPES or condition_error(field, op, value, dictionary) is not None:
+        return None
+    op = Op(op)
+    domain = [True, False] if fd.type is FieldType.BOOL else list(fd.options or [])
+    if op is Op.EQ:
+        return frozenset(x for x in domain if x == value)
+    if op is Op.NE:
+        return frozenset(x for x in domain if x != value)
+    if op is Op.IN:
+        return frozenset(x for x in domain if x in value)
+    if op is Op.NOT_IN:
+        return frozenset(x for x in domain if x not in value)
+    t = dictionary.option_rank(field, value)
+    if op is Op.LE:
+        return frozenset(x for x in domain if dictionary.option_rank(field, x) <= t)
+    return frozenset(x for x in domain if dictionary.option_rank(field, x) >= t)   # Op.GE
+
+
+def condition_key(c: Condition, dictionary: FieldDictionary) -> tuple:
+    """条件的内容。选项类和是否类字段比较含义（满足它的取值集合），其他字段比较 (运算符, 值)。"""
+    values = satisfying_values(c.field, c.op, c.value, dictionary)
+    if values is not None:
+        return (c.field, "satisfied_by", values)
     return (c.field, Op(c.op).value, norm_for_op(c.op, c.value))
 
 
-def rule_key(rule: Rule, prefs_by_id: dict[str, Preference]) -> tuple:
+def rule_key(rule: Rule, prefs_by_id: dict[str, Preference], dictionary: FieldDictionary) -> tuple:
     target = prefs_by_id.get(rule.then.target)
-    new_value = norm_for_op(target.op, rule.then.value) if target is not None else norm(rule.then.value)
-    return (frozenset(condition_key(c) for c in rule.when), rule.then.action, new_value,
-            condition_key(target) if target is not None else None)
+    if target is None:
+        new_value: Any = norm(rule.then.value)
+    elif rule.then.action == "replace":     # 比较 replace 之后的条件
+        new_value = condition_key(Condition(field=target.field, op=target.op, value=rule.then.value), dictionary)
+    else:
+        new_value = norm(rule.then.value)
+    return (frozenset(condition_key(c, dictionary) for c in rule.when), rule.then.action, new_value,
+            condition_key(target, dictionary) if target is not None else None)
 
 
 def fact_content(f: Fact) -> tuple:
@@ -117,13 +153,14 @@ def _scored_fact_keys(facts: dict[str, Fact], case: Case, dictionary: FieldDicti
     return keys
 
 
-def _pair_preferences(gold: list[Preference], extracted: list[Preference]) -> dict[int, int]:
+def _pair_preferences(gold: list[Preference], extracted: list[Preference],
+                      dictionary: FieldDictionary) -> dict[int, int]:
     """把标准答案的偏好与内容相同的提取偏好一一配对（优先强度也相同的）。返回 gold 下标 → extracted 下标。"""
     used: set[int] = set()
     pairs: dict[int, int] = {}
     for gi, g in enumerate(gold):
-        key = condition_key(g)
-        candidates = [ei for ei, e in enumerate(extracted) if ei not in used and condition_key(e) == key]
+        key = condition_key(g, dictionary)
+        candidates = [ei for ei, e in enumerate(extracted) if ei not in used and condition_key(e, dictionary) == key]
         if not candidates:
             continue
         same = [ei for ei in candidates if extracted[ei].strength == g.strength]
@@ -160,7 +197,7 @@ def score_case(case: Case, extracted: Profile | None, dictionary: FieldDictionar
             n.items_fabricated += 1
 
     # 偏好
-    pairs = _pair_preferences(gold.preferences, extracted.preferences)
+    pairs = _pair_preferences(gold.preferences, extracted.preferences, dictionary)
     for gi, ei in pairs.items():
         g, e = gold.preferences[gi], extracted.preferences[ei]
         n.pair_total += 1
@@ -175,11 +212,11 @@ def score_case(case: Case, extracted: Profile | None, dictionary: FieldDictionar
     # 规则
     gold_prefs = {p.id: p for p in gold.preferences}
     ext_prefs = {p.id: p for p in extracted.preferences}
-    gold_keys = [rule_key(r, gold_prefs) for r in gold.rules]
+    gold_keys = [rule_key(r, gold_prefs, dictionary) for r in gold.rules]
     matched_ext: set[int] = set()
     for gk in gold_keys:
         for ei, r in enumerate(extracted.rules):
-            if ei not in matched_ext and rule_key(r, ext_prefs) == gk:
+            if ei not in matched_ext and rule_key(r, ext_prefs, dictionary) == gk:
                 matched_ext.add(ei)
                 n.rule_hit += 1
                 break
