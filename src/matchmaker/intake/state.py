@@ -12,7 +12,8 @@ from matchmaker.profile import Profile
 Stage = Literal["basics", "needs", "confirm", "texts", "notice", "done", "blocked"]
 GoalKind = Literal["greet", "ask_fact", "explain_decline", "ask_needs", "confirm_items", "probe_hard",
                    "clarify_rule", "tradeoff", "readback", "pool_small", "draft_texts", "confirm_texts",
-                   "visibility_notice", "upload_photo", "done", "ongoing_ack", "underage", "ask_change"]
+                   "visibility_notice", "upload_photo", "done", "ongoing_ack", "underage", "ask_change",
+                   "readback_which"]
 
 
 _SURROGATES = re.compile(r"[\ud800-\udfff]")
@@ -65,6 +66,8 @@ class IntakeState(_Model):
     tradeoffs_done: list[list[str]] = []   # 已经问过的偏好 id 对
     readback_version: int | None = None    # 念总结时的 profile_version
     pool_warned_version: int | None = None
+    readback_denied_version: int | None = None    # 念总结时用户只说"不对"：那时的 profile_version
+    readback_reread_version: int | None = None    # 已经因为"不对"重念过一次的 profile_version
     texts_confirmed: bool = False
     notice_acked: bool = False
     photo_count: int = 0

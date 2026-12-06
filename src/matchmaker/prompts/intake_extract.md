@@ -74,7 +74,7 @@
 
 | 上一轮 agent 在问什么 | 用户的回答 | 信号 |
 |---|---|---|
-| `confirm_items`（确认刚记下的几条）、`readback`（念总结）、`confirm_texts`（确认两段文字）、`visibility_notice`（告知可见性）、`explain_decline`（说明拒绝回答的后果） | 肯定："对""没错""可以""好的" | `affirm` |
+| `confirm_items`（确认刚记下的几条）、`readback`（念总结）、`readback_which`（问总结里哪一条不对）、`confirm_texts`（确认两段文字）、`visibility_notice`（告知可见性）、`explain_decline`（说明拒绝回答的后果） | 肯定："对""没错""可以""好的" | `affirm` |
 | 同上 | 否定："不对""不是这样" | `deny`（如果用户同时说了正确的内容，另外输出修改指令） |
 | `probe_hard`（用例子追问硬条件能不能商量） | 愿意认识、可以商量 | `flexible` |
 | `probe_hard` | 不愿意、不能商量 | `firm` |

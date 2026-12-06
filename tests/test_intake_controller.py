@@ -527,10 +527,10 @@ def test_irrelevant_signals_are_ignored():
     s2, g2 = step(s, "对，A", *sig("affirm", "choose_a", "flexible", "needs_done", "deny", "no_limit"))
     assert s2.profile == before.profile and g2 == g
     assert s2.model_dump(exclude={"transcript"}) == before.model_dump(exclude={"transcript"})
-    # 在 readback 时收到 deny、choose_b：不推进
+    # 在 readback 时收到 deny、choose_b：不推进（负责人决定 E 之后，只说"不对"时改为问哪一条，不再原样重念）
     s, g = next_goal(at("confirm", profile_with(), probed=[]), D, AS_OF, PARAMS)
     s2, g2 = step(s, "不", *sig("deny", "choose_b"))
-    assert s2.stage == "confirm" and g2.kind == "readback"
+    assert s2.stage == "confirm" and g2.kind == "readback_which"
 
 
 def test_next_goal_does_not_mutate_input_and_sets_awaiting():
@@ -675,3 +675,26 @@ def test_denying_a_change_to_a_confirmed_item_restores_it_and_asks_what_to_chang
     s, g = step(base_state, "最好不抽烟", pref(None, "smoking", "==", "never", "soft", "最好不抽烟"))
     s, g = step(s, "不对", *sig("deny"))
     assert [x.id for x in s.profile.preferences] == ["p1"] and g.kind != "ask_change"
+
+
+def test_bare_deny_at_readback_asks_which_item_and_rereads_the_same_summary_at_most_once():
+    # 负责人决定 E：念总结时只说"不对"，问"哪一条不对？"，不原样重念；同一份总结最多重念一次
+    s, g = next_goal(at("confirm", profile_with(prefs=[P("p1", "age", "<=", 30)]), probed=["p1"]), D, AS_OF, PARAMS)
+    assert g.kind == "readback"
+    summary = g.content
+    s, g = step(s, "不对", *sig("deny"))
+    assert g.kind == "readback_which" and "哪一条不对" in g.content
+    s, g = step(s, "嗯……")                              # 还是没说哪一条：重念一次
+    assert g.kind == "readback" and g.content == summary
+    s, g = step(s, "不对", *sig("deny"))
+    assert g.kind == "readback_which"
+    s, g = step(s, "嗯……")                              # 已经重念过一次：不再重念
+    assert g.kind == "readback_which"
+    s, g = step(s, "哦没事，是对的", *sig("affirm"))
+    assert s.stage == "texts"
+    # 说了哪一条、改了内容：照常走确认，之后念新的总结
+    s, g = next_goal(at("confirm", profile_with(prefs=[P("p1", "age", "<=", 30)]), probed=["p1"],
+                        history=["我希望对方30岁以下"]), D, AS_OF, PARAMS)
+    s, g = step(s, "不对", *sig("deny"))
+    s, g = step(s, "年龄改成35", pref("p1", "age", "<=", 35, "hard", "年龄改成35"))
+    assert g.kind == "confirm_items"

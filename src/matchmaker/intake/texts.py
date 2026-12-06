@@ -161,6 +161,10 @@ def readback_text(profile: Profile, dictionary: FieldDictionary) -> str:
     return "我把你的要求整理了一下：\n\n" + "\n\n".join(blocks) + "\n\n我理解得对吗？"
 
 
+def readback_which_text() -> str:
+    return "哪一条不对？直接告诉我正确的说法就行；要是其实都对，也跟我说一声。"
+
+
 def _fact_line(profile: Profile, key: str, dictionary: FieldDictionary) -> str:
     fact = profile.facts[key]
     fd = dictionary.get(key)
@@ -304,7 +308,7 @@ _FIXED = {
 
 # content 本身就是完整的一段话、不需要再加开场白的 Goal
 _CONTENT_ONLY = frozenset({"confirm_items", "clarify_rule", "pool_small", "visibility_notice", "explain_decline",
-                           "ask_change"})
+                           "ask_change", "readback_which"})
 
 
 def fallback_text(goal: Goal, dictionary: FieldDictionary) -> str:

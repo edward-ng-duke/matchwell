@@ -21,6 +21,7 @@ from matchmaker.intake.texts import (
     decline_consequence_text,
     pool_small_text,
     readback_text,
+    readback_which_text,
     required_fact_text,
     texts_content,
     visibility_notice_text,
@@ -130,9 +131,15 @@ def absorb(state: IntakeState, result: PatchResult, dictionary: FieldDictionary,
     elif kind == "ask_needs":
         if "needs_done" in signals and s.stage == "needs":
             s.stage = "confirm"
-    elif kind == "readback":
-        if "affirm" in signals and s.stage == "confirm" and p.profile_version == s.readback_version:
+    elif kind in ("readback", "readback_which"):
+        unchanged = s.stage == "confirm" and p.profile_version == s.readback_version
+        if "affirm" in signals and "deny" not in signals and unchanged:
             s.stage = "texts"
+        elif "deny" in signals and unchanged:
+            s.readback_denied_version = p.profile_version      # 只说"不对"：下一步问哪一条（负责人决定 E）
+        elif kind == "readback_which" and unchanged and s.readback_reread_version != p.profile_version:
+            s.readback_denied_version = None                   # 还是没说哪一条：同一份总结重念一次
+            s.readback_reread_version = p.profile_version
     elif kind == "confirm_texts":
         # 本轮文字被改动时不算确认：改过的文字要再确认一次
         if "affirm" in signals and s.stage == "texts" and p.texts == old.texts:
@@ -265,7 +272,9 @@ def _decide(s: IntakeState, dictionary: FieldDictionary, as_of: date, params: In
             if count < pool_small_threshold:
                 s.pool_warned_version = p.profile_version
                 return Goal(kind="pool_small", content=pool_small_text(count))
-        # 第 13 行：念总结
+        # 第 13 行：念总结。用户刚对这一份总结只说了"不对"：问哪一条，不原样重念（负责人决定 E）
+        if s.readback_denied_version == p.profile_version and s.readback_version == p.profile_version:
+            return Goal(kind="readback_which", content=readback_which_text())
         s.readback_version = p.profile_version
         return Goal(kind="readback", content=readback_text(p, dictionary))
 
