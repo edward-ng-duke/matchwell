@@ -20,7 +20,7 @@ fields:
     label: 出生年份
     type: number
     min: 1940
-    max: 2008
+    # 不写 max：上限是"按 as_of 年满 18 岁"，由 validate_profile 按当前日期检查（profile.MIN_AGE）
     required_for_pool: true
   age:
     label: 年龄

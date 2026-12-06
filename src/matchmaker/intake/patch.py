@@ -253,10 +253,12 @@ def _apply_fact_op(p: Profile, op: Any, dictionary: FieldDictionary, as_of: date
             p.facts[op.field] = Fact(status="declined", value=None, visibility=visibility)
         return None
     err = fact_value_error(fd, op.value)
-    # 未满 18 岁的出生年份虽然超出字典上限，也照存，交给 controller 封禁；只限用户亲口说的（推断出来的不存）
+    # 未满 18 岁的出生年份（即使字典给了上限、超出了它）也照存，交给 controller 封禁；只限用户亲口说的
     if err and not (op.field == "birth_year" and not op.inferred and is_underage_birth_year(op.value, as_of)
                     and (fd.min is None or op.value >= fd.min)):
         return err
+    if op.field == "birth_year" and op.inferred and is_underage_birth_year(op.value, as_of):
+        return f"推断出的{fd.label} {op.value} 未满 {MIN_AGE} 岁，不保存（只有用户亲口说的才会据此封禁）"
     if (op.inferred and existing is not None and existing.status == "known" and existing.confirmed
             and _norm(existing.value) != _norm(op.value)):
         return f"推断出的值不能覆盖用户已确认的{fd.label}"

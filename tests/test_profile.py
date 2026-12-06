@@ -190,3 +190,11 @@ def test_pool_entry_gaps_requires_known_and_confirmed_required_facts():
                      preferences=[{"id": "p1", "field": "age", "op": "<=", "value": 30, "strength": "hard"}])
     p.texts.ideal_partner = "   "
     assert set(pool_entry_gaps(p, D, photo_count=1)) == {"height_cm", "education", "r9", "ideal_partner"}
+
+
+def test_birth_year_upper_bound_follows_as_of_instead_of_a_fixed_year():
+    # 字典里不写死出生年份上限：从 2027 年起，2009 年出生的人刚满 18 岁，应当合法
+    assert D.get("birth_year").max is None
+    assert validate_profile(make_profile(facts={"birth_year": 2009}), D, date(2027, 1, 1)) == []
+    assert any("18" in e for e in validate_profile(make_profile(facts={"birth_year": 2010}), D, date(2027, 1, 1)))
+    assert any("18" in e for e in validate_profile(make_profile(facts={"birth_year": 2030}), D, date(2027, 1, 1)))

@@ -258,7 +258,7 @@ def test_input_profile_is_not_mutated():
 
 
 def test_underage_birth_year_is_kept_for_the_controller():
-    # 未满 18 岁不在 apply_patch 里拦：即使超出字典范围（2008），也写入，由 controller 处理
+    # 未满 18 岁不在 apply_patch 里拦：用户亲口说的照样写入，由 controller 处理
     r = apply(base(), [SetFact(field="birth_year", value=2010), SetFact(field="height_cm", value=150)])
     assert r.profile.facts["birth_year"].value == 2010 and r.rejected == ()
     # 但不合理的年份（未来、太早）照常拒绝
@@ -326,3 +326,13 @@ def test_inferred_underage_birth_year_is_rejected():
     r = apply(base(), [SetFact(field="birth_year", value=2010, inferred=True)])
     assert len(r.rejected) == 1 and "birth_year" not in r.profile.facts
     assert apply(base(), [SetFact(field="birth_year", value=2010)]).profile.facts["birth_year"].value == 2010
+
+
+def test_birth_year_of_someone_just_turned_18_is_accepted_in_later_years():
+    # 字典的出生年份上限不能写死：2027 年里，2009 年出生的人刚满 18 岁
+    as_of = date(2027, 3, 1)
+    r = apply_patch(base(), [SetFact(field="birth_year", value=2009)], [], D, as_of, PARAMS)
+    assert r.rejected == () and r.profile.facts["birth_year"].value == 2009
+    # 推断出来的未满 18 岁的年份、未来的年份照常拒绝
+    assert apply_patch(base(), [SetFact(field="birth_year", value=2010, inferred=True)], [], D, as_of, PARAMS).rejected
+    assert apply_patch(base(), [SetFact(field="birth_year", value=2028)], [], D, as_of, PARAMS).rejected
