@@ -602,3 +602,14 @@ def test_done_user_who_loses_a_required_fact_is_asked_for_it_again():
     assert g.kind == "explain_decline" and "必须" in g.content and not s.ready_for_pool
     s, g = step(s, "嗯")
     assert g.kind == "ongoing_ack" and not s.ready_for_pool
+
+
+# ================================================================ 独立审查补的测试
+
+def test_user_found_underage_after_pool_entry_is_no_longer_ready_for_pool():
+    # 入池后（ready_for_pool 为真）用户说出自己未满 18 岁：被封禁的同时必须不再算作可入池
+    s = at("done", profile_with(texts=TEXTS), photo_count=1, ready_for_pool=True, texts_confirmed=True,
+           notice_acked=True, awaiting=Goal(kind="ongoing_ack"))
+    s, g = step(s, "其实我是2010年的", SetFact(field="birth_year", value=2010))
+    assert g.kind == "underage" and s.stage == "blocked"
+    assert not s.ready_for_pool

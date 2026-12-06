@@ -167,6 +167,7 @@ def _decide(s: IntakeState, dictionary: FieldDictionary, as_of: date, params: In
     # 第 1 行：未满 18 岁
     if s.stage == "blocked" or _underage(p, as_of):
         s.stage = "blocked"
+        s.ready_for_pool = False                 # 入池后才发现未满 18 岁时，不能留着"可入池"的标记
         return Goal(kind="underage")
     # 第 2 行
     if not s.transcript:
