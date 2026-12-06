@@ -1,0 +1,51 @@
+"""对话状态和"下一步要做什么"（Goal）。IntakeState 可以整体序列化成 JSON，阶段三直接存取。"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict
+
+from matchmaker.profile import Profile
+
+Stage = Literal["basics", "needs", "confirm", "texts", "notice", "done", "blocked"]
+GoalKind = Literal["greet", "ask_fact", "explain_decline", "ask_needs", "confirm_items", "probe_hard",
+                   "clarify_rule", "tradeoff", "readback", "pool_small", "draft_texts", "confirm_texts",
+                   "visibility_notice", "upload_photo", "done", "ongoing_ack", "underage"]
+
+
+class _Model(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Goal(_Model):
+    kind: GoalKind
+    # ask_fact、explain_decline 的字段；draft_texts 在模型起草失败、改为请用户自己写时，
+    # 为正在收集的那一段（self_description 或 ideal_partner）
+    field: str | None = None
+    ids: list[str] = []                 # confirm_items、probe_hard、clarify_rule、tradeoff
+    content: str = ""                   # 这一步必须原样传达给用户的确定性文字（可为空）
+
+
+class Turn(_Model):
+    role: Literal["agent", "user"]
+    content: str
+
+
+class IntakeState(_Model):
+    profile: Profile
+    stage: Stage = "basics"
+    transcript: list[Turn] = []
+    awaiting: Goal | None = None        # 上一轮 agent 问的是什么
+    asked_facts: list[str] = []         # 已经问过的 ask_at_intake 和必填字段
+    explained_declines: list[str] = []
+    needs_turns: int = 0
+    probed: list[str] = []              # 已经举例追问过的硬条件 id
+    clarified_rules: list[str] = []
+    tradeoffs_done: list[list[str]] = []   # 已经问过的偏好 id 对
+    readback_version: int | None = None    # 念总结时的 profile_version
+    pool_warned_version: int | None = None
+    texts_confirmed: bool = False
+    notice_acked: bool = False
+    photo_count: int = 0
+    ready_for_pool: bool = False
