@@ -773,3 +773,54 @@ def test_custom_check_added_after_readback_is_confirmed_and_readback_lists_extra
     assert s.profile.custom_checks[0].confirmed
     text = readback_text(s.profile, D)
     assert "一个月一半时间在外地出差" in text and "对方是否介意另一半经常出差" in text
+
+
+# ================================================================ 负责人决定 三-3：说不清的需求
+
+def _vague(quote, field=None):
+    from matchmaker.intake.patch import NoteVague
+    return NoteVague(quote=quote, field=field)
+
+
+def test_vague_need_is_asked_once_after_hard_conditions_and_before_texts():
+    s = at("needs", profile_with(prefs=[P("p1", "age", "<=", 30)]))
+    s, g = step(s, "对方不要太矮", _vague("不要太矮", "height_cm"))
+    assert [(n.quote, n.field) for n in s.vague_notes] == [("不要太矮", "height_cm")]
+    s, g = step(s, "没别的了", *sig("needs_done"))
+    assert g.kind == "probe_hard"                          # 硬条件先追问
+    s, g = step(s, "不行", *sig("firm"))
+    assert g.kind == "clarify_vague" and "不要太矮" in g.content and g.ids == [s.vague_notes[0].id]
+    s, g = step(s, "175以上吧", pref(None, "height_cm", ">=", 175, "hard", "175以上"))
+    assert s.vague_notes == [] and s.ideal_partner_material == []
+    assert g.kind == "confirm_items"
+
+
+def test_vague_need_without_result_goes_into_texts_material_and_is_not_asked_again():
+    s = at("needs", profile_with())
+    s, g = step(s, "人要靠谱一点", _vague("靠谱一点"))
+    s, g = step(s, "没了", *sig("needs_done"))
+    assert g.kind == "clarify_vague" and "靠谱一点" in g.content
+    s, g = step(s, "就是那种感觉吧")
+    assert s.vague_notes == [] and s.ideal_partner_material == ["靠谱一点"]
+    assert g.kind == "readback"
+
+
+def test_vague_need_cleared_by_no_limit_or_by_a_preference_on_its_field():
+    s = at("needs", profile_with())
+    s, g = step(s, "收入别太低，个子也别太矮", _vague("收入别太低", "income_wan"), _vague("别太矮", "height_cm"))
+    s, g = step(s, "身高170以上", pref(None, "height_cm", ">=", 170, "hard", "身高170以上"))
+    assert [n.field for n in s.vague_notes] == ["income_wan"]          # 字段有了偏好：自动清掉
+    s, g = step(s, "对", *sig("affirm"))
+    s, g = step(s, "没了", *sig("needs_done"))
+    while g.kind != "clarify_vague":
+        s, g = step(s, "嗯", *sig("firm"))
+    s, g = step(s, "其实收入无所谓", *sig("no_limit"))
+    assert s.vague_notes == [] and s.ideal_partner_material == []
+
+
+def test_vague_need_said_after_pool_entry_is_asked_before_ongoing_ack():
+    s = at("done", profile_with(texts=TEXTS), texts_confirmed=True, notice_acked=True, photo_count=1)
+    s, g = step(s, "对了，希望对方性格开朗一点", _vague("性格开朗一点"))
+    assert g.kind == "clarify_vague"
+    s, g = step(s, "说不好", *sig("unsure"))
+    assert g.kind == "ongoing_ack" and s.ideal_partner_material == ["性格开朗一点"]

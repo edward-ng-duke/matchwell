@@ -124,9 +124,16 @@ class Signal(_Op):
                   "choose_a", "choose_b", "unsure", "needs_done"]
 
 
+class NoteVague(_Op):
+    """说不清的需求（"不要太矮""人靠谱一点"）：不改档案，记进待澄清列表，agent 之后问一次（负责人决定 三-3）。"""
+    kind: Literal["note_vague"] = "note_vague"
+    quote: str                     # 用户原话（至少两个字，逐字核对）
+    field: str | None = None       # 猜到对应的字段时给出
+
+
 PatchOp = Annotated[
     Union[SetFact, DeclineFact, RemoveFact, SetVisibility, UpsertPreference, RemovePreference, UpsertRule,
-          RemoveRule, AddCustomCheck, AddExtraFact, SetText, Signal],
+          RemoveRule, AddCustomCheck, AddExtraFact, SetText, Signal, NoteVague],
     Field(discriminator="kind"),
 ]
 _OP_ADAPTER: TypeAdapter = TypeAdapter(PatchOp)
@@ -145,6 +152,7 @@ class PatchResult:
     rejected: tuple[Rejected, ...]
     signals: tuple[str, ...]              # Signal 不改档案，原样交给 controller
     changed_ids: tuple[str, ...]          # 本次新增或内容发生变化的偏好、规则 id
+    vague: tuple[tuple[str, str | None], ...] = ()   # note_vague：(用户原文里的那一段, 猜到的字段)
 
 
 # ---------------------------------------------------------------- 解析模型输出
@@ -472,6 +480,7 @@ def apply_patch(profile: Profile, ops: Sequence[Any], user_messages: Sequence[st
     applied: list[Any] = []
     rejected: list[Rejected] = []
     signals: list[str] = []
+    vague: list[tuple[str, str | None]] = []
     # 新增偏好（id 为空）按出现顺序预留编号 p{最大编号+1}、p{最大编号+2}……，和提取提示词里"新编号"一行一致；
     # 被拒绝的新增也占一个编号，免得后面的编号前移、规则挂到别的偏好上
     first = int(_next_id("p", [x.id for x in profile.preferences])[1:])
@@ -501,6 +510,16 @@ def apply_patch(profile: Profile, ops: Sequence[Any], user_messages: Sequence[st
         if isinstance(op, Signal):
             signals.append(op.name)
             applied.append(op)
+            continue
+        if isinstance(op, NoteVague):
+            quote, reason = _find_quote(op.quote, said)
+            if reason is None and op.field is not None and op.field not in dictionary.fields:
+                reason = f"字段字典里没有 {op.field}"
+            if reason is not None:
+                rejected.append(Rejected(op=op, reason=reason))
+            else:
+                vague.append((quote, op.field))
+                applied.append(op)
             continue
         new_id = next(reserved) if isinstance(op, UpsertPreference) and op.id is None else None
         if isinstance(op, SetVisibility) and not _has_fact_or_topic(work, op.field):
@@ -533,4 +552,4 @@ def apply_patch(profile: Profile, ops: Sequence[Any], user_messages: Sequence[st
     else:
         work = profile.model_copy(deep=True)
     return PatchResult(profile=work, applied=tuple(applied), rejected=tuple(rejected), signals=tuple(signals),
-                       changed_ids=tuple(changed))
+                       changed_ids=tuple(changed), vague=tuple(vague))

@@ -194,11 +194,15 @@ def test_extractor_shows_extra_fact_visibility_and_prompt_explains_it():
     assert "补充事实的话题" in extract       # set_visibility 也可以指向补充事实
 
 
-def test_respond_prompt_follows_up_vague_needs():
-    # 提取提示词让模型对"不要太矮"这类说法不编数值、等 agent 追问；回复提示词必须真的去追问
+def test_vague_needs_are_noted_by_extraction_and_asked_by_clarify_vague():
+    # 负责人决定 三-3：说不清的需求由提取模型记成 note_vague，由确定性的 clarify_vague 问一次；
+    # ask_needs 里不再追问（否则同一条会被问两次）
     respond = (PROMPTS_DIR / "intake_respond.md").read_text(encoding="utf-8")
     line = next(x for x in respond.splitlines() if x.startswith("- `ask_needs`"))
-    assert "具体" in line and "追问" in line and "不要太矮" in line
+    assert "不要追问" in line and "clarify_vague" in line
+    assert any(x.startswith("- `clarify_vague`") for x in respond.splitlines())
+    extract = (PROMPTS_DIR / "intake_extract.md").read_text(encoding="utf-8")
+    assert "`note_vague`" in extract and "`clarify_vague`" in extract
 
 
 def test_draft_texts_allow_short_texts_and_prompt_forbids_padding():

@@ -423,3 +423,14 @@ def test_visibility_request_before_the_fact_is_applied_when_the_fact_arrives_lat
     r = engine.start("u1", AS_OF)
     r = engine.step(engine.step(r.state, "收入别告诉对方", AS_OF).state, "50万，问到先问我吧", AS_OF)
     assert r.state.profile.facts["income_wan"].visibility.value == "ask_first" and r.state.pending_visibility == {}
+
+
+def test_vague_material_is_given_to_the_texts_drafter():
+    from matchmaker.intake.responder import Responder
+    from matchmaker.intake.state import IntakeState
+    from matchmaker.profile import Profile
+    s = IntakeState(profile=Profile(user_id="u1"), ideal_partner_material=["靠谱一点"])
+    r = Responder.__new__(Responder)
+    r.dictionary, r._texts = D, "系统"
+    user = r.texts_messages(s)[1]["content"]
+    assert "靠谱一点" in user and "我想找什么样的人" in user

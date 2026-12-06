@@ -14,7 +14,7 @@ Stage = Literal["basics", "needs", "confirm", "texts", "notice", "done", "blocke
 GoalKind = Literal["greet", "ask_fact", "explain_decline", "ask_needs", "confirm_items", "probe_hard",
                    "clarify_rule", "tradeoff", "readback", "pool_small", "draft_texts", "confirm_texts",
                    "visibility_notice", "upload_photo", "done", "ongoing_ack", "underage", "ask_change",
-                   "readback_which"]
+                   "readback_which", "clarify_vague"]
 
 
 _SURROGATES = re.compile(r"[\ud800-\udfff]")
@@ -54,6 +54,13 @@ class Turn(_Model):
     content: str
 
 
+class VagueNote(_Model):
+    """待澄清的说不清的需求（负责人决定 三-3）。"""
+    id: str                 # v1、v2……
+    quote: str
+    field: str | None = None
+
+
 class IntakeState(_Model):
     profile: Profile
     stage: Stage = "basics"
@@ -80,3 +87,7 @@ class IntakeState(_Model):
     restored: list[str] = []            # 刚刚恢复了修改前版本的条目：下一步问用户想怎么改
     # 用户亲口说过可见性的补充事实话题：确认时不再默认改成"可以说"（负责人决定 B）
     extra_visibility_set: list[str] = []
+    # 待澄清的需求：问一次；字段有了偏好、用户说没要求时清掉；问过仍没结果的写进「我想找什么样的人」的素材
+    vague_notes: list[VagueNote] = []
+    ideal_partner_material: list[str] = []
+    vague_seq: int = 0                  # 已用过的最大待澄清编号

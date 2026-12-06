@@ -36,7 +36,7 @@
 - 用户说一定要、必须、不能商量、绝对不行，或者 agent 用具体例子追问后仍然不接受的，是 `"strength": "hard"`。
 - 用户说最好、加分、可以商量、不是必须，或者追问后愿意接受的，是 `"strength": "soft"`，并给出 1 到 5 的 `weight`（越看重越大；说不清时用 3）。
 - 只说了要求、没说能不能商量的（"我希望对方30岁以下"），按 `hard` 记，agent 之后会用具体例子追问；带"最好""更好""加分""优先"的是 `soft`。
-- **说不清数值的不要编数值。** 用户只说"不要太矮""收入别太低"而没给具体数字时，不要写出数值偏好。可以等 agent 追问。
+- **说不清数值的不要编数值，但要记下来。** 用户只说"不要太矮""收入别太低""人靠谱一点"而没给具体数字或范围时，不要写出偏好，改用 `note_vague`：`quote` 照抄原话（至少两个字），猜得到对应字段的写上 `field`（"不要太矮"→`height_cm`），猜不到就不写。agent 会再问一次；用户之后给出具体范围时照常写偏好。
 - 有两种合理读法、你拿不准时，宁可不提取，让 agent 去问。
 
 ## 事实：已确认和推断
@@ -81,6 +81,7 @@
 | `tradeoff`（A、B 二选一） | 选 A / 选 B / 说不好 | `choose_a` / `choose_b` / `unsure` |
 | `ask_needs`（问对另一半还有什么要求） | 没有了、就这些 | `needs_done` |
 | `clarify_rule`（问"放宽到多少，还是完全不限"） | 完全不限、无所谓 | `no_limit`（给了具体边界时，改为带 id 的 `upsert_rule`，action 用 `replace`） |
+| `clarify_vague`（问一条说不清的需求具体指什么） | 其实没要求、无所谓 / 说不好 | `no_limit` / `unsure`（给了具体范围时，改为输出偏好；不要再输出 `note_vague`） |
 
 - 用户在肯定的同时又改了内容（"对，不过年龄改成35"），既输出 `affirm`，也输出修改指令。
 - 一条消息可以同时有信号和别的指令，例如回答"还有别的要求吗"时说"再加一条不抽烟，就这些"。
@@ -109,6 +110,8 @@
 - `{"kind": "upsert_rule", "id": "r1", "when": [{"field": "assets_wan", "op": ">=", "value": 1000}], "then": {"target": "p1", "action": "replace", "value": 45}, "quote": "那也别超过45吧"}`
 - `{"kind": "remove_rule", "id": "r1"}`
 - `{"kind": "add_custom_check", "question": "对方是否介意另一半经常出差？", "quote": "他不能介意我经常出差"}`
+- `{"kind": "note_vague", "quote": "不要太矮", "field": "height_cm"}`
+- `{"kind": "note_vague", "quote": "人靠谱一点"}`
 - `{"kind": "add_extra_fact", "topic": "出差频率", "answer": "每个月有一半时间在外地", "quote": "我每个月有一半时间在外地"}`
 - `{"kind": "add_extra_fact", "topic": "前任", "answer": "有过一段很长的感情", "quote": "之前谈了七年", "visibility": "ask_first"}`
 - `{"kind": "signal", "name": "affirm"}`

@@ -210,6 +210,15 @@ def clarify_rule_text(profile: Profile, rule_id: str, dictionary: FieldDictionar
             f"还是完全不限？")
 
 
+def clarify_vague_text(quote: str, field: str | None, dictionary: FieldDictionary) -> str:
+    """说不清的需求：引用原话问一次（负责人决定 三-3）。"""
+    if field is not None and field in dictionary.fields:
+        ask = f"{plain_label(field, dictionary)}大概什么样算合适？"
+    else:
+        ask = "具体是指哪方面、大概什么样？"
+    return f"你说过「{quote}」，能再具体说说吗？{ask}要是其实没什么要求，或者说不好，也直接告诉我。"
+
+
 def pool_small_text(count: int) -> str:
     return (f"按你现在的条件，目前池子里和你互相符合的人只有 {count} 位，比较少。"
             f"有没有哪一条可以放宽一点？")
@@ -315,7 +324,7 @@ _FIXED = {
 
 # content 本身就是完整的一段话、不需要再加开场白的 Goal
 _CONTENT_ONLY = frozenset({"confirm_items", "clarify_rule", "pool_small", "visibility_notice", "explain_decline",
-                           "ask_change", "readback_which"})
+                           "ask_change", "readback_which", "clarify_vague"})
 
 
 def fallback_text(goal: Goal, dictionary: FieldDictionary) -> str:

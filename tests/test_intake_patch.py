@@ -449,3 +449,15 @@ def test_custom_check_is_stored_unconfirmed():
     r = apply_patch(base(), [AddCustomCheck(question="对方是否介意另一半经常出差？", quote="不能介意我经常出差")],
                     said, D, AS_OF, PARAMS)
     assert r.profile.custom_checks[0].confirmed is False
+
+
+def test_note_vague_records_a_quoted_vague_need_without_changing_the_profile():
+    # 负责人决定 三-3：说不清的需求（"不要太矮"）记成待澄清，不编数值，也不能丢
+    from matchmaker.intake.patch import NoteVague
+    said = ["对方不要太矮，人要靠谱一点"]
+    r = apply_patch(base(), [NoteVague(quote="不要 太矮", field="height_cm"), NoteVague(quote="靠谱一点"),
+                             NoteVague(quote="要高高的"),                       # 原话里没有
+                             NoteVague(quote="不要太矮", field="shoe_size")],    # 字典里没有这个字段
+                    said, D, AS_OF, PARAMS)
+    assert r.vague == (("不要太矮", "height_cm"), ("靠谱一点", None))
+    assert len(r.rejected) == 2 and r.profile == base()

@@ -12,11 +12,12 @@ from typing import Callable
 from matchmaker.dictionary import FieldDictionary, Visibility
 from matchmaker.intake.params import IntakeParams
 from matchmaker.intake.patch import AddExtraFact, PatchResult, SetVisibility, is_underage_birth_year
-from matchmaker.intake.state import Goal, IntakeState
+from matchmaker.intake.state import Goal, IntakeState, VagueNote
 from matchmaker.intake.texts import (
     ask_change_text,
     borderline_example,
     clarify_rule_text,
+    clarify_vague_text,
     confirm_items_text,
     decline_consequence_text,
     pool_small_text,
@@ -179,6 +180,13 @@ def absorb(state: IntakeState, result: PatchResult, dictionary: FieldDictionary,
         elif kind == "readback_which" and unchanged and s.readback_reread_version != p.profile_version:
             s.readback_denied_version = None                   # 还是没说哪一条：同一份总结重念一次
             s.readback_reread_version = p.profile_version
+    elif kind == "clarify_vague" and ids:
+        note = next((n for n in s.vague_notes if n.id == ids[0]), None)
+        if note is not None:            # 只问一次：没要求的丢掉；有了偏好的下面自动清掉；其余写进文字素材
+            s.vague_notes.remove(note)
+            got_pref = any(x.id in changed and (note.field is None or x.field == note.field) for x in p.preferences)
+            if "no_limit" not in signals and not got_pref and note.quote not in s.ideal_partner_material:
+                s.ideal_partner_material.append(note.quote)
     elif kind == "confirm_texts":
         # 本轮文字被改动时不算确认：改过的文字要再确认一次
         if "affirm" in signals and s.stage == "texts" and p.texts == old.texts:
@@ -205,6 +213,7 @@ def absorb(state: IntakeState, result: PatchResult, dictionary: FieldDictionary,
     if prefs_changed and s.stage in _AFTER_CONFIRM:
         s.stage = "confirm"                              # 总结要重念
     _apply_pending_visibility(s, result, p)
+    _note_vague(s, result, p)
     topics = {e.topic for e in p.extra_facts}
     s.extra_visibility_set = [t for t in s.extra_visibility_set if t in topics]
     for e in p.extra_facts:            # 未确认的补充事实只用于匹配，用户自己说过可见性的除外
@@ -216,6 +225,25 @@ def absorb(state: IntakeState, result: PatchResult, dictionary: FieldDictionary,
     s.confirmed_backup = {i: e for i, e in s.confirmed_backup.items() if i in now and not now[i].confirmed}
     s.profile = p
     return s
+
+
+def _note_vague(s: IntakeState, result: PatchResult, p: Profile) -> None:
+    """记下新的说不清的需求；对应字段已经有偏好的清掉（负责人决定 三-3）。"""
+    known = {n.quote for n in s.vague_notes} | set(s.ideal_partner_material)
+    for quote, field in result.vague:
+        if quote not in known:
+            known.add(quote)
+            s.vague_seq += 1
+            s.vague_notes.append(VagueNote(id=f"v{s.vague_seq}", quote=quote, field=field))
+    fields = {x.field for x in p.preferences}
+    s.vague_notes = [n for n in s.vague_notes if n.field is None or n.field not in fields]
+
+
+def _vague_goal(s: IntakeState, dictionary: FieldDictionary) -> Goal | None:
+    if not s.vague_notes:
+        return None
+    note = s.vague_notes[0]
+    return Goal(kind="clarify_vague", ids=[note.id], content=clarify_vague_text(note.quote, note.field, dictionary))
 
 
 def _explicit_visibility(result: PatchResult) -> set[str]:
@@ -337,6 +365,10 @@ def _decide(s: IntakeState, dictionary: FieldDictionary, as_of: date, params: In
         for r in p.rules:
             if r.then.action == "waive" and r.confirmed and r.id not in s.clarified_rules:
                 return Goal(kind="clarify_rule", ids=[r.id], content=clarify_rule_text(p, r.id, dictionary))
+        # 第 10 行之后（负责人决定 三-3）：说不清的需求，问一次
+        goal = _vague_goal(s, dictionary)
+        if goal is not None:
+            return goal
         # 第 11 行：取舍题
         q = next_tradeoff(p, s.tradeoffs_done, dictionary, params)
         if q is not None:
@@ -353,6 +385,10 @@ def _decide(s: IntakeState, dictionary: FieldDictionary, as_of: date, params: In
         s.readback_version = p.profile_version
         return Goal(kind="readback", content=readback_text(p, dictionary))
 
+    if s.stage in ("texts", "notice"):
+        goal = _vague_goal(s, dictionary)      # 念完总结之后才说的说不清的需求：起草文字、入池之前问
+        if goal is not None:
+            return goal
     if s.stage == "texts":
         # 第 14、15 行
         if not p.texts.self_description.strip() or not p.texts.ideal_partner.strip():
@@ -387,6 +423,9 @@ def _decide(s: IntakeState, dictionary: FieldDictionary, as_of: date, params: In
     # 入池后照片数变成 0（负责人决定）：请用户重新上传
     if s.photo_count == 0:
         return Goal(kind="upload_photo")
+    goal = _vague_goal(s, dictionary)
+    if goal is not None:
+        return goal
     return Goal(kind="ongoing_ack")
 
 

@@ -73,8 +73,11 @@ class Responder:
                    if k in self.dictionary.fields and f.visibility != Visibility.SAYABLE]
         private += [e.topic for e in profile.extra_facts if e.visibility != Visibility.SAYABLE]
         said = "\n".join(f"- {t.content}" for t in state.transcript if t.role == "user" and t.content.strip())
+        material = "\n".join(f"- {q}" for q in state.ideal_partner_material)
         user = (f"## 用户在聊天里说过的话\n\n{said or '（没有）'}\n\n"
                 f"## 不要写进文字里的信息\n\n{'、'.join(private) if private else '（没有）'}")
+        if material:
+            user += f"\n\n## 用户对另一半的期望里说不清具体范围的（写进「我想找什么样的人」）\n\n{material}"
         return [{"role": "system", "content": self._texts}, {"role": "user", "content": user}]
 
     def draft_texts(self, state: IntakeState) -> tuple[str, str] | None:

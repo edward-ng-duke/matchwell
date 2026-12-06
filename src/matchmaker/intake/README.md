@@ -52,6 +52,7 @@ basics ──► needs ──► confirm ──► texts ──► notice ──
 | `confirm_items` | 有未确认的偏好、规则、推断出的事实（每次最多 3 条） | 复述，请用户确认（content 固定） |
 | `probe_hard` | confirm 阶段：已确认、还没追问过的硬条件 | 用一个刚好不满足的例子问"愿意认识吗"（content 固定） |
 | `clarify_rule` | confirm 阶段：有"满足某条件就不看某要求"的规则还没澄清 | 问那条要求是放宽到某个范围，还是完全不限（content 固定） |
+| `clarify_vague` | 用户说过说不清具体范围的需求（提取模型输出 `note_vague`，记在状态的 `vague_notes` 里）：confirm 阶段排在 `clarify_rule` 之后、`tradeoff` 之前；念完总结后才说的，在起草文字、入池之前问；入池后说的，在 `ongoing_ack` 之前问 | 引用原话问一次具体指什么（content 固定）。对应字段有了偏好、或用户说没要求时清掉；问过仍没结果的写进起草「我想找什么样的人」的素材（`ideal_partner_material`） |
 | `tradeoff` | confirm 阶段：加分项之间的权重还没比较过（最多 4 题） | 二选一（content 固定） |
 | `pool_small` | 硬条件下符合的人太少（需要接入池子计数，阶段三才接） | 告诉用户人数，问有没有哪条可以放宽（content 固定） |
 | `readback` | confirm 阶段最后 | 念全部要求的总结，请用户确认（content 固定） |
