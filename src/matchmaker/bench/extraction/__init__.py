@@ -11,6 +11,8 @@ from matchmaker.bench.extraction.extractors import (
     Extractor,
     GoldEchoExtractor,
 )
+from matchmaker.bench.extraction.metered import MeteredChatModel
+from matchmaker.bench.extraction.replay import IntakeReplayExtractor
 from matchmaker.bench.extraction.scoring import METRICS, THRESHOLDS, TRAP_HITS_MAX, ExtractionReport, score
 from matchmaker.dictionary import FieldDictionary
 from matchmaker.profile import Profile
@@ -32,4 +34,5 @@ __all__ = [
     "CATEGORIES", "Case", "CaseError", "Trap", "Turn", "load_cases",
     "BaselineLLMExtractor", "EmptyExtractor", "Extractor", "GoldEchoExtractor",
     "METRICS", "THRESHOLDS", "TRAP_HITS_MAX", "ExtractionReport", "score", "run",
+    "IntakeReplayExtractor", "MeteredChatModel",
 ]

@@ -1,5 +1,7 @@
-"""命令行：python -m matchmaker.bench.extraction --extractor {baseline,gold,empty} [--model <名字>]
---cases benchmarks/extraction/cases --out reports/extraction.json [--enforce]"""
+"""命令行：python -m matchmaker.bench.extraction --extractor {baseline,intake,gold,empty} [--model <名字>]
+--cases benchmarks/extraction/cases --out reports/extraction.json [--enforce]
+
+--extractor intake 用个人 agent 的逐轮提取（matchmaker.intake）重放用例，需要 --model。"""
 
 from __future__ import annotations
 
@@ -16,10 +18,13 @@ from matchmaker.bench.extraction import (
     EmptyExtractor,
     ExtractionReport,
     GoldEchoExtractor,
+    IntakeReplayExtractor,
+    MeteredChatModel,
     load_cases,
     run,
 )
 from matchmaker.dictionary import DEFAULT_DICTIONARY_PATH, load_dictionary
+from matchmaker.intake.params import load_intake_params
 from matchmaker.llm import DEFAULT_MODELS_PATH, get_chat_model
 
 METRIC_NAMES = {
@@ -63,32 +68,48 @@ def format_report(report: ExtractionReport, n_cases: int) -> str:
     return "\n".join(lines)
 
 
+def format_usage(metered: MeteredChatModel, n_cases: int) -> str:
+    per_case = metered.calls / n_cases if n_cases else 0.0
+    per_call = metered.seconds / metered.calls if metered.calls else 0.0
+    return (f"模型调用：{metered.calls} 次（其中失败 {metered.errors} 次，平均每用例 {per_case:.1f} 次），"
+            f"输入 {metered.prompt_chars} 字，输出 {metered.completion_chars} 字，平均每次 {per_call:.2f} 秒")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m matchmaker.bench.extraction", description="提取准确率 benchmark")
-    parser.add_argument("--extractor", choices=["baseline", "gold", "empty"], required=True)
-    parser.add_argument("--model", help="config/models.yaml 里的聊天模型名字（只在 baseline 时需要）")
+    parser.add_argument("--extractor", choices=["baseline", "intake", "gold", "empty"], required=True)
+    parser.add_argument("--model", help="config/models.yaml 里的聊天模型名字（baseline 和 intake 需要）")
     parser.add_argument("--models-config", type=Path, default=DEFAULT_MODELS_PATH)
     parser.add_argument("--cases", type=Path, required=True, help="用例目录")
     parser.add_argument("--out", type=Path, required=True, help="报告 JSON 的输出路径")
     parser.add_argument("--dictionary", type=Path, default=DEFAULT_DICTIONARY_PATH)
     parser.add_argument("--enforce", action="store_true", help="有指标未达标时退出码为 1")
     args = parser.parse_args(argv)
-    if args.extractor == "baseline" and not args.model:
-        parser.error("--extractor baseline 需要 --model")
+    if args.extractor in ("baseline", "intake") and not args.model:
+        parser.error(f"--extractor {args.extractor} 需要 --model")
 
     dictionary = load_dictionary(args.dictionary)
     cases = load_cases(args.cases, dictionary)
+    metered: MeteredChatModel | None = None
     if args.extractor == "gold":
         extractor = GoldEchoExtractor(cases)
     elif args.extractor == "empty":
         extractor = EmptyExtractor()
+    elif args.extractor == "intake":
+        metered = MeteredChatModel(get_chat_model(args.model, args.models_config))
+        extractor = IntakeReplayExtractor(metered, load_intake_params())
     else:
         extractor = BaselineLLMExtractor(get_chat_model(args.model, args.models_config))
 
     report = run(cases, extractor, dictionary)
+    data = asdict(report)
+    if metered is not None:
+        data["usage"] = metered.usage()
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(asdict(report), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.out.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(format_report(report, len(cases)))
+    if metered is not None:
+        print("\n" + format_usage(metered, len(cases)))
     print(f"\n报告已写入 {args.out}")
     if args.enforce and not all(report.passed.values()):
         return 1
