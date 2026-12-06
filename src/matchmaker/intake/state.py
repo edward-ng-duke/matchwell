@@ -14,7 +14,7 @@ Stage = Literal["basics", "needs", "confirm", "texts", "notice", "done", "blocke
 GoalKind = Literal["greet", "ask_fact", "explain_decline", "ask_needs", "confirm_items", "probe_hard",
                    "clarify_rule", "tradeoff", "readback", "pool_small", "draft_texts", "confirm_texts",
                    "visibility_notice", "upload_photo", "done", "ongoing_ack", "underage", "ask_change",
-                   "readback_which", "clarify_vague"]
+                   "readback_which", "clarify_vague", "confirm_visibility", "ask_birthday", "clarify_birth_year"]
 
 
 _SURROGATES = re.compile(r"[\ud800-\udfff]")
@@ -47,6 +47,7 @@ class Goal(_Model):
     field: str | None = None
     ids: list[str] = []                 # confirm_items、probe_hard、clarify_rule、tradeoff
     content: str = ""                   # 这一步必须原样传达给用户的确定性文字（可为空）
+    review_index: int | None = None
 
 
 class Turn(_Model):
@@ -59,6 +60,7 @@ class VagueNote(_Model):
     id: str                 # v1、v2……
     quote: str
     field: str | None = None
+    preference_id: str | None = None
 
 
 class IntakeState(_Model):
@@ -71,6 +73,7 @@ class IntakeState(_Model):
     needs_turns: int = 0
     probed: list[str] = []              # 已经举例追问过的硬条件 id
     clarified_rules: list[str] = []
+    rule_unsure: str | None = None      # 上一轮说不清的规则
     tradeoffs_done: list[list[str]] = []   # 已经问过的偏好 id 对
     readback_version: int | None = None    # 念总结时的 profile_version
     pool_warned_version: int | None = None
@@ -80,13 +83,26 @@ class IntakeState(_Model):
     notice_acked: bool = False
     photo_count: int = 0
     ready_for_pool: bool = False
+    facts_need_readback: bool = False
+    birth_month: int | None = None
+    birth_day: int | None = None
+    birth_year_conflict: bool = False
+    single_item_confirmation: bool = False
+    review_kind: GoalKind | None = None
+    review_index: int = 0
     # 已确认的偏好、规则被改动、还没确认时，修改前的版本（偏好连同当时指向它的规则）；用户否认修改时据此恢复
     confirmed_backup: dict[str, dict] = {}
-    # 用户要求某项不告诉对方、但那时还没说这项（负责人决定 H）：字段或补充事实话题 → 可见性，事实写入时应用
+    # pending_visibility、extra_visibility_set：兼容已保存的状态。
     pending_visibility: dict[str, Visibility] = {}
+    visibility_overrides: dict[str, Visibility] = {}
+    pending_public: list[str] = []
     restored: list[str] = []            # 刚刚恢复了修改前版本的条目：下一步问用户想怎么改
     # 用户亲口说过可见性的补充事实话题：确认时不再默认改成"可以说"（负责人决定 B）
     extra_visibility_set: list[str] = []
+    fact_quotes: dict[str, list[str]] = {}
+    private_quotes: list[str] = []
+    private_text_values: list[str] = []
+    birthday_quotes: list[str] = []
     # 待澄清的需求：问一次；字段有了偏好、用户说没要求时清掉；问过仍没结果的写进「我想找什么样的人」的素材
     vague_notes: list[VagueNote] = []
     ideal_partner_material: list[str] = []

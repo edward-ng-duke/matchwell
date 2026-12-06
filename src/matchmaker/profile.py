@@ -114,7 +114,12 @@ MIN_AGE = 18
 
 def is_number(v: Any) -> bool:
     """真正的数字：int 或有限的 float，布尔值不算。"""
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+    if not isinstance(v, (int, float)) or isinstance(v, bool):
+        return False
+    try:
+        return math.isfinite(v)
+    except OverflowError:
+        return False
 
 
 def age_from_birth_year(birth_year: int | float, as_of: date) -> int | float:

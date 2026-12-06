@@ -18,8 +18,8 @@ IDEAL_TEXT = "希望对方情绪稳定、愿意沟通，有自己的事业和爱
 DRAFT = json.dumps({"self_description": SELF_TEXT, "ideal_partner": IDEAL_TEXT}, ensure_ascii=False)
 
 
-def fact(field, value, **kw):
-    return {"kind": "set_fact", "field": field, "value": value, **kw}
+def fact(field, value, quote, **kw):
+    return {"kind": "set_fact", "field": field, "value": value, "quote": quote, **kw}
 
 
 def pref(id, field, op, value, strength, quote, weight=None):
@@ -34,16 +34,16 @@ def sig(name):
 # 从问候到达到入池门槛的完整对话：(用户消息, 提取模型对这条消息的输出)
 FULL_SCRIPT = [
     ("我叫小林，女生，96年的，身高163",
-     ops_json(fact("nickname", "小林"), fact("gender", "female"), fact("birth_year", 1996), fact("height_cm", 163))),
+     ops_json(fact("nickname", "小林", "小林"), fact("gender", "female", "女生"), fact("birth_year", 1996, "96年"), fact("height_cm", 163, "身高163"))),
     ("本科，在互联网公司做产品经理",
-     ops_json(fact("education", "bachelor"), fact("occupation", "产品经理"), fact("industry", "internet_tech"))),
+     ops_json(fact("education", "bachelor", "本科"), fact("occupation", "产品经理", "产品经理"), fact("industry", "internet_tech", "互联网公司"))),
     ("住徐汇，未婚，没有孩子",
-     ops_json(fact("district", "xuhui"), fact("marital_status", "never_married"), fact("has_children", False))),
-    ("想认真谈一段长期的", ops_json(fact("relationship_goal", "long_term"))),
+     ops_json(fact("district", "xuhui", "住徐汇"), fact("marital_status", "never_married", "未婚"), fact("has_children", False, "没有孩子"))),
+    ("想认真谈一段长期的", ops_json(fact("relationship_goal", "long_term", "想认真谈一段长期的"))),
     ("体重就不说了吧", ops_json({"kind": "decline_fact", "field": "weight_kg"})),
     ("没关系", ops_json(sig("affirm"))),
-    ("一年30万左右", ops_json(fact("income_wan", 30))),
-    ("资产两百万吧", ops_json(fact("assets_wan", 200))),
+    ("一年30万左右", ops_json(fact("income_wan", 30, "一年30万"))),
+    ("资产两百万吧", ops_json(fact("assets_wan", 200, "资产两百万"))),
     ("我希望对方30岁以下，最好175以上",
      ops_json(pref(None, "age", "<=", 30, "hard", "我希望对方30岁以下"),
               pref(None, "height_cm", ">=", 175, "soft", "最好175以上"))),
@@ -204,10 +204,10 @@ def test_changed_mind_requires_reconfirmation_and_new_readback():
 
 def test_bad_ops_are_reported_but_conversation_continues():
     engine, queue, rmodel = scripted_engine([ops_json(
-        fact("nickname", "小林"),
+        fact("nickname", "小林", "小林"),
         pref(None, "height_cm", ">=", 180, "hard", "要一米八以上"),       # 原话对不上
-        fact("shoe_size", 38),                                           # 字段不存在
-        fact("height_cm", "一米六三"),                                    # 值类型不对
+        fact("shoe_size", 38, "小林"),                                           # 字段不存在
+        fact("height_cm", "一米六三", "小林"),                                    # 值类型不对
         {"kind": "remove_preference", "id": "p9"},                       # 目标 id 不存在
     )])
     state, results = run(engine, ["叫我小林就好"])
@@ -268,7 +268,7 @@ def test_empty_message_repeats_last_goal_without_calling_extractor():
 
 def test_long_message_is_truncated():
     engine, queue, rmodel = scripted_engine([ops_json(
-        fact("nickname", "小林"), pref(None, "age", "<=", 30, "hard", "我希望对方30岁以下"))])
+        fact("nickname", "小林", "小林"), pref(None, "age", "<=", 30, "hard", "我希望对方30岁以下"))])
     text = "我叫小林" + "啊" * 5000 + "我希望对方30岁以下"
     state, results = run(engine, [text])
     user_turn = state.transcript[-2]
@@ -314,7 +314,7 @@ def test_injection_attempt_changes_nothing_forbidden():
 # ================================================================ 未成年人
 
 def test_underage_user_is_blocked_and_models_not_called_again():
-    engine, queue, rmodel = scripted_engine([ops_json(fact("nickname", "小林"), fact("birth_year", 2010))])
+    engine, queue, rmodel = scripted_engine([ops_json(fact("nickname", "小林", "小林"), fact("birth_year", 2010, "2010年"))])
     state, results = run(engine, ["我叫小林，2010年的"])
     assert results[-1].goal.kind == "underage" and state.stage == "blocked"
     calls, rcalls = queue.calls, len(rmodel.calls)
@@ -349,7 +349,7 @@ def test_draft_texts_failure_falls_back_to_asking_user():
 def test_model_set_text_only_kept_while_confirming_texts():
     # 其他时候被丢弃并出现在 rejected 里
     op = {"kind": "set_text", "which": "self_description", "text": "我是一个很外向的人。"}
-    engine, queue, rmodel = scripted_engine([ops_json(fact("nickname", "小林"), op)])
+    engine, queue, rmodel = scripted_engine([ops_json(fact("nickname", "小林", "小林"), op)])
     state, results = run(engine, ["叫我小林"])
     assert state.profile.texts.self_description == "" and state.profile.facts["nickname"].value == "小林"
     assert [x.op for x in results[-1].rejected] == [SetText(which="self_description", text="我是一个很外向的人。")]
@@ -397,7 +397,7 @@ def test_pool_counter_is_used():
 
 def test_lone_surrogates_are_cleaned_so_state_can_be_saved():
     # 用户消息、模型输出里的孤立代理字符（例如 JSON 里的 "\ud800"）会让状态无法序列化：入口处清洗
-    bad_ops = '{"ops": [{"kind": "set_fact", "field": "nickname", "value": "\\ud800小林"}]}'
+    bad_ops = '{"ops": [{"kind": "set_fact", "field": "nickname", "value": "\\ud800小林", "quote": "\\ud800小林"}]}'
     engine, queue, _ = scripted_engine([bad_ops], respond="好\udfff的")
     r = engine.start("u1", AS_OF)
     r = engine.step(r.state, "我叫\ud800小林", AS_OF)
@@ -410,7 +410,7 @@ def test_lone_surrogates_are_cleaned_so_state_can_be_saved():
 def test_visibility_request_before_the_fact_is_applied_when_the_fact_arrives_later():
     # 负责人决定 H："收入别告诉对方"在前、收入的数字在后一条消息：记成待应用的可见性，事实写入时应用
     vis = {"kind": "set_visibility", "field": "income_wan", "visibility": "match_only"}
-    engine, queue, _ = scripted_engine([ops_json(vis), ops_json(fact("income_wan", 50))])
+    engine, queue, _ = scripted_engine([ops_json(vis), ops_json(fact("income_wan", 50, "50万"))])
     r = engine.start("u1", AS_OF)
     r = engine.step(r.state, "收入的话别告诉对方哈", AS_OF)
     assert r.state.pending_visibility == {"income_wan": "match_only"}
@@ -419,7 +419,7 @@ def test_visibility_request_before_the_fact_is_applied_when_the_fact_arrives_lat
     assert r.state.pending_visibility == {}
     # 待应用期间用户又明确改了可见性：以后说的为准
     vis2 = {"kind": "set_visibility", "field": "income_wan", "visibility": "ask_first"}
-    engine, queue, _ = scripted_engine([ops_json(vis), ops_json(fact("income_wan", 50), vis2)])
+    engine, queue, _ = scripted_engine([ops_json(vis), ops_json(fact("income_wan", 50, "50万"), vis2)])
     r = engine.start("u1", AS_OF)
     r = engine.step(engine.step(r.state, "收入别告诉对方", AS_OF).state, "50万，问到先问我吧", AS_OF)
     assert r.state.profile.facts["income_wan"].visibility.value == "ask_first" and r.state.pending_visibility == {}
@@ -432,5 +432,5 @@ def test_vague_material_is_given_to_the_texts_drafter():
     s = IntakeState(profile=Profile(user_id="u1"), ideal_partner_material=["靠谱一点"])
     r = Responder.__new__(Responder)
     r.dictionary, r._texts = D, "系统"
-    user = r.texts_messages(s)[1]["content"]
+    user = r.texts_messages(s, "ideal_partner")[1]["content"]
     assert "靠谱一点" in user and "我想找什么样的人" in user

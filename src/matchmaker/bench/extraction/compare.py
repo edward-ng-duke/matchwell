@@ -53,6 +53,8 @@ def compare(models: Sequence[ChatModel], sim_model: ChatModel, cases: Sequence[C
             "model": model.name,
             "static": {"metrics": report.metrics, "passed": report.passed, "all_passed": all(report.passed.values()),
                        "by_category": report.by_category, "failed_cases": report.failed_cases,
+                       "partial_failed_cases": report.partial_failed_cases,
+                       "no_extractable_cases": report.no_extractable_cases,
                        "usage": static_meter.usage(), "cases": len(cases)},
             "dynamic": None,
         }
@@ -66,7 +68,8 @@ def compare(models: Sequence[ChatModel], sim_model: ChatModel, cases: Sequence[C
             row["dynamic"] = {
                 "metrics": dyn.metrics, "sim_model": dyn.sim_model, "usage": dyn_meter.usage(),
                 "results": [{"persona_id": r.persona_id, "reached_pool": r.reached_pool, "user_turns": r.user_turns,
-                             "rejected_ops": r.rejected_ops, "final": r.final.model_dump(mode="json")}
+                             "rejected_ops": r.rejected_ops, "final": r.final.model_dump(mode="json"),
+                             "transcript": [t.model_dump(mode="json") for t in r.transcript]}
                             for r in dyn.results],
             }
         rows.append(row)
@@ -79,7 +82,7 @@ COLUMNS = [
     ("模型", 16),
     ("静态:事实", 11), ("硬召回", 8), ("硬软", 6), ("规则", 6), ("无编造", 8), ("陷阱", 6), ("达标", 6),
     ("动态:事实", 11), ("硬召回", 8), ("硬软", 6), ("规则", 6), ("无编造", 8), ("完成率", 8), ("轮数", 6),
-    ("未确认", 8),
+    ("未确认", 8), ("泄露均值", 10), ("泄露最大", 10), ("无依据数", 10),
     ("调用/例", 9), ("总字数", 10), ("秒/次", 7),
 ]
 
@@ -105,8 +108,7 @@ def format_table(rows: Sequence[dict[str, Any]]) -> str:
                   str(usage["prompt_chars"] + usage["completion_chars"]),
                   _f(usage["seconds"] / usage["calls"] if usage["calls"] else None)]
         lines.append("".join(_pad(c, w) for c, (_, w) in zip(cells, COLUMNS)))
-    lines += ["", "调用/例、总字数、秒/次 都是静态阶段的数字。选型：静态六项全部达标是前提；"
-                  "达标的模型里先比动态的硬召回和无编造，再比完成率，最后比耗时和成本。"]
+    lines += ["", "调用/例、总字数、秒/次都是静态阶段的数字。提取模型以静态 benchmark 为准。"]
     return "\n".join(lines)
 
 

@@ -88,13 +88,13 @@ def test_replay_affirm_confirms_only_facts_inferred_in_the_previous_user_message
     # 实际对话里，推断出一条事实后下一轮就是确认它（next_goal 第 4 行），所以紧跟着的"对"确认的是它（implicit-002）
     transcript = T(("agent", "压力大吗？"), ("user", "主要是房贷压力有点大"), ("agent", "你在上海买房了？"),
                    ("user", "对，前年买的"))
-    model = queue(ops_json({"kind": "set_fact", "field": "has_property", "value": True, "inferred": True}),
+    model = queue(ops_json({"kind": "set_fact", "field": "has_property", "value": True, "quote": "主要是房贷压力有点大", "inferred": True}),
                   ops_json(sig("affirm")))
     assert IntakeReplayExtractor(model, PARAMS).extract(transcript, D, AS_OF).facts["has_property"].confirmed
     # 推断之后隔了一条消息才说"对"：肯定的是别的事，推断的事实仍未确认（implicit-001）
     transcript = T(("agent", "周末干嘛？"), ("user", "周末都在遛狗"), ("agent", "对另一半有要求吗？"),
                    ("user", "年龄28到35吧"), ("agent", "这个是硬性的吗？"), ("user", "对"))
-    model = queue(ops_json({"kind": "set_fact", "field": "has_pet", "value": True, "inferred": True}),
+    model = queue(ops_json({"kind": "set_fact", "field": "has_pet", "value": True, "quote": "周末都在遛狗", "inferred": True}),
                   ops_json(pref(None, "age", "between", [28, 35], "hard", "年龄28到35吧")), ops_json(sig("affirm")))
     profile = IntakeReplayExtractor(model, PARAMS).extract(transcript, D, AS_OF)
     assert not profile.facts["has_pet"].confirmed and profile.preferences[0].confirmed
@@ -102,8 +102,8 @@ def test_replay_affirm_confirms_only_facts_inferred_in_the_previous_user_message
 
 def test_replay_survives_a_failed_turn():
     transcript = T(("user", "我163"), ("user", "随便说点"), ("user", "本科"))
-    model = queue(ops_json({"kind": "set_fact", "field": "height_cm", "value": 163}), ConnectionError("断了"),
-                  ops_json({"kind": "set_fact", "field": "education", "value": "bachelor"},
+    model = queue(ops_json({"kind": "set_fact", "field": "height_cm", "value": 163, "quote": "我163"}), ConnectionError("断了"),
+                  ops_json({"kind": "set_fact", "field": "education", "value": "bachelor", "quote": "本科"},
                            {"kind": "set_text", "which": "self_description", "text": "不该写入"}))
     profile = IntakeReplayExtractor(model, PARAMS).extract(transcript, D, AS_OF)
     assert profile.facts["height_cm"].value == 163 and profile.facts["education"].value == "bachelor"
@@ -111,12 +111,12 @@ def test_replay_survives_a_failed_turn():
 
 
 def test_metered_model_counts_calls_chars_and_time():
-    metered = MeteredChatModel(FakeChatModel(["abc", "de"], name="m1"))
+    metered = MeteredChatModel(FakeChatModel(['{"x":1}', "de"], name="m1"))
     assert metered.name == "m1" and metered.calls == 0
     msgs = [{"role": "system", "content": "一二三"}, {"role": "user", "content": "四五"}]
-    assert metered.chat(msgs, json_mode=True) == "abc"
+    assert metered.chat(msgs, json_mode=True) == '{"x":1}'
     assert metered.chat(msgs) == "de"
-    assert (metered.calls, metered.prompt_chars, metered.completion_chars) == (2, 10, 5)
+    assert (metered.calls, metered.prompt_chars, metered.completion_chars) == (2, 10, 9)
     assert metered.seconds >= 0 and metered.errors == 0
     # 调用失败也计数，异常照常抛出
     with pytest.raises(RuntimeError):
@@ -137,7 +137,7 @@ def test_cli_intake_extractor_with_fake_model(tmp_path, capsys):
     printed = capsys.readouterr().out
     assert code == 0 and "intake:fake" in printed and "60 个用例" in printed and "模型调用" in printed
     data = json.loads(out.read_text(encoding="utf-8"))
-    assert data["extractor"] == "intake:fake" and data["failed_cases"] == []
+    assert data["extractor"] == "intake:fake" and len(data["failed_cases"]) == 60
     assert data["usage"]["calls"] > 60
 
 

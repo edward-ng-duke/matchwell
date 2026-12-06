@@ -85,7 +85,7 @@ def test_happy_path_goal_sequence():
     kinds.append(g.kind)
     while g.kind == "ask_fact":
         value = VALUES[g.field]
-        s, g = step(s, f"{value}", SetFact(field=g.field, value=value))
+        s, g = step(s, f"我是{value}", SetFact(field=g.field, value=value, quote=f"我是{value}"))
         kinds.append(g.kind)
     s, g = step(s, "我希望对方30岁以下，最好175以上",
                 pref(None, "age", "<=", 30, "hard", "我希望对方30岁以下"),
@@ -140,7 +140,7 @@ def test_first_questions_follow_dictionary_order_nickname_first():
     s, g = step(s, "嗨")
     asked = [g.field]
     while g.kind == "ask_fact":
-        s, g = step(s, "x", SetFact(field=g.field, value=VALUES[g.field]))
+        s, g = step(s, f"我是{VALUES[g.field]}", SetFact(field=g.field, value=VALUES[g.field], quote=f"我是{VALUES[g.field]}"))
         asked.append(g.field)
     assert asked[:-1] == REQUIRED + ASK_AT_INTAKE and asked[0] == "nickname"
     assert s.asked_facts == REQUIRED + ASK_AT_INTAKE and s.stage == "needs"
@@ -151,13 +151,13 @@ def test_known_facts_are_not_asked_again():
     s, g = start()
     s, g = step(s, "你好")
     assert g.field == "nickname"
-    s, g = step(s, "叫我小林，96年的，163，年薪30万", SetFact(field="nickname", value="小林"),
-                SetFact(field="birth_year", value=1996), SetFact(field="height_cm", value=163),
-                SetFact(field="income_wan", value=30))
+    s, g = step(s, "叫我小林，96年的，163，年薪30万", SetFact(field="nickname", value="小林", quote="小林"),
+                SetFact(field="birth_year", value=1996, quote="96年"), SetFact(field="height_cm", value=163, quote="163"),
+                SetFact(field="income_wan", value=30, quote="年薪30万"))
     asked = []
     while g.kind == "ask_fact":
         asked.append(g.field)
-        s, g = step(s, "x", SetFact(field=g.field, value=VALUES[g.field]))
+        s, g = step(s, f"我是{VALUES[g.field]}", SetFact(field=g.field, value=VALUES[g.field], quote=f"我是{VALUES[g.field]}"))
     assert not {"nickname", "birth_year", "height_cm", "income_wan"} & set(asked)
     assert asked == [k for k in REQUIRED + ASK_AT_INTAKE if k not in ("nickname", "birth_year", "height_cm",
                                                                        "income_wan")]
@@ -171,7 +171,7 @@ def test_answering_a_different_question_still_counts_and_reasks_missing_required
     s.profile.facts.pop("education")
     s, g = next_goal(s, D, AS_OF, PARAMS)
     assert (g.kind, g.field) == ("ask_fact", "height_cm")
-    s, g = step(s, "我是本科", SetFact(field="education", value="bachelor"))
+    s, g = step(s, "我是本科", SetFact(field="education", value="bachelor", quote="本科"))
     assert (g.kind, g.field) == ("ask_fact", "height_cm") and s.profile.facts["education"].value == "bachelor"
 
 
@@ -358,7 +358,7 @@ def test_readback_affirm_ignored_if_profile_changed_since():
     s, g = next_goal(at("confirm", profile_with(prefs=[P("p1", "age", "<=", 30)]), probed=["p1"]), D, AS_OF, PARAMS)
     assert g.kind == "readback"
     first_version = s.readback_version
-    s, g = step(s, "对，哦我刚才说错了，我其实165", *sig("affirm"), SetFact(field="height_cm", value=165))
+    s, g = step(s, "对，哦我刚才说错了，我其实165", *sig("affirm"), SetFact(field="height_cm", value=165, quote="165"))
     assert s.stage == "confirm" and g.kind == "readback" and s.readback_version == first_version + 1
     s, g = step(s, "对，年龄改成32以下", *sig("affirm"), pref("p1", "age", "<=", 32, "hard", "年龄改成32以下"))
     assert s.stage == "confirm" and g.kind == "confirm_items"
@@ -393,10 +393,12 @@ def test_visibility_notice_affirm_and_repeat():
     p = profile_with(texts=TEXTS)
     s, g = next_goal(at("notice", p, texts_confirmed=True), D, AS_OF, PARAMS)
     assert g.kind == "visibility_notice" and "永远" in g.content
-    s2, g2 = step(s, "收入别告诉别人", SetFact(field="income_wan", value=30))
-    assert g2.kind == "visibility_notice" and not s2.notice_acked
-    s3, g3 = step(s, "好的", *sig("affirm"))
-    assert s3.notice_acked and g3.kind == "upload_photo"
+    s2, g2 = step(s, "收入是30万", SetFact(field="income_wan", value=30, quote="收入是30万"))
+    assert g2.kind == "readback" and not s2.notice_acked
+    s3, g3 = step(s2, "好的", *sig("affirm"))
+    assert not s3.notice_acked and g3.kind == "visibility_notice"
+    s4, g4 = step(s3, "我知道了", *sig("affirm"))
+    assert s4.notice_acked and g4.kind == "upload_photo"
 
 
 def test_photo_required_before_done():
@@ -461,7 +463,11 @@ def test_declined_required_fact_blocks_done_until_answered():
     assert (g.kind, g.field) == ("ask_fact", "gender") and "开始匹配必须" in g.content
     s, g = step(s, "还是不想说", DeclineFact(field="gender"))
     assert (g.kind, g.field) == ("ask_fact", "gender") and s.stage == "notice" and not s.ready_for_pool
-    s, g = step(s, "好吧，女", SetFact(field="gender", value="female"))
+    s, g = step(s, "好吧，女", SetFact(field="gender", value="female", quote="好吧，女"))
+    assert g.kind == "readback" and not s.ready_for_pool
+    s, g = step(s, "资料都对", *sig("affirm"))
+    assert g.kind == "visibility_notice"
+    s, g = step(s, "知道了", *sig("affirm"))
     assert g.kind == "done" and s.ready_for_pool
 
 
@@ -496,10 +502,10 @@ def test_pool_small_warning_once_per_version():
 
 def test_underage_blocks_forever():
     s, g = start()
-    s, g = step(s, "我叫小林，2010年的", SetFact(field="nickname", value="小林"),
-                SetFact(field="birth_year", value=2010))
+    s, g = step(s, "我叫小林，2010年的", SetFact(field="nickname", value="小林", quote="小林"),
+                SetFact(field="birth_year", value=2010, quote="2010年"))
     assert g.kind == "underage" and s.stage == "blocked"
-    s, g = step(s, "我改一下，其实是1996年的", SetFact(field="birth_year", value=1996))
+    s, g = step(s, "我改一下，其实是1996年的", SetFact(field="birth_year", value=1996, quote="1996年"))
     assert g.kind == "underage" and s.stage == "blocked"
     s, g = step(s, "对", *sig("affirm"))
     assert g.kind == "underage"
@@ -518,7 +524,7 @@ def test_done_then_new_preference_is_confirmed_inline_and_ready_flag_recomputed(
     assert s.stage == "done" and g.kind == "ongoing_ack" and s.ready_for_pool
     # 入池之后拒绝回答：照常解释一次
     s, g = step(s, "收入我不想说了", DeclineFact(field="income_wan"))
-    assert g.kind == "explain_decline" and s.stage == "done"
+    assert g.kind == "explain_decline" and not s.ready_for_pool
 
 
 def test_irrelevant_signals_are_ignored():
@@ -602,8 +608,16 @@ def test_done_user_who_loses_a_required_fact_is_asked_for_it_again():
     assert s.stage == "done" and not s.ready_for_pool
     assert (g.kind, g.field) == ("ask_fact", "education") and "开始匹配必须" in g.content
     assert g.content.rstrip().endswith("？")
-    s, g = step(s, "硕士", SetFact(field="education", value="master"))
-    assert g.kind == "ongoing_ack" and s.ready_for_pool
+    s, g = step(s, "硕士", SetFact(field="education", value="master", quote="硕士"))
+    assert g.kind == "readback" and not s.ready_for_pool
+    s, g = step(s, "资料都对", *sig("affirm"))
+    assert g.kind == "draft_texts"
+    s, g = step(s, "补一段介绍", SetText(which="self_description", text=TEXTS.self_description))
+    assert g.kind == "confirm_texts"
+    s, g = step(s, "文字没问题", *sig("affirm"))
+    assert g.kind == "visibility_notice"
+    s, g = step(s, "知道了", *sig("affirm"))
+    assert g.kind == "done" and s.ready_for_pool
     # 入池后明确拒绝回答必填项：解释一次（说明暂时没法匹配），之后不追着问
     s, g = step(s, "学历我不想说了", DeclineFact(field="education"))
     assert g.kind == "explain_decline" and "必须" in g.content and not s.ready_for_pool
@@ -617,7 +631,7 @@ def test_user_found_underage_after_pool_entry_is_no_longer_ready_for_pool():
     # 入池后（ready_for_pool 为真）用户说出自己未满 18 岁：被封禁的同时必须不再算作可入池
     s = at("done", profile_with(texts=TEXTS), photo_count=1, ready_for_pool=True, texts_confirmed=True,
            notice_acked=True, awaiting=Goal(kind="ongoing_ack"))
-    s, g = step(s, "其实我是2010年的", SetFact(field="birth_year", value=2010))
+    s, g = step(s, "其实我是2010年的", SetFact(field="birth_year", value=2010, quote="2010年"))
     assert g.kind == "underage" and s.stage == "blocked"
     assert not s.ready_for_pool
 
@@ -791,8 +805,10 @@ def test_vague_need_is_asked_once_after_hard_conditions_and_before_texts():
     s, g = step(s, "不行", *sig("firm"))
     assert g.kind == "clarify_vague" and "不要太矮" in g.content and g.ids == [s.vague_notes[0].id]
     s, g = step(s, "175以上吧", pref(None, "height_cm", ">=", 175, "hard", "175以上"))
-    assert s.vague_notes == [] and s.ideal_partner_material == []
+    assert s.vague_notes[0].preference_id == "p2" and not s.ideal_partner_material
     assert g.kind == "confirm_items"
+    s, g = step(s, "对", *sig("affirm"))
+    assert not s.vague_notes and not s.ideal_partner_material
 
 
 def test_vague_need_without_result_goes_into_texts_material_and_is_not_asked_again():
@@ -809,8 +825,9 @@ def test_vague_need_cleared_by_no_limit_or_by_a_preference_on_its_field():
     s = at("needs", profile_with())
     s, g = step(s, "收入别太低，个子也别太矮", _vague("收入别太低", "income_wan"), _vague("别太矮", "height_cm"))
     s, g = step(s, "身高170以上", pref(None, "height_cm", ">=", 170, "hard", "身高170以上"))
-    assert [n.field for n in s.vague_notes] == ["income_wan"]          # 字段有了偏好：自动清掉
+    assert [n.field for n in s.vague_notes] == ["income_wan", "height_cm"]
     s, g = step(s, "对", *sig("affirm"))
+    assert [n.field for n in s.vague_notes] == ["income_wan"]
     s, g = step(s, "没了", *sig("needs_done"))
     while g.kind != "clarify_vague":
         s, g = step(s, "嗯", *sig("firm"))

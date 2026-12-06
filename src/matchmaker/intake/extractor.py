@@ -107,15 +107,19 @@ class TurnExtractor:
                 f"## 请处理\n\n只处理最后一条用户消息：\n「{last_user}」")
         return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
-    def extract(self, state: IntakeState, as_of: date) -> list:
-        """任何失败（调用异常、不是 JSON、形状不对）都返回 []；无法解析的单条指令被丢掉，其余保留。"""
+    def extract(self, state: IntakeState, as_of: date, *, keep_rejected: bool = False) -> list:
+        """调用或外层形状失败返回 []；需要追踪编号或错误时保留单条失败指令。"""
         try:
             raw = chat_json(self.model, self.messages(state, as_of))
         except Exception as e:   # noqa: BLE001 — 提取失败按"没有提取到任何指令"处理
             self.failures += 1
             logger.info("提取失败：%s: %s", type(e).__name__, e)
             return []
-        ops, errors = parse_ops(clean_json(raw))
+        if not isinstance(raw.get("ops"), list):
+            self.failures += 1
+            logger.info("提取失败：模型输出必须是含 ops 列表的对象")
+            return []
+        ops, errors = parse_ops(clean_json(raw), keep_rejected=keep_rejected)
         self.dropped_entries += len(errors)
         for err in errors:
             logger.info("指令无法解析：%s", err)

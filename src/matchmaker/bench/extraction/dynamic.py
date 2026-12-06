@@ -12,17 +12,22 @@ from __future__ import annotations
 import logging
 import math
 import random
+import re
 import statistics
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from typing import Callable, Sequence
 
 from matchmaker.bench.extraction.cases import Case
+from matchmaker.bench.extraction.cases import Turn as CaseTurn
 from matchmaker.bench.extraction.scoring import METRICS, score
 from matchmaker.bench.matching.labels import render_card
+from matchmaker.describe import describe_condition, describe_rule
 from matchmaker.dictionary import FieldDictionary, FieldType
 from matchmaker.intake.engine import IntakeEngine
+from matchmaker.intake.patch import normalized_text
 from matchmaker.intake.state import Turn
+from matchmaker.intake.texts import plain_label
 from matchmaker.llm import ChatMessage, ChatModel
 from matchmaker.paths import PROMPTS_DIR
 from matchmaker.profile import Profile, age_from_birth_year
@@ -38,7 +43,8 @@ STYLE_GUIDES = {
     "changes_mind": "在对话中改一次口：挑卡片上的某一项信息或某一条要求，第一次说的时候说一个和卡片不同的值，"
                     "过一两轮后主动更正为卡片上的值（\"哦等下，我刚才说错了……\"）。整段对话只改口这一次。",
 }
-DYNAMIC_METRICS = (*METRICS, "completion_rate", "median_user_turns", "unconfirmed_rate")
+DYNAMIC_METRICS = (*METRICS, "completion_rate", "median_user_turns", "unconfirmed_rate",
+                   "leakage_avg", "leakage_max", "unsupported_content")
 logger = logging.getLogger(__name__)
 
 
@@ -118,6 +124,7 @@ class DynamicResult:
     user_turns: int
     final: Profile
     rejected_ops: int
+    transcript: list[Turn] = field(default_factory=list)
 
 
 @dataclass
@@ -134,17 +141,64 @@ def scored_fact_keys(dictionary: FieldDictionary) -> set[str]:
             if (fd.required_for_pool or fd.ask_at_intake) and fd.type is not FieldType.TEXT}
 
 
-def persona_case(persona: Persona, dictionary: FieldDictionary, as_of: date) -> Case:
+def persona_case(persona: Persona, dictionary: FieldDictionary, as_of: date,
+                 transcript: Sequence[Turn] = ()) -> Case:
     """把真相档案当作标准答案。真相里不计分的事实（以及 nickname）放进 unscored_facts。"""
     scored = scored_fact_keys(dictionary)
     unscored = ["nickname"] + [k for k in dictionary.fields if k not in scored and k != "nickname"]
     return Case(id=persona.id, category="dynamic", description=f"动态：{persona.style}", as_of=as_of,
-                transcript=[], gold=persona.truth, unscored_facts=unscored)
+                transcript=[CaseTurn(role=t.role, content=t.content) for t in transcript],
+                gold=persona.truth, unscored_facts=unscored)
+
+
+def _card_phrases(persona: Persona, dictionary: FieldDictionary, as_of: date) -> list[set[str]]:
+    """每条卡片信息的可识别表述，供逐轮的逐字诊断使用。"""
+    p = persona.truth
+    phrases: list[set[str]] = []
+    numeric_units = {"height_cm": "厘米", "weight_kg": "公斤", "assets_wan": "万", "income_wan": "万"}
+    for key, fact in p.facts.items():
+        fd = dictionary.fields.get(key)
+        if fd is None or fd.derived_from:
+            continue
+        label = plain_label(key, dictionary)
+        if fact.status == "declined":
+            phrases.append({f"{label}不愿透露", f"{label}不说"})
+            continue
+        value = dictionary.display(key, fact.value)
+        if key == "birth_year":
+            phrases.append({f"{value}年", f"我{age_from_birth_year(fact.value, as_of):g}岁"})
+        elif fd.type is FieldType.NUMBER:
+            phrases.append({f"{label}{value}", f"{label}是{value}", f"{label}:{value}",
+                            f"我{value}{numeric_units[key]}" if key in numeric_units else ""})
+        elif fd.type is FieldType.BOOL:
+            phrases.append({f"{label}:{value}", f"{label}是{value}"})
+        else:
+            phrases.append({value, f"{label}:{value}"})
+    phrases += [{p.quote, describe_condition(p, dictionary)} for p in p.preferences if p.confirmed]
+    prefs = {p.id: p for p in p.preferences}
+    phrases += [{r.quote, describe_rule(r, prefs.get(r.then.target), dictionary)} for r in p.rules if r.confirmed]
+    phrases += [{p.texts.self_description}, {p.texts.ideal_partner}]
+    return [{normalized_text(v) for v in choices if len(normalized_text(v)) >= 2} for choices in phrases]
+
+
+def _leakage_counts(persona: Persona, turns: Sequence[Turn], dictionary: FieldDictionary, as_of: date) -> list[int]:
+    pending = _card_phrases(persona, dictionary, as_of)
+    counts = []
+    for turn in turns:
+        if turn.role != "user":
+            continue
+        text = normalized_text(turn.content)
+        remaining = [choices for choices in pending if not any(
+            re.search(re.escape(v) + (r"(?!\d)" if v[-1].isdigit() else ""), text) for v in choices)]
+        counts.append(len(pending) - len(remaining))
+        pending = remaining
+    return counts
 
 
 def dynamic_metrics(personas: Sequence[Persona], results: Sequence[DynamicResult], dictionary: FieldDictionary,
                     as_of: date) -> dict[str, float]:
-    cases = [persona_case(p, dictionary, as_of) for p in personas]
+    transcripts = {r.persona_id: r.transcript for r in results}
+    cases = [persona_case(p, dictionary, as_of, transcripts.get(p.id, ())) for p in personas]
     report = score(cases, {r.persona_id: r.final for r in results}, dictionary)
     metrics = {k: report.metrics[k] for k in METRICS}
     n = len(results)
@@ -153,6 +207,10 @@ def dynamic_metrics(personas: Sequence[Persona], results: Sequence[DynamicResult
     metrics["median_user_turns"] = float(statistics.median(reached)) if reached else math.nan
     items = [x for r in results for x in [*r.final.preferences, *r.final.rules]]
     metrics["unconfirmed_rate"] = sum(not x.confirmed for x in items) / len(items) if items else 0.0
+    leakage = [count for p in personas for count in _leakage_counts(p, transcripts.get(p.id, ()), dictionary, as_of)]
+    metrics["leakage_avg"] = statistics.mean(leakage) if leakage else 0.0
+    metrics["leakage_max"] = max(leakage, default=0)
+    metrics["unsupported_content"] = report.metrics["unsupported_content"]
     return metrics
 
 
@@ -182,6 +240,7 @@ def run_dynamic(personas: Sequence[Persona], engine_factory: Callable[[], Intake
             rejected += len(r.rejected)
             state = r.state
         results.append(DynamicResult(persona_id=persona.id, reached_pool=state.stage == "done" and state.ready_for_pool,
-                                     user_turns=turns, final=state.profile, rejected_ops=rejected))
+                                     user_turns=turns, final=state.profile, rejected_ops=rejected,
+                                     transcript=state.transcript))
     return DynamicReport(agent_model=agent_model, sim_model=sim_model.name,
                          metrics=dynamic_metrics(personas, results, dictionary, as_of), results=results)

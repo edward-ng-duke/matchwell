@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 
-from matchmaker.llm import ChatMessage, ChatModel
+from matchmaker.llm import ChatMessage, ChatModel, parse_json_object
 
 
 class MeteredChatModel:
@@ -31,6 +31,11 @@ class MeteredChatModel:
         finally:
             self.seconds += time.perf_counter() - start
         self.completion_chars += len(reply or "")
+        if json_mode:
+            try:
+                parse_json_object(reply or "")
+            except ValueError:
+                self.errors += 1     # chat_json 仍负责重试
         return reply
 
     def usage(self) -> dict[str, float]:

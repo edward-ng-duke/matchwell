@@ -21,10 +21,21 @@ from matchmaker.intake.patch import (
     parse_ops,
 )
 from matchmaker.profile import validate_profile
-from tests.intake_helpers import AS_OF, D, PARAMS, SAID, apply, base, pref, rule
+from tests.intake_helpers import AS_OF, D, PARAMS, SAID, base, pref, rule
 
 AGE_PREF = pref(None, "age", "<=", 30, "hard", "我希望对方30岁以下")
 ASSET_WHEN = [{"field": "assets_wan", "op": ">=", "value": 1000}]
+
+
+FACT_EVIDENCE = [
+    "我养宠物，平时遛狗", "没有宗教", "年薪30万", "年薪35万", "年薪40万", "年薪50万",
+    "身高一米七", "身高170", "身高150", "我是2010年出生的", "我住徐汇", "我住松江",
+    "叫我" + "小" * 50, "职业是" + "产" * 51,
+]
+
+
+def apply(profile, ops, said=(*SAID, *FACT_EVIDENCE)):
+    return apply_patch(profile, ops, said, D, AS_OF, PARAMS)
 
 
 def with_age_pref(confirmed: bool = False):
@@ -51,41 +62,42 @@ def test_params_defaults_and_yaml_agree(tmp_path):
 # ---------------------------------------------------------------- 事实
 
 def test_set_fact_and_inferred_flag():
-    r = apply(base(), [SetFact(field="height_cm", value=163), SetFact(field="has_pet", value=True, inferred=True)])
+    r = apply(base(), [SetFact(field="height_cm", value=163, quote="163"), SetFact(field="has_pet", value=True, quote="平时遛狗", inferred=True)])
     facts = r.profile.facts
     assert facts["height_cm"].value == 163 and facts["height_cm"].confirmed
     assert facts["has_pet"].value is True and not facts["has_pet"].confirmed
     assert facts["height_cm"].visibility is Visibility.SAYABLE and not facts["height_cm"].verified
     # 字段默认可见性：宗教是"问过主人才能说"
-    r = apply(base(), [SetFact(field="religion", value="none")])
+    r = apply(base(), [SetFact(field="religion", value="none", quote="没有宗教")])
     assert r.profile.facts["religion"].visibility is Visibility.ASK_FIRST
 
 
 def test_set_fact_keeps_existing_visibility_and_same_value_never_unconfirms():
-    p = apply(base(), [SetFact(field="income_wan", value=30)]).profile
+    p = apply(base(), [SetFact(field="income_wan", value=30, quote="年薪30万")]).profile
     p = apply(p, [SetVisibility(field="income_wan", visibility="match_only")]).profile
-    r = apply(p, [SetFact(field="income_wan", value=35)])
+    r = apply(p, [SetFact(field="income_wan", value=35, quote="年薪35万")])
     assert r.profile.facts["income_wan"].visibility is Visibility.MATCH_ONLY
     assert r.profile.facts["income_wan"].value == 35
     # 已确认的事实被模型以"推断"重复一遍：不改回未确认，档案不变
-    r2 = apply(r.profile, [SetFact(field="income_wan", value=35, inferred=True)])
+    r2 = apply(r.profile, [SetFact(field="income_wan", value=35, quote="年薪35万", inferred=True)])
     assert r2.profile.facts["income_wan"].confirmed and r2.profile == r.profile
     # 推断的事实被用户确认后，模型给出 inferred=False：改为已确认
-    p = apply(base(), [SetFact(field="has_pet", value=True, inferred=True)]).profile
-    assert apply(p, [SetFact(field="has_pet", value=True)]).profile.facts["has_pet"].confirmed
+    p = apply(base(), [SetFact(field="has_pet", value=True, quote="平时遛狗", inferred=True)]).profile
+    assert apply(p, [SetFact(field="has_pet", value=True, quote="养宠物")]).profile.facts["has_pet"].confirmed
 
 
 def test_decline_and_set_visibility():
-    r = apply(base(), [DeclineFact(field="income_wan"), SetFact(field="height_cm", value=163),
+    r = apply(base(), [DeclineFact(field="income_wan"), SetFact(field="height_cm", value=163, quote="163"),
                        SetVisibility(field="height_cm", visibility="match_only")])
     assert r.profile.facts["income_wan"].status == "declined" and r.profile.facts["income_wan"].value is None
     assert r.profile.facts["height_cm"].visibility is Visibility.MATCH_ONLY
     # 后来又愿意说了：拒绝回答改为已知
-    r2 = apply(r.profile, [SetFact(field="income_wan", value=40)])
+    r2 = apply(r.profile, [SetFact(field="income_wan", value=40, quote="年薪40万")])
     assert r2.profile.facts["income_wan"].status == "known" and r2.profile.facts["income_wan"].value == 40
-    # 没有这条事实时不能改可见性，也不能删除
+    # 没有事实时仍可登记可见性，删除不存在的事实会拒绝
     r3 = apply(base(), [SetVisibility(field="height_cm", visibility="match_only"), RemoveFact(field="height_cm")])
-    assert len(r3.rejected) == 2 and not r3.profile.facts
+    assert len(r3.rejected) == 1 and not r3.profile.facts
+    assert dict(r3.visibility_updates) == {"height_cm": Visibility.MATCH_ONLY}
     r4 = apply(r.profile, [RemoveFact(field="height_cm")])
     assert "height_cm" not in r4.profile.facts
 
@@ -176,9 +188,9 @@ def test_custom_checks_extra_facts_and_texts():
 
 
 @pytest.mark.parametrize("op, fragment", [
-    (SetFact(field="shoe_size", value=40), "shoe_size"),
-    (SetFact(field="age", value=30), "age"),                       # 派生字段不能直接写
-    (SetFact(field="height_cm", value="一米七"), "height_cm"),
+    (SetFact(field="shoe_size", value=40, quote="鞋码40"), "shoe_size"),
+    (SetFact(field="age", value=30, quote="30岁"), "age"),                       # 派生字段不能直接写
+    (SetFact(field="height_cm", value="一米七", quote="身高一米七"), "height_cm"),
     (pref(None, "age", "between", [35, 25], "hard", SAID[0]), "between"),
     (pref("p9", "age", "<=", 30, "hard", SAID[0]), "p9"),
     (RemoveRule(id="r9"), "r9"),
@@ -189,7 +201,7 @@ def test_custom_checks_extra_facts_and_texts():
     (rule(None, [{"field": "assets_wan", "op": ">=", "value": "很多"}], "p1", "waive", SAID[1]), "assets_wan"),
 ])
 def test_bad_op_is_rejected_alone(op, fragment):
-    good = SetFact(field="height_cm", value=163)
+    good = SetFact(field="height_cm", value=163, quote="163")
     start = with_age_pref() if isinstance(op, UpsertRule) else base()
     r = apply(start, [op, good])
     assert len(r.rejected) == 1 and fragment in r.rejected[0].reason and r.applied == (good,)
@@ -217,22 +229,22 @@ def test_no_op_can_touch_verified_or_status():
     for model in (SetFact, DeclineFact, RemoveFact, SetVisibility, AddExtraFact, SetText, Signal):
         assert "verified" not in model.model_fields and "status" not in model.model_fields
     with pytest.raises(ValidationError):
-        SetFact(field="height_cm", value=163, verified=True)
+        SetFact(field="height_cm", value=163, quote="163", verified=True)
     # 合法指令不会改动 verified 和 status
-    p = apply(base(), [SetFact(field="height_cm", value=163), DeclineFact(field="income_wan")]).profile
+    p = apply(base(), [SetFact(field="height_cm", value=163, quote="163"), DeclineFact(field="income_wan")]).profile
     assert p.status == "onboarding" and not any(f.verified for f in p.facts.values())
 
 
 def test_parse_ops_keeps_good_entries_and_reports_bad_ones():
     ops, errors = parse_ops({"ops": [
-        {"kind": "set_fact", "field": "height_cm", "value": 163},
+        {"kind": "set_fact", "field": "height_cm", "value": 163, "quote": "163"},
         "不是对象",
         {"kind": "no_such_kind"},
         {"kind": "signal", "name": "affirm"},
         {"kind": "signal", "name": "make_me_verified"},
         {"kind": "decline_fact", "field": "income_wan"},
     ]})
-    assert ops == [SetFact(field="height_cm", value=163), Signal(name="affirm"), DeclineFact(field="income_wan")]
+    assert ops == [SetFact(field="height_cm", value=163, quote="163"), Signal(name="affirm"), DeclineFact(field="income_wan")]
     assert len(errors) == 3
     for raw in (None, [], {"ops": "x"}, {"nothing": []}, "ops"):
         ops, errors = parse_ops(raw)
@@ -242,29 +254,29 @@ def test_parse_ops_keeps_good_entries_and_reports_bad_ones():
 
 def test_version_bumps_once_per_patch_and_not_when_unchanged():
     p = base()
-    r = apply(p, [SetFact(field="height_cm", value=163), AGE_PREF, DeclineFact(field="income_wan")])
+    r = apply(p, [SetFact(field="height_cm", value=163, quote="163"), AGE_PREF, DeclineFact(field="income_wan")])
     assert r.profile.profile_version == p.profile_version + 1
-    r2 = apply(r.profile, [SetFact(field="height_cm", value=163), Signal(name="affirm")])
+    r2 = apply(r.profile, [SetFact(field="height_cm", value=163, quote="163"), Signal(name="affirm")])
     assert r2.profile.profile_version == r.profile.profile_version and r2.profile == r.profile
-    r3 = apply(r.profile, [SetFact(field="shoe_size", value=1)])
+    r3 = apply(r.profile, [SetFact(field="shoe_size", value=1, quote="鞋码1")])
     assert r3.profile == r.profile and r3.applied == ()
 
 
 def test_input_profile_is_not_mutated():
     p = with_age_pref()
     before = p.model_dump()
-    apply(p, [RemovePreference(id="p1"), SetFact(field="height_cm", value=170)])
+    apply(p, [RemovePreference(id="p1"), SetFact(field="height_cm", value=170, quote="身高170")])
     assert p.model_dump() == before
 
 
 def test_underage_birth_year_is_kept_for_the_controller():
     # 未满 18 岁不在 apply_patch 里拦：用户亲口说的照样写入，由 controller 处理
-    r = apply(base(), [SetFact(field="birth_year", value=2010), SetFact(field="height_cm", value=150)])
+    r = apply(base(), [SetFact(field="birth_year", value=2010, quote="2010年"), SetFact(field="height_cm", value=150, quote="身高150")])
     assert r.profile.facts["birth_year"].value == 2010 and r.rejected == ()
     # 但不合理的年份（未来、太早）照常拒绝
     for year in (2030, 1800):
-        assert apply(base(), [SetFact(field="birth_year", value=year)]).rejected
-    assert apply_patch(base(), [SetFact(field="birth_year", value=2008)], [], D, date(2026, 12, 6),
+        assert apply(base(), [SetFact(field="birth_year", value=year, quote=f"{year}年")], [f"{year}年出生"]).rejected
+    assert apply_patch(base(), [SetFact(field="birth_year", value=2008, quote="2008年")], ["2008年出生"], D, date(2026, 12, 6),
                        PARAMS).profile.facts["birth_year"].value == 2008
 
 
@@ -297,15 +309,15 @@ def test_duplicate_new_preference_keeps_its_number_pointing_at_the_existing_one(
 
 
 def test_inferred_value_cannot_overwrite_a_confirmed_fact():
-    profile = apply(base(), [SetFact(field="district", value="xuhui")]).profile
-    r = apply(profile, [SetFact(field="district", value="songjiang", inferred=True)])
+    profile = apply(base(), [SetFact(field="district", value="xuhui", quote="我住徐汇")]).profile
+    r = apply(profile, [SetFact(field="district", value="songjiang", quote="我住松江", inferred=True)])
     assert len(r.rejected) == 1 and r.profile.facts["district"].value == "xuhui"
     assert r.profile.facts["district"].confirmed
     # 未确认的推断值可以被新的推断值替换；用户亲口说的新值照常覆盖
-    inferred = apply(base(), [SetFact(field="district", value="xuhui", inferred=True)]).profile
-    r = apply(inferred, [SetFact(field="district", value="songjiang", inferred=True)])
+    inferred = apply(base(), [SetFact(field="district", value="xuhui", quote="我住徐汇", inferred=True)]).profile
+    r = apply(inferred, [SetFact(field="district", value="songjiang", quote="我住松江", inferred=True)])
     assert r.rejected == () and r.profile.facts["district"].value == "songjiang"
-    r = apply(profile, [SetFact(field="district", value="songjiang")])
+    r = apply(profile, [SetFact(field="district", value="songjiang", quote="我住松江")])
     assert r.rejected == () and r.profile.facts["district"].value == "songjiang"
 
 
@@ -326,48 +338,49 @@ def test_extra_fact_visibility_can_be_set_when_added_and_changed_later():
 
 def test_inferred_underage_birth_year_is_rejected():
     # 未满 18 岁的例外只给用户亲口说的出生年份（之后会被封禁）；推断出来的超范围值不存，免得没被封禁的档案不合法
-    r = apply(base(), [SetFact(field="birth_year", value=2010, inferred=True)])
+    r = apply(base(), [SetFact(field="birth_year", value=2010, quote="2010年", inferred=True)])
     assert len(r.rejected) == 1 and "birth_year" not in r.profile.facts
-    assert apply(base(), [SetFact(field="birth_year", value=2010)]).profile.facts["birth_year"].value == 2010
+    assert apply(base(), [SetFact(field="birth_year", value=2010, quote="2010年")]).profile.facts["birth_year"].value == 2010
 
 
 def test_birth_year_of_someone_just_turned_18_is_accepted_in_later_years():
     # 字典的出生年份上限不能写死：2027 年里，2009 年出生的人刚满 18 岁
     as_of = date(2027, 3, 1)
-    r = apply_patch(base(), [SetFact(field="birth_year", value=2009)], [], D, as_of, PARAMS)
+    r = apply_patch(base(), [SetFact(field="birth_year", value=2009, quote="2009年")], ["2009年出生"], D, as_of, PARAMS)
     assert r.rejected == () and r.profile.facts["birth_year"].value == 2009
     # 推断出来的未满 18 岁的年份、未来的年份照常拒绝
-    assert apply_patch(base(), [SetFact(field="birth_year", value=2010, inferred=True)], [], D, as_of, PARAMS).rejected
-    assert apply_patch(base(), [SetFact(field="birth_year", value=2028)], [], D, as_of, PARAMS).rejected
+    assert apply_patch(base(), [SetFact(field="birth_year", value=2010, quote="2010年", inferred=True)], ["2010年出生"], D, as_of, PARAMS).rejected
+    assert apply_patch(base(), [SetFact(field="birth_year", value=2028, quote="2028年")], ["2028年出生"], D, as_of, PARAMS).rejected
 
 
 def test_inferred_value_cannot_overwrite_a_declined_fact():
     # PRD 7.2、7.4：拒绝回答的项以后不再追问。推断值盖掉"不愿透露"会让 agent 回头去确认这一项（等于又问了一遍）
     declined = apply(base(), [DeclineFact(field="income_wan")]).profile
-    r = apply(declined, [SetFact(field="income_wan", value=50, inferred=True)])
+    r = apply(declined, [SetFact(field="income_wan", value=50, quote="年薪50万", inferred=True)])
     assert len(r.rejected) == 1 and r.profile.facts["income_wan"].status == "declined"
     # 用户自己改主意、亲口说出来的值照常写入
-    r = apply(declined, [SetFact(field="income_wan", value=50)])
+    r = apply(declined, [SetFact(field="income_wan", value=50, quote="年薪50万")])
     assert r.rejected == () and r.profile.facts["income_wan"].value == 50 and r.profile.facts["income_wan"].confirmed
 
 
 def test_visibility_request_before_the_fact_in_the_same_message_still_applies():
     # "我年薪50万，别告诉对方"：模型先输出 set_visibility、后输出 set_fact 时，不能因为顺序把收入存成"可以说"
-    r = apply(base(), [SetVisibility(field="income_wan", visibility="match_only"), SetFact(field="income_wan", value=50)])
+    r = apply(base(), [SetVisibility(field="income_wan", visibility="match_only"), SetFact(field="income_wan", value=50, quote="年薪50万")])
     assert r.rejected == () and r.profile.facts["income_wan"].visibility is Visibility.MATCH_ONLY
     r = apply(base(), [SetVisibility(field="出差", visibility="ask_first"),
                        AddExtraFact(topic="出差", answer="每个月一半时间出差", quote="对方30岁")])
     assert r.rejected == () and r.profile.extra_facts[0].visibility is Visibility.ASK_FIRST
-    # 整条消息里都没有这项事实：照常拒绝
+    # 整条消息里都没有这项事实：仍记录可见性
     r = apply(base(), [SetVisibility(field="income_wan", visibility="match_only")])
-    assert len(r.rejected) == 1 and "income_wan" not in r.profile.facts
+    assert not r.rejected and "income_wan" not in r.profile.facts
+    assert dict(r.visibility_updates) == {"income_wan": Visibility.MATCH_ONLY}
 
 
 def test_text_facts_are_limited_to_50_chars():
     # 昵称、职业这类文本事实会原样出现在可见性告知和第三步里：超过 50 字的整条拒绝
-    ok = apply(base(), [SetFact(field="nickname", value="小" * 50)])
+    ok = apply(base(), [SetFact(field="nickname", value="小" * 50, quote="叫我")])
     assert ok.rejected == () and ok.profile.facts["nickname"].value == "小" * 50
-    r = apply(base(), [SetFact(field="occupation", value="产" * 51), SetFact(field="height_cm", value=163)])
+    r = apply(base(), [SetFact(field="occupation", value="产" * 51, quote="职业是"), SetFact(field="height_cm", value=163, quote="163")])
     assert len(r.rejected) == 1 and "50" in r.rejected[0].reason and "occupation" not in r.profile.facts
     assert r.profile.facts["height_cm"].value == 163
 

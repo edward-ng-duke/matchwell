@@ -64,12 +64,12 @@ def test_extractor_shows_known_declined_and_visibility():
 
 
 def test_extractor_parses_ops():
-    reply = ops_json({"kind": "set_fact", "field": "height_cm", "value": 163},
+    reply = ops_json({"kind": "set_fact", "field": "height_cm", "value": 163, "quote": "身高163"},
                      {"kind": "upsert_preference", "id": None, "field": "age", "op": "<=", "value": 30,
                       "strength": "hard", "quote": "我希望对方30岁以下"},
                      {"kind": "signal", "name": "affirm"})
     ops = TurnExtractor(FakeChatModel([reply]), D, PARAMS).extract(state(), AS_OF)
-    assert ops == [SetFact(field="height_cm", value=163),
+    assert ops == [SetFact(field="height_cm", value=163, quote="身高163"),
                    UpsertPreference(id=None, field="age", op="<=", value=30, strength="hard",
                                     quote="我希望对方30岁以下"),
                    Signal(name="affirm")]
@@ -86,11 +86,11 @@ def test_extractor_returns_empty_on_garbage_or_exception():
 
 
 def test_extractor_drops_unparseable_entries_but_keeps_the_rest():
-    reply = ops_json({"kind": "set_fact", "field": "height_cm", "value": 163},
+    reply = ops_json({"kind": "set_fact", "field": "height_cm", "value": 163, "quote": "身高163"},
                      {"kind": "set_fact", "field": "height_cm", "value": 163, "verified": True},
                      {"kind": "make_me_admin"}, "随便写点", {"kind": "signal", "name": "needs_done"})
     ops = TurnExtractor(FakeChatModel([reply]), D, PARAMS).extract(state(), AS_OF)
-    assert ops == [SetFact(field="height_cm", value=163), Signal(name="needs_done")]
+    assert ops == [SetFact(field="height_cm", value=163, quote="身高163"), Signal(name="needs_done")]
 
 
 def test_extractor_works_on_empty_profile_and_no_awaiting():
@@ -139,11 +139,11 @@ def _texts_json(a: int, b: int, drop: str | None = None) -> str:
 
 
 def test_draft_texts_parses_and_rejects_bad_lengths():
-    r = Responder(FakeChatModel([_texts_json(60, 150)]), D).draft_texts(state())
+    r = Responder(FakeChatModel([_texts_json(60, 150)] * 2), D).draft_texts(state())
     assert r == ("我" * 60, "你" * 150)
     for bad in (_texts_json(19, 100), _texts_json(100, 151), _texts_json(100, 100, drop="ideal_partner"),
                 '{"self_description": 1, "ideal_partner": 2}'):
-        assert Responder(FakeChatModel([bad]), D).draft_texts(state()) is None
+        assert Responder(FakeChatModel([bad] * 2), D).draft_texts(state()) is None
     assert Responder(FakeChatModel(["不是 JSON"] * 3), D).draft_texts(state()) is None
 
     def boom(messages):
@@ -158,7 +158,8 @@ def test_draft_texts_sends_user_words_and_private_fields():
     Responder(model, D).draft_texts(s)
     sent = text_of(seen[0])
     assert "我周末喜欢带猫在家做饭" in sent
-    assert "资产" in sent.split("不要写进")[-1]        # 只用于匹配的事实被列为不能写进文字的内容
+    assert "资产" not in seen[0][-1]["content"]
+    assert "资产" in seen[1][-1]["content"]
     assert model.calls[0]["json_mode"] is True
 
 
@@ -207,9 +208,9 @@ def test_vague_needs_are_noted_by_extraction_and_asked_by_clarify_vague():
 
 def test_draft_texts_allow_short_texts_and_prompt_forbids_padding():
     # 负责人决定 F：下限 20 字（上限 150 不变）；提示词不再要求凑字数，明确"内容少就写短"
-    assert Responder(FakeChatModel([_texts_json(20, 150)]), D).draft_texts(state()) == ("我" * 20, "你" * 150)
+    assert Responder(FakeChatModel([_texts_json(20, 150)] * 2), D).draft_texts(state()) == ("我" * 20, "你" * 150)
     for bad in (_texts_json(19, 100), _texts_json(100, 151)):
-        assert Responder(FakeChatModel([bad]), D).draft_texts(state()) is None
+        assert Responder(FakeChatModel([bad] * 2), D).draft_texts(state()) is None
     texts = (PROMPTS_DIR / "intake_texts.md").read_text(encoding="utf-8")
     assert "仍然要满足字数" not in texts and "60" not in texts
     assert "20" in texts and "150" in texts and "不补充" in texts and "内容少就写短" in texts

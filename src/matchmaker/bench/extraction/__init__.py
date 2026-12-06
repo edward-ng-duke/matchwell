@@ -21,13 +21,24 @@ from matchmaker.profile import Profile
 def run(cases: list[Case], extractor: Extractor, dictionary: FieldDictionary) -> ExtractionReport:
     """对每个用例调用提取器并评分。某个用例出错（模型输出不是合法 JSON、形状不对、调用失败）时记为提取失败，继续跑其余用例。"""
     extracted: dict[str, Profile | None] = {}
+    partial: list[str] = []
+    empty: list[str] = []
     for case in cases:
         try:
-            extracted[case.id] = extractor.extract(case.transcript, dictionary, case.as_of)
+            profile = extractor.extract(case.transcript, dictionary, case.as_of)
+            extracted[case.id] = profile
+            if isinstance(extractor, IntakeReplayExtractor) and extractor.failed_turns:
+                partial.append(case.id)
+            elif not any((profile.facts, profile.preferences, profile.rules, profile.custom_checks,
+                          profile.extra_facts, profile.texts.self_description, profile.texts.ideal_partner)):
+                empty.append(case.id)
         except Exception as e:   # noqa: BLE001 — 一个用例失败不能中断整次评测
             print(f"[提取失败] {case.id}：{type(e).__name__}: {e}", file=sys.stderr)
             extracted[case.id] = None
-    return score(cases, extracted, dictionary, extractor=getattr(extractor, "name", type(extractor).__name__))
+    report = score(cases, extracted, dictionary, extractor=getattr(extractor, "name", type(extractor).__name__))
+    report.partial_failed_cases = partial
+    report.no_extractable_cases = empty
+    return report
 
 
 __all__ = [

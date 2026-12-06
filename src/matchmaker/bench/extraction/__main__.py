@@ -58,13 +58,15 @@ def format_report(report: ExtractionReport, n_cases: int) -> str:
     verdict = "达标" if report.passed["trap_hits"] else "未达标"
     lines.append(_pad(METRIC_NAMES["trap_hits"], 18) + _pad(str(report.metrics["trap_hits"]), 8)
                  + _pad(f"={TRAP_HITS_MAX}", 8) + verdict)
+    lines.append(f"无依据内容数          {report.metrics['unsupported_content']}")
     lines += ["", "按类别：", _pad("类别", 20) + "".join(_pad(METRIC_NAMES[k][:4], 10) for k in METRICS)
               + _pad("陷阱命中", 10)]
     for cat, metrics in report.by_category.items():
         lines.append(_pad(CATEGORY_NAMES.get(cat, cat), 20) + "".join(_pad(f"{metrics[k]:.2f}", 10) for k in METRICS)
                      + _pad(str(metrics["trap_hits"]), 10))
-    if report.failed_cases:
-        lines += ["", "提取失败的用例：" + "、".join(report.failed_cases)]
+    for label, cases in (("无可提取内容", report.no_extractable_cases), ("部分轮失败", report.partial_failed_cases),
+                         ("整例失败", report.failed_cases)):
+        lines += ["", f"{label}（{len(cases)} 例）" + ("：" + "、".join(cases) if cases else "")]
     return "\n".join(lines)
 
 

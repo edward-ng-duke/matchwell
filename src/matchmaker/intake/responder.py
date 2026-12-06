@@ -7,9 +7,11 @@
 from __future__ import annotations
 
 import logging
+import re
 
-from matchmaker.dictionary import FieldDictionary, Visibility
+from matchmaker.dictionary import FieldDictionary, FieldType, Visibility
 from matchmaker.intake.extractor import render_turns
+from matchmaker.intake.patch import normalized_text
 from matchmaker.intake.state import Goal, IntakeState, clean_text
 from matchmaker.intake.texts import fallback_text
 from matchmaker.llm import ChatMessage, ChatModel, chat_json
@@ -20,7 +22,47 @@ TEXTS_PROMPT_PATH = PROMPTS_DIR / "intake_texts.md"
 MAX_REPLY_CHARS = 300
 TEXT_MIN_CHARS, TEXT_MAX_CHARS = 20, 150     # 负责人决定 F：下限 20
 RECENT_TURNS = 6
+_FIXED_QUESTIONS = {"confirm_items", "confirm_texts", "confirm_visibility", "readback", "readback_which",
+                    "visibility_notice", "explain_decline", "ask_change", "ask_birthday", "clarify_birth_year"}
+_SENTENCE_BOUNDARY = re.compile(r"(?<=[。！？!?])|(?<=\.)(?=\s)")
+_VISIBILITY_WORDS = re.compile(
+    r"(?:别|不能|不要|请勿|不许|可以|允许).{0,12}(?:告诉|说|公开|透露|披露|让.{0,6}知道|给.{0,6}看)"
+    r"|(?:只|仅)(?:用[于来]|做).{0,4}匹配|(?:先问我|先征求|保密|私密|可以说|不能说)"
+)
+_MONTH_DAY = r"[\d一二三四五六七八九十]{1,3}月[\d一二三四五六七八九十]{1,3}[日号]?"
+_BIRTHDAY_WORDS = re.compile(rf"(?:生日|出生|生于).{{0,16}}{_MONTH_DAY}|{_MONTH_DAY}.{{0,6}}(?:生日|出生)")
+_SAFE_INTRO = ("希望有机会认识你，聊一聊彼此的生活。", "期待相识，有机会的话可以聊聊。", "很高兴认识你。")
 logger = logging.getLogger(__name__)
+
+
+def _public_fact(item) -> bool:
+    return item.confirmed and item.visibility == Visibility.SAYABLE
+
+
+def _contains(text: str, fragments: list[str]) -> bool:
+    return any(fragment in text for fragment in fragments)
+
+
+def _fragments(values) -> list[str]:
+    return sorted({normalized_text(v) for v in values if isinstance(v, str) and normalized_text(v)})
+
+
+def private_text_fragments(state: IntakeState, dictionary: FieldDictionary) -> list[str]:
+    profile = state.profile
+    public, private = [], []
+    for key, fact in profile.facts.items():
+        if key in dictionary and dictionary.get(key).type is FieldType.TEXT and fact.status == "known":
+            (public if _public_fact(fact) else private).append(fact.value)
+    for fact in profile.extra_facts:
+        (public if _public_fact(fact) else private).append(fact.answer)
+    return sorted((set(_fragments(state.private_text_values)) - set(_fragments(public))) | set(_fragments(private)))
+
+
+def unsafe_self_description(text: str, state: IntakeState, dictionary: FieldDictionary) -> bool:
+    normalized = normalized_text(text)
+    return (_contains(normalized, private_text_fragments(state, dictionary))
+            or _contains(normalized, _fragments(state.birthday_quotes))
+            or _BIRTHDAY_WORDS.search(normalized) is not None)
 
 
 class Responder:
@@ -63,36 +105,74 @@ class Responder:
             text = ""
         if not text or len(text) > MAX_REPLY_CHARS:
             return fallback_text(goal, self.dictionary)
+        if goal.kind in _FIXED_QUESTIONS:
+            text = "".join(s for s in _SENTENCE_BOUNDARY.split(text) if "?" not in s and "？" not in s).strip()
+            if not text:
+                return fallback_text(goal, self.dictionary)
         return f"{text}\n{goal.content}" if goal.content else text
 
     # ---------------------------------------------------------------- 文字描述
 
-    def texts_messages(self, state: IntakeState) -> list[ChatMessage]:
+    def texts_messages(self, state: IntakeState, which: str = "self_description") -> list[ChatMessage]:
         profile = state.profile
-        private = [self.dictionary.fields[k].label for k, f in profile.facts.items()
-                   if k in self.dictionary.fields and f.visibility != Visibility.SAYABLE]
-        private += [e.topic for e in profile.extra_facts if e.visibility != Visibility.SAYABLE]
-        said = "\n".join(f"- {t.content}" for t in state.transcript if t.role == "user" and t.content.strip())
-        material = "\n".join(f"- {q}" for q in state.ideal_partner_material)
-        user = (f"## 用户在聊天里说过的话\n\n{said or '（没有）'}\n\n"
-                f"## 不要写进文字里的信息\n\n{'、'.join(private) if private else '（没有）'}")
-        if material:
-            user += f"\n\n## 用户对另一半的期望里说不清具体范围的（写进「我想找什么样的人」）\n\n{material}"
+        birthday = _fragments(state.birthday_quotes)
+        messages = [t.content for t in state.transcript if t.role == "user" and t.content.strip()
+                    and not _contains(normalized_text(t.content), birthday)
+                    and not _BIRTHDAY_WORDS.search(normalized_text(t.content))]
+        if which == "self_description":
+            private = _fragments([*state.private_quotes, *state.ideal_partner_material,
+                                  *(n.quote for n in state.vague_notes),
+                                  *(x.quote for x in (*profile.preferences, *profile.rules, *profile.custom_checks)),
+                                  *(e.quote for e in profile.extra_facts if not _public_fact(e)),
+                                  *(q for k, qs in state.fact_quotes.items()
+                                    if k in profile.facts and not _public_fact(profile.facts[k]) for q in qs)])
+            private += private_text_fragments(state, self.dictionary)
+            messages = [m for m in messages if not _contains(normalized_text(m), private)
+                        and not _VISIBILITY_WORDS.search(normalized_text(m))]
+            facts = [f"- {self.dictionary.get(k).label}：{self.dictionary.display(k, f.value)}"
+                     for k, f in profile.facts.items() if k in self.dictionary and f.status == "known" and _public_fact(f)]
+            facts += [f"- {e.topic}：{e.answer}" for e in profile.extra_facts if _public_fact(e)]
+            material = "\n".join(facts) or "（没有）"
+            user = f"## 请起草 self_description\n\n## 已确认且可以说的事实\n\n{material}"
+        else:
+            facts = [f"- {self.dictionary.get(k).label}：{self.dictionary.display(k, f.value)}"
+                     for k, f in profile.facts.items() if k in self.dictionary and f.status == "known"]
+            facts += [f"- {e.topic}：{e.answer}" for e in profile.extra_facts]
+            material = "\n".join(facts) or "（没有）"
+            user = f"## 请起草 ideal_partner（我想找什么样的人）\n\n## 仅供匹配的事实素材\n\n{material}"
+            if state.ideal_partner_material:
+                user += "\n\n## 用户说不清具体范围的期望\n\n" + "\n".join(state.ideal_partner_material)
+        said = "\n".join(f"- {m}" for m in messages)
+        user += f"\n\n## 用户在聊天里说过的话\n\n{said or '（没有）'}"
         return [{"role": "system", "content": self._texts}, {"role": "user", "content": user}]
 
-    def draft_texts(self, state: IntakeState) -> tuple[str, str] | None:
-        """返回 (self_description, ideal_partner)；调用失败、缺键、不是文字或长度不在 20 到 150 字之间时返回 None。"""
+    def _draft_text(self, messages: list[ChatMessage], which: str) -> str | None:
         try:
-            data = chat_json(self.model, self.texts_messages(state))
+            data = chat_json(self.model, messages)
         except Exception as e:   # noqa: BLE001
             self.failures += 1
             logger.info("起草文字描述失败：%s: %s", type(e).__name__, e)
             return None
-        out = []
-        for key in ("self_description", "ideal_partner"):
-            value = data.get(key)
-            value = clean_text(value) if isinstance(value, str) else value
-            if not isinstance(value, str) or not TEXT_MIN_CHARS <= len(value.strip()) <= TEXT_MAX_CHARS:
+        value = data.get(which)
+        value = clean_text(value).strip() if isinstance(value, str) else ""
+        return value if TEXT_MIN_CHARS <= len(value) <= TEXT_MAX_CHARS else None
+
+    def draft_texts(self, state: IntakeState) -> tuple[str, str] | None:
+        """分别起草缺少的两段，公开介绍只收到公开素材。"""
+        public = state.profile.texts.self_description
+        if not public.strip():
+            messages = self.texts_messages(state, "self_description")
+            public = self._draft_text(messages, "self_description")
+            if public is None:
                 return None
-            out.append(clean_text(value).strip())
-        return out[0], out[1]
+            if unsafe_self_description(public, state, self.dictionary):
+                public = self._draft_text(messages, "self_description")
+                if public is None or unsafe_self_description(public, state, self.dictionary):
+                    public = next((text for text in _SAFE_INTRO
+                                   if not unsafe_self_description(text, state, self.dictionary)), None)
+                if public is None:
+                    return None
+        ideal = state.profile.texts.ideal_partner
+        if not ideal.strip():
+            ideal = self._draft_text(self.texts_messages(state, "ideal_partner"), "ideal_partner")
+        return (public, ideal) if ideal is not None else None

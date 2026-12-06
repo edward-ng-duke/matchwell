@@ -9,11 +9,11 @@ from dataclasses import dataclass
 from datetime import date
 
 from matchmaker.dictionary import FieldDictionary
-from matchmaker.intake.controller import PoolCounter, absorb, next_goal
+from matchmaker.intake.controller import PoolCounter, absorb, next_goal, visibility_settings
 from matchmaker.intake.extractor import TurnExtractor
 from matchmaker.intake.params import IntakeParams
 from matchmaker.intake.patch import MAX_TEXT_CHARS, Rejected, SetText, apply_patch
-from matchmaker.intake.responder import Responder
+from matchmaker.intake.responder import Responder, unsafe_self_description
 from matchmaker.intake.state import Goal, IntakeState, Turn, clean_text
 from matchmaker.intake.texts import fallback_text
 from matchmaker.profile import Profile
@@ -79,12 +79,22 @@ class IntakeEngine:
             ops: list = [SetText(which=manual, text=text[:MAX_TEXT_CHARS])]
         else:
             ops = []
-            for op in self.extractor.extract(s, as_of):
+            for op in self.extractor.extract(s, as_of, keep_rejected=True):
                 if isinstance(op, SetText) and (awaiting is None or awaiting.kind != "confirm_texts"):
                     rejected.append(Rejected(op=op, reason="模型只能在确认文字描述（confirm_texts）时修改文字描述"))
                 else:
                     ops.append(op)
-        result = apply_patch(s.profile, ops, self._user_messages(s), self.dictionary, as_of, self.params)
+        said = self._user_messages(s)
+        overrides = visibility_settings(s, self.dictionary)
+        result = apply_patch(s.profile, ops, said, self.dictionary, as_of, self.params, visibility_overrides=overrides)
+        candidate = s.model_copy(update={"profile": result.profile})
+        unsafe = [op for op in result.applied if isinstance(op, SetText) and op.which == "self_description"
+                  and (unsafe_self_description(op.text, s, self.dictionary)
+                       or unsafe_self_description(op.text, candidate, self.dictionary))]
+        if unsafe:
+            rejected.extend(Rejected(op=op, reason="自我介绍包含非公开事实") for op in unsafe)
+            result = apply_patch(s.profile, [op for op in ops if op not in unsafe], said, self.dictionary,
+                                 as_of, self.params, visibility_overrides=overrides)
         rejected.extend(result.rejected)
         s = absorb(s, result, self.dictionary, as_of, self.params)
         s, goal = self._next(s, as_of)
@@ -112,7 +122,8 @@ class IntakeEngine:
         if _manual_text_field(previous) is None:
             drafted = self.responder.draft_texts(s)
             if drafted is not None:
-                ops = [SetText(which=k, text=v) for k, v in zip(TEXT_KEYS, drafted)]
+                ops = [SetText(which=k, text=v) for k, v in zip(TEXT_KEYS, drafted)
+                       if not getattr(s.profile.texts, k).strip()]
                 result = apply_patch(s.profile, ops, [], self.dictionary, as_of, self.params)
                 if not result.rejected:
                     s = s.model_copy(update={"profile": result.profile}, deep=True)

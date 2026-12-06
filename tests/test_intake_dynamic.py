@@ -35,7 +35,8 @@ POOL = load_pool(POOL_PATH)
 TEXTS_PROMPT = TEXTS_PROMPT_PATH.read_text(encoding="utf-8")
 DRAFT = json.dumps({"self_description": "我" * 80, "ideal_partner": "你" * 80}, ensure_ascii=False)
 METRIC_KEYS = {"fact_accuracy", "hard_recall", "strength_accuracy", "rule_accuracy", "no_fabrication",
-               "completion_rate", "median_user_turns", "unconfirmed_rate"}
+               "completion_rate", "median_user_turns", "unconfirmed_rate",
+               "leakage_avg", "leakage_max", "unsupported_content"}
 
 
 def truth(user_id="t1", **facts):
@@ -49,7 +50,7 @@ def persona(user_id="t1", style="direct", **facts):
 # ---------------------------------------------------------------- 脚本化的 agent 模型
 
 def all_facts_ops(profile):
-    return [{"kind": "set_fact", "field": k, "value": f.value} for k, f in profile.facts.items()
+    return [{"kind": "set_fact", "field": k, "value": f.value, "quote": "嗯嗯"} for k, f in profile.facts.items()
             if f.status == "known" and (D.fields[k].required_for_pool or D.fields[k].ask_at_intake)]
 
 

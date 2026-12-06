@@ -17,11 +17,12 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from matchmaker.bench.extraction.cases import Case
 from matchmaker.dictionary import FieldDictionary, FieldType, load_dictionary
+from matchmaker.intake.patch import normalized_text
 from matchmaker.profile import Condition, Fact, Op, Preference, Profile, Rule, condition_error, is_number
 
 THRESHOLDS = {"fact_accuracy": 0.95, "hard_recall": 0.95, "strength_accuracy": 0.90,
@@ -37,6 +38,8 @@ class ExtractionReport:
     passed: dict[str, bool]
     by_category: dict[str, dict[str, float]]
     failed_cases: list[str]
+    partial_failed_cases: list[str] = field(default_factory=list)
+    no_extractable_cases: list[str] = field(default_factory=list)
 
 
 # ---------------------------------------------------------------- 内容比较
@@ -105,7 +108,8 @@ def rule_key(rule: Rule, prefs_by_id: dict[str, Preference], dictionary: FieldDi
     else:
         new_value = norm(rule.then.value)
     return (frozenset(condition_key(c, dictionary) for c in rule.when), rule.then.action, new_value,
-            condition_key(target, dictionary) if target is not None else None)
+            condition_key(target, dictionary) if target is not None else None,
+            rule.then.weight if rule.then.action == "downgrade" else None)
 
 
 def fact_content(f: Fact) -> tuple:
@@ -127,6 +131,7 @@ class _Counts:
     items_total: int = 0
     items_fabricated: int = 0
     trap_hits: int = 0
+    unsupported_content: int = 0
 
     def add(self, other: "_Counts") -> None:
         for name in self.__dataclass_fields__:
@@ -143,6 +148,7 @@ class _Counts:
             "rule_accuracy": ratio(self.rule_hit, self.rule_total),
             "no_fabrication": 1.0 - ratio(self.items_fabricated, self.items_total) if self.items_total else 1.0,
             "trap_hits": self.trap_hits,
+            "unsupported_content": self.unsupported_content,
         }
 
 
@@ -188,6 +194,10 @@ def score_case(case: Case, extracted: Profile | None, dictionary: FieldDictionar
     n.rule_total = len(gold.rules)
     if extracted is None:
         return n
+    said = [normalized_text(turn.content) for turn in case.transcript if turn.role == "user"]
+    for item in (*extracted.extra_facts, *extracted.custom_checks):
+        quote = normalized_text(item.quote)
+        n.unsupported_content += not quote or not any(quote in text for text in said)
 
     # 事实
     for key in gold_fact_keys:

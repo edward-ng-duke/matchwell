@@ -10,8 +10,9 @@ from typing import Sequence
 
 from matchmaker.describe import describe_condition, describe_preference, describe_rule
 from matchmaker.dictionary import FieldDictionary, FieldType, Visibility
+from matchmaker.intake.patch import intake_condition_error, visibility_item
 from matchmaker.intake.state import Goal
-from matchmaker.profile import Op, Preference, Profile
+from matchmaker.profile import Fact, Op, Preference, Profile, fact_value_error
 
 # ---------------------------------------------------------------- 小工具
 
@@ -116,12 +117,21 @@ def _option_example(pref: Preference, fd, dictionary: FieldDictionary) -> str | 
 def borderline_example(pref: Preference, dictionary: FieldDictionary) -> str | None:
     """为硬条件造一个"差一点"的例子，用于追问是否真的不能商量；造不出时返回 None。"""
     fd = dictionary.fields.get(pref.field)
-    if fd is None:
+    if fd is None or intake_condition_error(pref.field, pref.op, pref.value, dictionary):
         return None
     phrase: str | None = None
     if fd.type is FieldType.NUMBER:
         x = _number_example(pref, fd)
-        phrase = None if x is None else _number_phrase(pref.field, x, dictionary)
+        if x is None or fact_value_error(fd, x):
+            return None
+        x = round(x, 1)      # 校验用户实际看到的数值
+        if fact_value_error(fd, x):
+            return None
+        if Op(pref.op) is Op.GE and x >= pref.value or Op(pref.op) is Op.LE and x <= pref.value:
+            return None
+        if Op(pref.op) is Op.BETWEEN and pref.value[0] <= x <= pref.value[1]:
+            return None
+        phrase = _number_phrase(pref.field, x, dictionary)
     elif fd.type is FieldType.BOOL:
         value = (not pref.value) if Op(pref.op) is Op.EQ else pref.value
         phrase = _bool_phrase(pref.field, bool(value), dictionary)
@@ -145,9 +155,10 @@ def _pending(item) -> str:
     return "" if item.confirmed else "（待你确认）"
 
 
-def readback_text(profile: Profile, dictionary: FieldDictionary) -> str:
-    """确认轮的总结（PRD 8.2 第 3 步）：一定要满足的、加分项、特殊情况、我会替你问对方的事。"""
-    groups: list[tuple[str, list[str]]] = [
+def _readback_groups(profile: Profile, dictionary: FieldDictionary) -> list[tuple[str, list[str]]]:
+    return [
+        ("关于你", [f"- {_fact_line(profile, key, dictionary)}{_pending(fact)}"
+                  for key, fact in profile.facts.items()]),
         ("一定要满足的", [f"- {describe_preference(p, dictionary)}{_pending(p)}"
                     for p in profile.preferences if p.strength == "hard"]),
         ("加分项", [f"- {describe_preference(p, dictionary)}{_pending(p)}"
@@ -156,10 +167,18 @@ def readback_text(profile: Profile, dictionary: FieldDictionary) -> str:
         ("我会替你问对方的事", [f"- {c.question}{_pending(c)}" for c in profile.custom_checks]),
         ("你说的关于自己的其他情况", [f"- {e.topic}：{e.answer}{_pending(e)}" for e in profile.extra_facts]),
     ]
-    blocks = [f"{title}：\n" + "\n".join(lines) for title, lines in groups if lines]
+
+
+def readback_entries(profile: Profile, dictionary: FieldDictionary) -> list[str]:
+    return [line for _, lines in _readback_groups(profile, dictionary) for line in lines]
+
+
+def readback_text(profile: Profile, dictionary: FieldDictionary) -> str:
+    """确认轮的总结（PRD 8.2 第 3 步）。"""
+    blocks = [f"{title}：\n" + "\n".join(lines) for title, lines in _readback_groups(profile, dictionary) if lines]
     if not blocks:
         return "目前你还没有提具体的要求，我会按整体感觉帮你留意。我理解得对吗？"
-    return "我把你的要求整理了一下：\n\n" + "\n\n".join(blocks) + "\n\n我理解得对吗？"
+    return "我把你的资料和要求整理了一下：\n\n" + "\n\n".join(blocks) + "\n\n我理解得对吗？"
 
 
 def readback_which_text() -> str:
@@ -168,10 +187,19 @@ def readback_which_text() -> str:
 
 def _fact_line(profile: Profile, key: str, dictionary: FieldDictionary) -> str:
     fact = profile.facts[key]
-    fd = dictionary.get(key)
-    if fd.type is FieldType.BOOL and isinstance(fact.value, bool):
-        return f"你{_bool_phrase(key, fact.value, dictionary)}"
+    if fact.status == "declined":
+        return f"你的{plain_label(key, dictionary)}：不愿透露"
+    if key not in dictionary:
+        return f"{key}：{fact.value}"
+    if dictionary.get(key).type is FieldType.BOOL and isinstance(fact.value, bool):
+        return f"{plain_label(key, dictionary)}：{dictionary.display(key, fact.value)}"
     return f"你的{plain_label(key, dictionary)}是{dictionary.display(key, fact.value)}"
+
+
+def confirm_visibility_text(profile: Profile, key: str, dictionary: FieldDictionary) -> str:
+    item = visibility_item(profile, key)
+    detail = _fact_line(profile, key, dictionary) if isinstance(item, Fact) else f"{key}：{item.answer}"
+    return f"你同意我把这一项直接告诉对方吗？\n- {detail}"
 
 
 def confirm_items_text(profile: Profile, ids: Sequence[str], dictionary: FieldDictionary) -> str:
@@ -246,9 +274,8 @@ _LEVELS = (
 )
 
 
-def visibility_notice_text(profile: Profile, dictionary: FieldDictionary) -> str:
-    """注册时明确告诉用户哪些信息会被对方看到（PRD 7.3）。"""
-    parts = ["开始匹配之前，跟你说清楚你的信息会怎么用："]
+def _visibility_groups(profile: Profile, dictionary: FieldDictionary) -> list[tuple[str, list[str]]]:
+    groups = []
     for level, heading in _LEVELS:
         lines = []
         for key in dictionary.fields:
@@ -258,12 +285,30 @@ def visibility_notice_text(profile: Profile, dictionary: FieldDictionary) -> str
             value = "不愿透露" if fact.status == "declined" else dictionary.display(key, fact.value)
             lines.append(f"- {dictionary.get(key).label}：{value}")
         lines += [f"- {e.topic}：{e.answer}" for e in profile.extra_facts if e.visibility == level]
-        parts.append(f"{heading}：\n" + ("\n".join(lines) if lines else "- （暂无）"))
-    parts.append("你对另一半的要求和择偶条件，永远只用来匹配，不会给对方看，也不会被转述。"
-                 "照片只在你们双方都有意向之后才会给对方看。")
-    parts.append("两段文字介绍里，「我是什么样的人」会给对方看；\n"
-                 "「我想找什么样的人」只用来匹配，不会给对方看。")
-    parts.append("以上任何一项都可以随时改，比如想把某一项改成不告诉别人，直接跟我说就行。这样可以吗？")
+        groups.append((heading, lines))
+    return groups
+
+
+_VISIBILITY_INFO = (
+    "你对另一半的要求和择偶条件，永远只用来匹配，不会给对方看，也不会被转述。"
+    "照片只在你们双方都有意向之后才会给对方看。",
+    "两段文字介绍里，「我是什么样的人」会给对方看；\n「我想找什么样的人」只用来匹配，不会给对方看。",
+    "以上任何一项都可以随时改，比如想把某一项改成不告诉别人，直接跟我说就行。",
+)
+
+
+def visibility_notice_entries(profile: Profile, dictionary: FieldDictionary) -> list[str]:
+    entries = [f"{heading}：\n{line}" for heading, lines in _visibility_groups(profile, dictionary) for line in lines]
+    return entries + list(_VISIBILITY_INFO)
+
+
+def visibility_notice_text(profile: Profile, dictionary: FieldDictionary) -> str:
+    """注册时明确告诉用户哪些信息会被对方看到（PRD 7.3）。"""
+    parts = ["开始匹配之前，跟你说清楚你的信息会怎么用："]
+    parts += [f"{heading}：\n" + ("\n".join(lines) if lines else "- （暂无）")
+              for heading, lines in _visibility_groups(profile, dictionary)]
+    parts += _VISIBILITY_INFO
+    parts[-1] += "这样可以吗？"
     return "\n\n".join(parts)
 
 
@@ -324,7 +369,8 @@ _FIXED = {
 
 # content 本身就是完整的一段话、不需要再加开场白的 Goal
 _CONTENT_ONLY = frozenset({"confirm_items", "clarify_rule", "pool_small", "visibility_notice", "explain_decline",
-                           "ask_change", "readback_which", "clarify_vague"})
+                           "ask_change", "readback_which", "clarify_vague", "confirm_visibility",
+                           "ask_birthday", "clarify_birth_year"})
 
 
 def fallback_text(goal: Goal, dictionary: FieldDictionary) -> str:
