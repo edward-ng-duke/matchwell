@@ -68,3 +68,12 @@ def test_compatible_count_ignores_capacity_and_unknown_gender():
 def test_pool_is_small():
     assert pool_is_small(9, Params()) and not pool_is_small(10, Params())
     assert pool_is_small(10, Params(pool_small_threshold=11))
+
+
+def test_compatible_count_is_zero_when_users_own_profile_is_invalid():
+    # 本人格式有误的硬条件会被判成"未知"而放行，人数会虚高；不合法时直接返回 0
+    pool = [man(f"m{i}") for i in range(3)]
+    ok = woman("w1", preferences=[hard("h", "height_cm", ">=", 170)])
+    bad = woman("w1", preferences=[hard("h", "height_cm", ">=", "很高")])
+    assert compatible_count(ok, pool, D, AS_OF) == 3
+    assert compatible_count(bad, pool, D, AS_OF) == 0
