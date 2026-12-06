@@ -21,6 +21,9 @@ reliability_min: 0.5               # 可靠度下限
 reliability_penalty: 0.1           # 每次未回应减
 reliability_reward: 0.05           # 每次按时完成加
 declined_soft_satisfaction: 0.25   # 对方拒绝回答时的软偏好满足度
+unknown_soft_satisfaction: 0.5     # 对方该项未知时的软偏好满足度
+ordered_enum_near_satisfaction: 0.5  # 有序选项差一级时的软偏好满足度
+semantic_reference_max_samples: 200000  # 语义分参考分布最多抽样的配对数
 schedule_availability_hours: 48    # 约时间：提供空闲时间的时限（小时）
 schedule_confirm_hours: 24         # 约时间：确认方案的时限（小时）
 self_arranged_feedback_days: 7     # 自行约定后询问反馈的等待时间（天）

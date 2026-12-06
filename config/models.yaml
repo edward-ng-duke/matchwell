@@ -3,7 +3,7 @@
 # 下面的 example-openai-compat 是占位条目，地址故意无效。接入任何一家真实模型之前，
 # 先查它当前的官方文档，确认 OpenAI 兼容地址、模型名和是否支持 json_object，不要凭记忆填写。
 chat:
-  fake: {provider: fake}
-  example-openai-compat: {provider: openai_compat, base_url: "https://example.invalid/v1", model: "model-id", api_key_env: "EXAMPLE_API_KEY"}
+  fake: {provider: fake, allow_profile_data: false}
+  example-openai-compat: {provider: openai_compat, base_url: "https://example.invalid/v1", model: "model-id", api_key_env: "EXAMPLE_API_KEY", allow_profile_data: false}
 embedding:
   fake: {provider: fake}

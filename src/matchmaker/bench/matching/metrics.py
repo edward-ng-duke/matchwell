@@ -12,6 +12,7 @@ from matchmaker.bench.matching.matchers import ScoredPair, eligible, ordered_pai
 from matchmaker.dictionary import FieldDictionary
 from matchmaker.evaluate import hard_filter
 from matchmaker.profile import Profile
+from matchmaker.score_precision import quantize_score
 
 Labels = dict[str, dict[str, int]]     # 重点用户 id → 候选人 id → 0、1、2
 
@@ -35,7 +36,7 @@ def _ranked_candidates(focus: str, candidates: dict[str, int], scores: dict[tupl
 
 
 def _scores(scored: Sequence[ScoredPair]) -> dict[tuple[str, str], float]:
-    return {ordered_pair(p.a_id, p.b_id): p.mutual for p in scored}
+    return {ordered_pair(p.a_id, p.b_id): quantize_score(p.mutual) for p in scored if math.isfinite(p.mutual)}
 
 
 def precision_at_3(scored: Sequence[ScoredPair], labels: Labels) -> float | None:

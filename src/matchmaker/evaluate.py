@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from enum import IntEnum
 from typing import Any, Callable, Literal
@@ -193,8 +193,13 @@ def _evaluate_preference(pref, rules, other: Profile, dictionary: FieldDictionar
             candidates.append(PrefResult(pref.id, Tri.UNKNOWN, pref.strength, cond, pref.weight, None,
                                          tuple(sorted(fields))))
 
-    # 第 3 步：取 (放行值, outcome) 最大的；max 在并列时返回第一个，即原样优先，其次按规则 id
-    return max(candidates, key=lambda c: (c.release, c.outcome))
+    # 放行值和判断结果并列时，已生效的规则优先；规则之间按 id。
+    best = max(candidates, key=lambda c: (c.release, c.outcome, c.applied_rule_id is not None))
+    if best.outcome is Tri.UNKNOWN:
+        fields = {f for c in candidates if (c.release, c.outcome) == (best.release, best.outcome)
+                  for f in c.pending_fields}
+        best = replace(best, pending_fields=tuple(sorted(fields)))
+    return best
 
 
 def evaluate_direction(owner: Profile, other: Profile, dictionary: FieldDictionary, as_of: date) -> DirectionResult:

@@ -57,9 +57,9 @@ def labels_match_pool(csv_path: Path, pool: Sequence[Profile]) -> bool:
     """标注表的 meta 记录的池子哈希与 pool 一致才算对应；没有 meta 或 meta 读不出时按不对应处理。"""
     try:
         meta = json.loads(label_meta_path(csv_path).read_text(encoding="utf-8"))
+        return isinstance(meta, dict) and meta.get("pool_sha256") == pool_hash(pool)
     except (OSError, ValueError):
         return False
-    return isinstance(meta, dict) and meta.get("pool_sha256") == pool_hash(pool)
 
 
 # ---------------------------------------------------------------- 卡片

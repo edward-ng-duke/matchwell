@@ -110,8 +110,13 @@ MIN_AGE = 18
 
 
 def is_number(v: Any) -> bool:
-    """真正的数字：int 或有限的 float，布尔值不算。"""
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+    """可按有限浮点数计算的 int 或 float，布尔值不算。"""
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return False
+    try:
+        return math.isfinite(v)
+    except OverflowError:
+        return False
 
 
 def age_from_birth_year(birth_year: int | float, as_of: date) -> int | float:
@@ -202,8 +207,28 @@ def _duplicates(ids: list[str]) -> list[str]:
     return dups
 
 
+def _check_serializable_values(value: Any) -> None:
+    if isinstance(value, str):
+        value.encode("utf-8")
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            _check_serializable_values(key)
+            _check_serializable_values(item)
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            _check_serializable_values(item)
+    elif isinstance(value, (int, float)) and not isinstance(value, bool) and not is_number(value):
+        raise ValueError("档案含超出浮点范围或非有限的数值")
+
+
 def validate_profile(profile: Profile, dictionary: FieldDictionary, as_of: date) -> list[str]:
     """返回档案里所有不合法之处（中文说明）；合法时返回空列表。"""
+    try:
+        _check_serializable_values(profile.model_dump())
+    except UnicodeEncodeError:
+        return ["档案含无效 Unicode（孤立代理字符）"]
+    except ValueError as err:
+        return [str(err)]
     errors: list[str] = []
 
     # 事实
