@@ -27,6 +27,9 @@ class Params(BaseModel):
     reliability_initial: float = 1.0;   reliability_min: float = 0.5
     reliability_penalty: float = 0.1;   reliability_reward: float = 0.05
     declined_soft_satisfaction: float = 0.25
+    unknown_soft_satisfaction: float = 0.5
+    ordered_enum_near_satisfaction: float = 0.5
+    semantic_reference_max_samples: int = 200_000
     schedule_availability_hours: int = 48;  schedule_confirm_hours: int = 24
     self_arranged_feedback_days: int = 7;   feedback_answer_hours: int = 72
 
