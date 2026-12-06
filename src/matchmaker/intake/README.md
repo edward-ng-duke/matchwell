@@ -49,23 +49,33 @@ basics ──► needs ──► confirm ──► texts ──► notice ──
 | `ask_fact` | basics 阶段：入池必填的事实还不知道，或"会问、可不答"的字段还没问过；notice 阶段发现必填项缺失；入池后某个必填项变成未知（用户收回了说过的值） | 问一项事实 |
 | `explain_decline` | 用户刚拒绝回答某一项 | 说明不填的后果（content 固定） |
 | `ask_needs` | needs 阶段 | 问对另一半的要求 |
-| `confirm_items` | 有未确认的偏好、规则、推断出的事实（每次最多 3 条） | 复述，请用户确认（content 固定） |
+| `confirm_items` | 有未确认的偏好、规则、推断出的事实、自定义确认项、补充事实（每次最多 3 条；补充事实确认前只用于匹配） | 复述，请用户确认（content 固定） |
+| `ask_change` | 用户刚否认了对已确认条目的修改：已恢复原来的版本（偏好连同当时指向它的规则） | 说明先按原来的记着，问想怎么改（content 固定） |
 | `probe_hard` | confirm 阶段：已确认、还没追问过的硬条件 | 用一个刚好不满足的例子问"愿意认识吗"（content 固定） |
 | `clarify_rule` | confirm 阶段：有"满足某条件就不看某要求"的规则还没澄清 | 问那条要求是放宽到某个范围，还是完全不限（content 固定） |
 | `clarify_vague` | 用户说过说不清具体范围的需求（提取模型输出 `note_vague`，记在状态的 `vague_notes` 里）：confirm 阶段排在 `clarify_rule` 之后、`tradeoff` 之前；念完总结后才说的，在起草文字、入池之前问；入池后说的，在 `ongoing_ack` 之前问 | 引用原话问一次具体指什么（content 固定）。对应字段有了偏好、或用户说没要求时清掉；问过仍没结果的写进起草「我想找什么样的人」的素材（`ideal_partner_material`） |
 | `tradeoff` | confirm 阶段：加分项之间的权重还没比较过（最多 4 题） | 二选一（content 固定） |
 | `pool_small` | 硬条件下符合的人太少（需要接入池子计数，阶段三才接） | 告诉用户人数，问有没有哪条可以放宽（content 固定） |
-| `readback` | confirm 阶段最后 | 念全部要求的总结，请用户确认（content 固定） |
+| `readback` | confirm 阶段最后 | 念全部要求的总结（含自定义确认项、补充事实），请用户确认（content 固定） |
+| `readback_which` | 用户对这一份总结只说了"不对"、没说哪一条 | 问哪一条不对（content 固定）；还是没说的话同一份总结最多重念一次 |
 | `draft_texts` | 进入 texts 阶段 | 起草两段文字；起草失败时请用户自己写 |
 | `confirm_texts` | 两段文字都有了 | 给用户看，请确认或修改（content 固定） |
 | `visibility_notice` | notice 阶段第一步 | 说明哪些信息对方能看到、哪些只用来匹配（content 固定） |
-| `upload_photo` | 照片还没传 | 请用户上传照片 |
+| `upload_photo` | 照片还没传；或入池后照片数变成 0 | 请用户上传照片 |
 | `done` | 一切齐全 | 告诉用户已开始匹配 |
 | `ongoing_ack` | 入池之后用户又说话 | 简短回应；改了要求会照常提取 |
 | `underage` | 未满 18 岁 | 固定文字，拒绝服务 |
 
 规则表的完整内容见 `docs/superpowers/plans/2026-12-06-phase2b-intake-agent.md` 的 Task 3，代码在 `controller.py`
 （`absorb` 和 `_decide`，注释里标了对应的行号）。可调参数在 `config/intake.yaml`。
+
+### 留给阶段三的事项
+
+阶段 2b 审查时发现、负责人决定放到阶段三处理的：
+
+- **入池后的修改**（审查报告 J）：入池后两段文字改不了；新加的硬条件不举例追问；没有池子人数反馈（PRD 8.5，第 12 行的 `pool_counter` 要接上 2a 的实现）。
+- **手写文字模式**（审查报告 K）：起草失败、请用户自己写文字时，用户那条消息整条当作文字、不经过提取，这时说的要求不会进结构化偏好。
+- **`ready_for_pool` 变化的通知**：入池后用户拒绝回答必填项、收回必填项的值、照片数变成 0 时，`ready_for_pool` 会静默变假（变回真也一样）。阶段三要把它的变化当成事件处理：提醒用户、通知匹配侧把人移出或放回池子。
 
 ## 三、怎么在 `config/models.yaml` 里加一家模型
 
