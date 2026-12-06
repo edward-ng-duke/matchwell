@@ -405,3 +405,21 @@ def test_lone_surrogates_are_cleaned_so_state_can_be_saved():
     assert IntakeState.model_validate_json(saved) == r.state
     assert r.state.profile.facts["nickname"].value == "小林"
     assert "\ud800" not in r.state.transcript[-2].content and "\udfff" not in r.reply
+
+
+def test_visibility_request_before_the_fact_is_applied_when_the_fact_arrives_later():
+    # 负责人决定 H："收入别告诉对方"在前、收入的数字在后一条消息：记成待应用的可见性，事实写入时应用
+    vis = {"kind": "set_visibility", "field": "income_wan", "visibility": "match_only"}
+    engine, queue, _ = scripted_engine([ops_json(vis), ops_json(fact("income_wan", 50))])
+    r = engine.start("u1", AS_OF)
+    r = engine.step(r.state, "收入的话别告诉对方哈", AS_OF)
+    assert r.state.pending_visibility == {"income_wan": "match_only"}
+    r = engine.step(r.state, "一年50万", AS_OF)
+    assert r.state.profile.facts["income_wan"].visibility.value == "match_only"
+    assert r.state.pending_visibility == {}
+    # 待应用期间用户又明确改了可见性：以后说的为准
+    vis2 = {"kind": "set_visibility", "field": "income_wan", "visibility": "ask_first"}
+    engine, queue, _ = scripted_engine([ops_json(vis), ops_json(fact("income_wan", 50), vis2)])
+    r = engine.start("u1", AS_OF)
+    r = engine.step(engine.step(r.state, "收入别告诉对方", AS_OF).state, "50万，问到先问我吧", AS_OF)
+    assert r.state.profile.facts["income_wan"].visibility.value == "ask_first" and r.state.pending_visibility == {}

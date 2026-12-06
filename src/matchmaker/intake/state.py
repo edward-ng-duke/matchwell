@@ -7,6 +7,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from matchmaker.dictionary import Visibility
 from matchmaker.profile import Profile
 
 Stage = Literal["basics", "needs", "confirm", "texts", "notice", "done", "blocked"]
@@ -74,4 +75,6 @@ class IntakeState(_Model):
     ready_for_pool: bool = False
     # 已确认的偏好、规则被改动、还没确认时，修改前的版本（偏好连同当时指向它的规则）；用户否认修改时据此恢复
     confirmed_backup: dict[str, dict] = {}
+    # 用户要求某项不告诉对方、但那时还没说这项（负责人决定 H）：字段或补充事实话题 → 可见性，事实写入时应用
+    pending_visibility: dict[str, Visibility] = {}
     restored: list[str] = []            # 刚刚恢复了修改前版本的条目：下一步问用户想怎么改

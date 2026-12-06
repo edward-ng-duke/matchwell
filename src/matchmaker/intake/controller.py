@@ -11,7 +11,7 @@ from typing import Callable
 
 from matchmaker.dictionary import FieldDictionary
 from matchmaker.intake.params import IntakeParams
-from matchmaker.intake.patch import PatchResult, is_underage_birth_year
+from matchmaker.intake.patch import AddExtraFact, PatchResult, SetVisibility, is_underage_birth_year
 from matchmaker.intake.state import Goal, IntakeState
 from matchmaker.intake.texts import (
     ask_change_text,
@@ -165,11 +165,33 @@ def absorb(state: IntakeState, result: PatchResult, dictionary: FieldDictionary,
                      or [x.model_dump() for x in patched.rules] != [x.model_dump() for x in old.rules])
     if prefs_changed and s.stage in _AFTER_CONFIRM:
         s.stage = "confirm"                              # 总结要重念
+    _apply_pending_visibility(s, result, p)
     _drop_stale_records(s, old, p)
     now = {x.id: x for x in [*p.preferences, *p.rules]}
     s.confirmed_backup = {i: e for i, e in s.confirmed_backup.items() if i in now and not now[i].confirmed}
     s.profile = p
     return s
+
+
+def _apply_pending_visibility(s: IntakeState, result: PatchResult, p: Profile) -> None:
+    """跨消息的可见性要求（负责人决定 H）：指向还不存在的事实的 set_visibility 记下来，事实写入时应用；
+    用户这一轮又明确设了这项的可见性时，以这一轮的为准。"""
+    explicit = {op.field.strip() for op in result.applied if isinstance(op, SetVisibility)}
+    explicit |= {op.topic.strip() for op in result.applied if isinstance(op, AddExtraFact) and op.visibility is not None}
+    for key in list(s.pending_visibility):
+        if key in explicit:
+            del s.pending_visibility[key]
+        elif key in p.facts:
+            p.facts[key].visibility = s.pending_visibility.pop(key)
+        else:
+            extra = next((e for e in p.extra_facts if e.topic == key), None)
+            if extra is not None:
+                extra.visibility = s.pending_visibility.pop(key)
+    for rej in result.rejected:
+        op = rej.op
+        if isinstance(op, SetVisibility) and op.field not in p.facts \
+                and all(e.topic != op.field.strip() for e in p.extra_facts):
+            s.pending_visibility[op.field.strip()] = op.visibility
 
 
 def _drop_stale_records(s: IntakeState, old: Profile, new: Profile) -> None:
