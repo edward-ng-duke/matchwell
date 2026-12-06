@@ -623,3 +623,16 @@ def test_tradeoff_with_both_choices_in_one_message_is_not_applied():
         s2, g2 = step(s, "A吧，不对B，算了都行", *sig(*order))
         assert [x.weight for x in s2.profile.preferences] == [3, 3]
         assert g2.kind == "tradeoff" and s2.tradeoffs_done == []
+
+
+def test_probe_answer_that_changes_the_value_and_is_flexible_keeps_the_new_value_and_weight():
+    # "35 以内都行，这条可以商量"：以改后的值为准再降级；模型给了权重就用它，不强行覆盖成 4
+    s = at("confirm", profile_with(prefs=[P("p1", "age", "<=", 30)]), history=["我希望对方30岁以下"],
+           awaiting=Goal(kind="probe_hard", ids=["p1"]))
+    s2, _ = step(s, "35以内都行，可以商量", pref("p1", "age", "<=", 35, "soft", "35以内都行", weight=2), *sig("flexible"))
+    (p,) = s2.profile.preferences
+    assert (p.value, p.strength, p.weight) == (35, "soft", 2) and "p1" in s2.probed
+    # 模型只改了值、仍标成硬条件：改后的值降级，没有权重时用 downgraded_weight
+    s3, _ = step(s, "35以内都行，可以商量", pref("p1", "age", "<=", 35, "hard", "35以内都行"), *sig("flexible"))
+    (p,) = s3.profile.preferences
+    assert (p.value, p.strength, p.weight) == (35, "soft", PARAMS.downgraded_weight)

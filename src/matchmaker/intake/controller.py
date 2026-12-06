@@ -85,7 +85,11 @@ def absorb(state: IntakeState, result: PatchResult, dictionary: FieldDictionary,
     elif kind == "probe_hard" and ids:
         if "flexible" in signals and "firm" not in signals:
             for x in p.preferences:
-                if x.id == ids[0]:
+                if x.id == ids[0] and ids[0] in changed:
+                    # 同一句话里还改了值：以改后的值为准；已经是软偏好就保留模型给的权重，不强行覆盖
+                    if x.strength == "hard":
+                        x.strength, x.weight = "soft", x.weight or params.downgraded_weight
+                elif x.id == ids[0]:
                     x.strength, x.weight = "soft", params.downgraded_weight     # confirmed 保持不变
             s.probed.append(ids[0])
         elif "firm" in signals and "flexible" not in signals:
