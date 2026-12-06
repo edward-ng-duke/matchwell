@@ -15,6 +15,7 @@ from matchmaker.matching.context import (
     wait_bonus,
 )
 from matchmaker.matching.engine import MatchCandidate, MatchEngine
+from matchmaker.matching.rerank import LLMReranker, Reranker, apply_rerank, select_for_rerank
 from matchmaker.matching.scoring import direction_score, mutual_score, satisfaction, structural_score, unknown_penalty
 from matchmaker.matching.semantic import (
     SemanticReference,
@@ -26,6 +27,7 @@ from matchmaker.matching.semantic import (
 )
 
 __all__ = [
+    "LLMReranker", "Reranker", "apply_rerank", "select_for_rerank",
     "MatchCandidate", "MatchEngine",
     "ExclusionReason", "MatchContext", "PairHistory", "exclusion_reason", "free_slots", "pool_ready",
     "reliability_of", "wait_bonus",
