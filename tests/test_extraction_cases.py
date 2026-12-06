@@ -1,0 +1,63 @@
+from collections import Counter
+from pathlib import Path
+
+from matchmaker.bench.extraction import GoldEchoExtractor, load_cases, run
+from matchmaker.dictionary import load_dictionary
+from matchmaker.paths import REPO_ROOT
+
+D = load_dictionary()
+CASES_DIR = REPO_ROOT / "benchmarks" / "extraction" / "cases"
+CASES = load_cases(CASES_DIR, D)
+
+QUOTAS = {"explicit": 8, "fuzzy": 8, "conditional": 8, "soft_hard": 8, "contradiction": 6,
+          "declined": 5, "implicit": 6, "colloquial": 6, "out_of_dictionary": 5}
+
+
+def test_quotas():
+    assert Counter(c.category for c in CASES) == QUOTAS and len({c.id for c in CASES}) == 60
+
+
+def test_file_names_match_ids():
+    assert sorted(p.stem for p in CASES_DIR.glob("*.yaml")) == sorted(c.id for c in CASES)
+    assert all(c.id.startswith(c.category + "-") for c in CASES)
+
+
+def test_quotes_are_user_substrings():
+    for c in CASES:
+        said = [t.content for t in c.transcript if t.role == "user"]
+        for item in [*c.gold.preferences, *c.gold.rules]:
+            assert item.quote and any(item.quote in s for s in said), (c.id, item.id)
+
+
+def test_transcript_length_and_traps():
+    assert all(6 <= len(c.transcript) <= 20 for c in CASES)
+    for cat in QUOTAS:
+        assert any(c.must_not_extract for c in CASES if c.category == cat), cat
+
+
+def test_transcripts_alternate_and_start_with_agent():
+    for c in CASES:
+        assert c.transcript[0].role == "agent", c.id
+        assert all(a.role != b.role for a, b in zip(c.transcript, c.transcript[1:])), c.id
+
+
+def test_declined_and_implicit_conventions():
+    assert all(any(f.status == "declined" for f in c.gold.facts.values()) for c in CASES if c.category == "declined")
+    # 隐含信息类：每个用例至少有一条推断出的、未经确认的事实
+    assert all(any(not f.confirmed for f in c.gold.facts.values()) for c in CASES if c.category == "implicit")
+
+
+def test_gold_items_are_confirmed_and_text_fields_unscored():
+    for c in CASES:
+        assert {"nickname", "occupation"} <= set(c.unscored_facts), c.id
+        assert all(p.confirmed for p in c.gold.preferences) and all(r.confirmed for r in c.gold.rules), c.id
+        assert c.gold.user_id == "gold" and not c.gold.custom_checks and not c.gold.extra_facts, c.id
+
+
+def test_conditional_cases_have_rules():
+    assert all(c.gold.rules for c in CASES if c.category == "conditional" and not c.must_not_extract)
+    assert sum(bool(c.gold.rules) for c in CASES if c.category == "conditional") >= 6
+
+
+def test_gold_echo_is_perfect_on_real_cases():
+    assert all(v == 1.0 for v in run(CASES, GoldEchoExtractor(CASES), D).metrics.values())

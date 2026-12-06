@@ -1,0 +1,26 @@
+id: conditional-006
+category: conditional
+description: 规则修改的是软偏好的数值
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "身高方面有偏好吗？"}
+  - {role: user, content: "最好175以上，不强求"}
+  - {role: agent, content: "好，算加分项。还有吗？"}
+  - {role: user, content: "如果他是博士的话170也行，我对读书多的人有滤镜😂"}
+  - {role: agent, content: "也就是博士的话，加分的身高线降到170？"}
+  - {role: user, content: "对"}
+  - {role: agent, content: "了解～你自己是什么学历？"}
+  - {role: user, content: "我硕士"}
+gold:
+  user_id: gold
+  facts:
+    education: {value: master}
+  preferences:
+    - {id: p1, field: height_cm, op: ">=", value: 175, strength: soft, weight: 3, quote: "最好175以上，不强求", confirmed: true}
+  rules:
+    - id: r1
+      when: [{field: education, op: "==", value: doctorate}]
+      then: {target: p1, action: replace, value: 170}
+      quote: "如果他是博士的话170也行"
+      confirmed: true
+unscored_facts: [nickname, occupation]

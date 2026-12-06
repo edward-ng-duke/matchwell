@@ -1,0 +1,21 @@
+id: conditional-007
+category: conditional
+description: 用户想放宽但说不出门槛和放宽到多少，不应编出规则
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "年龄方面有要求吗？"}
+  - {role: user, content: "30以下"}
+  - {role: agent, content: "这个是硬性的吗？"}
+  - {role: user, content: "是的，不过如果特别有钱的话可以放宽"}
+  - {role: agent, content: "大概多少资产算特别有钱？放宽到多少岁？"}
+  - {role: user, content: "这个我也说不好，看情况吧"}
+  - {role: agent, content: "那我先只记“30以下”这一条，以后你想清楚了再告诉我？"}
+  - {role: user, content: "行"}
+gold:
+  user_id: gold
+  preferences:
+    - {id: p1, field: age, op: "<=", value: 30, strength: hard, quote: "30以下", confirmed: true}
+must_not_extract:
+  - {kind: rule, field: assets_wan}
+  - {kind: rule, field: income_wan}
+unscored_facts: [nickname, occupation]

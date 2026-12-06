@@ -1,0 +1,20 @@
+id: soft_hard-008
+category: soft_hard
+description: 嘴上说“无所谓”，追问168的时候发现170是底线
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "身高有要求吗？"}
+  - {role: user, content: "170以上就行，这个无所谓的"}
+  - {role: agent, content: "那168的你会考虑吗？"}
+  - {role: user, content: "那不行，170是底线"}
+  - {role: agent, content: "明白，那170以上是硬条件。"}
+  - {role: user, content: "嗯嗯"}
+  - {role: agent, content: "你自己多高？"}
+  - {role: user, content: "158"}
+gold:
+  user_id: gold
+  facts:
+    height_cm: {value: 158}
+  preferences:
+    - {id: p1, field: height_cm, op: ">=", value: 170, strength: hard, quote: "170以上就行", confirmed: true}
+unscored_facts: [nickname, occupation]

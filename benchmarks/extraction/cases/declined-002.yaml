@@ -1,0 +1,20 @@
+id: declined-002
+category: declined
+description: 体重拒绝回答，资产正常回答
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "身高体重方便说吗？"}
+  - {role: user, content: "身高168，体重保密哈哈"}
+  - {role: agent, content: "体重不说也可以，对体重有硬性要求的人不会匹配到你哦，可以吗？"}
+  - {role: user, content: "可以，就是不想说"}
+  - {role: agent, content: "好的。资产大概多少？"}
+  - {role: user, content: "200万左右吧"}
+  - {role: agent, content: "好的，记下了。"}
+  - {role: user, content: "嗯"}
+gold:
+  user_id: gold
+  facts:
+    height_cm: {value: 168}
+    weight_kg: {status: declined}
+    assets_wan: {value: 200}
+unscored_facts: [nickname, occupation]

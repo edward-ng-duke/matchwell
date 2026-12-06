@@ -1,0 +1,19 @@
+id: soft_hard-004
+category: soft_hard
+description: 追问“偶尔抽一根”后仍坚持不抽烟；运动兴趣是加分项
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "生活习惯上有什么要求？"}
+  - {role: user, content: "必须不抽烟"}
+  - {role: agent, content: "偶尔应酬抽一根的呢？"}
+  - {role: user, content: "也不行，我闻不了烟味"}
+  - {role: agent, content: "好，硬条件。还有吗？"}
+  - {role: user, content: "最好喜欢跑步或者健身，能一起运动"}
+  - {role: agent, content: "这个是加分项吧？"}
+  - {role: user, content: "对，不喜欢运动也没关系"}
+gold:
+  user_id: gold
+  preferences:
+    - {id: p1, field: smoking, op: "==", value: never, strength: hard, quote: "必须不抽烟", confirmed: true}
+    - {id: p2, field: interests, op: "contains_any", value: [running, gym], strength: soft, weight: 2, quote: "最好喜欢跑步或者健身", confirmed: true}
+unscored_facts: [nickname, occupation]

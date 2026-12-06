@@ -1,0 +1,21 @@
+id: soft_hard-005
+category: soft_hard
+description: “30以下”追问后变成加分项，同时说出真正的硬性上限32
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "年龄方面怎么想？"}
+  - {role: user, content: "30以下吧"}
+  - {role: agent, content: "如果有个人31岁，各方面都合适，你愿意认识吗？"}
+  - {role: user, content: "31、32可以考虑，33岁及以上就不行了"}
+  - {role: agent, content: "那我这样记：30以下是加分项；32以下是硬条件。对吗？"}
+  - {role: user, content: "对的"}
+  - {role: agent, content: "好的。你自己哪年的？"}
+  - {role: user, content: "97"}
+gold:
+  user_id: gold
+  facts:
+    birth_year: {value: 1997}
+  preferences:
+    - {id: p1, field: age, op: "<=", value: 30, strength: soft, weight: 3, quote: "30以下吧", confirmed: true}
+    - {id: p2, field: age, op: "<=", value: 32, strength: hard, quote: "33岁及以上就不行了", confirmed: true}
+unscored_facts: [nickname, occupation]

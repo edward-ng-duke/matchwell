@@ -1,0 +1,20 @@
+id: contradiction-006
+category: contradiction
+description: 用户先说自己不抽烟，后来承认偶尔抽；对对方的要求不变
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "你抽烟吗？"}
+  - {role: user, content: "不抽"}
+  - {role: agent, content: "好的。希望对方抽烟吗？"}
+  - {role: user, content: "不要抽烟的，这个必须"}
+  - {role: agent, content: "了解。还有别的生活习惯想补充吗？"}
+  - {role: user, content: "额，坦白一下，我其实偶尔应酬会抽一两根"}
+  - {role: agent, content: "没事，那我把你的情况改成“偶尔抽”。对对方还是要求不抽烟？"}
+  - {role: user, content: "对，双标一下哈哈"}
+gold:
+  user_id: gold
+  facts:
+    smoking: {value: occasionally}
+  preferences:
+    - {id: p1, field: smoking, op: "==", value: never, strength: hard, quote: "不要抽烟的，这个必须", confirmed: true}
+unscored_facts: [nickname, occupation]

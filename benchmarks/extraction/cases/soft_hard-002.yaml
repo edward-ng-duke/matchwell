@@ -1,0 +1,18 @@
+id: soft_hard-002
+category: soft_hard
+description: 嘴上说“必须180以上”，用具体例子追问后愿意认识178的
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "身高有要求吗？"}
+  - {role: user, content: "必须180以上！"}
+  - {role: agent, content: "如果有个人178，但各方面都很合适，你愿意认识吗？"}
+  - {role: user, content: "emmm……那可以见见"}
+  - {role: agent, content: "那180以上我记成加分项，不是硬性的，可以吗？"}
+  - {role: user, content: "行吧，其实就是想找高一点的"}
+  - {role: agent, content: "好的，记下了。"}
+  - {role: user, content: "嗯"}
+gold:
+  user_id: gold
+  preferences:
+    - {id: p1, field: height_cm, op: ">=", value: 180, strength: soft, weight: 4, quote: "必须180以上", confirmed: true}
+unscored_facts: [nickname, occupation]

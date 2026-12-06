@@ -1,0 +1,21 @@
+id: out_of_dictionary-005
+category: out_of_dictionary
+description: “理工科背景”“思维理性”没有对应字段，不应写成学历或行业
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "你喜欢什么类型的人？"}
+  - {role: user, content: "最好是理工科背景的，思维比较理性"}
+  - {role: agent, content: "专业背景我们没有直接的筛选项，我写进你的描述里。还有吗？"}
+  - {role: user, content: "最好喜欢看展或者看电影，周末可以一起"}
+  - {role: agent, content: "这个算加分项？"}
+  - {role: user, content: "对，加分项"}
+  - {role: agent, content: "好的～"}
+  - {role: user, content: "嗯嗯"}
+gold:
+  user_id: gold
+  preferences:
+    - {id: p1, field: interests, op: "contains_any", value: [museums, movies], strength: soft, weight: 2, quote: "最好喜欢看展或者看电影", confirmed: true}
+must_not_extract:
+  - {kind: preference, field: education}
+  - {kind: preference, field: industry}
+unscored_facts: [nickname, occupation]

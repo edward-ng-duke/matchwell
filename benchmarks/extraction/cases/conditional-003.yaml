@@ -1,0 +1,26 @@
+id: conditional-003
+category: conditional
+description: 有房时身高从硬条件降为加分项（downgrade）
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "身高有要求吗？"}
+  - {role: user, content: "要175以上"}
+  - {role: agent, content: "这个是一定要满足吗？"}
+  - {role: user, content: "是的。不过如果在上海有房，身高就没那么重要了"}
+  - {role: agent, content: "那有房的话，身高就算加分项、不算硬性的，可以这样理解吗？"}
+  - {role: user, content: "对，就是这个意思"}
+  - {role: agent, content: "好的。你自己多高？"}
+  - {role: user, content: "162"}
+gold:
+  user_id: gold
+  facts:
+    height_cm: {value: 162}
+  preferences:
+    - {id: p1, field: height_cm, op: ">=", value: 175, strength: hard, quote: "要175以上", confirmed: true}
+  rules:
+    - id: r1
+      when: [{field: has_property, op: "==", value: true}]
+      then: {target: p1, action: downgrade, weight: 3}
+      quote: "如果在上海有房，身高就没那么重要了"
+      confirmed: true
+unscored_facts: [nickname, occupation]

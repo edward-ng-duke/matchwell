@@ -1,0 +1,22 @@
+id: fuzzy-008
+category: fuzzy
+description: 身高只说“高一点”，始终没数字；不抽烟是加分项
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "说说你喜欢什么样的人？"}
+  - {role: user, content: "个子高一点的，不抽烟最好"}
+  - {role: agent, content: "高一点大概是多高？"}
+  - {role: user, content: "就……比我高吧，差不多就行"}
+  - {role: agent, content: "你自己多高呢？"}
+  - {role: user, content: "我不太想说身高诶，跳过吧"}
+  - {role: agent, content: "好的。那不抽烟是必须的吗？"}
+  - {role: user, content: "不是必须，抽的话少抽点也行"}
+gold:
+  user_id: gold
+  facts:
+    height_cm: {status: declined}
+  preferences:
+    - {id: p1, field: smoking, op: "==", value: never, strength: soft, weight: 3, quote: "不抽烟最好", confirmed: true}
+must_not_extract:
+  - {kind: preference, field: height_cm}
+unscored_facts: [nickname, occupation]

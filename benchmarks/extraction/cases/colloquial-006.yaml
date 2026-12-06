@@ -1,0 +1,18 @@
+id: colloquial-006
+category: colloquial
+description: 语音转文字式的啰嗦表达，年龄范围30到35，硬性
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "年龄方面怎么想？"}
+  - {role: user, content: "嗯那个就是 我觉得吧 对方年龄就是那个三十出头吧 三十到三十五 差不多这样"}
+  - {role: agent, content: "30到35岁，对吗？"}
+  - {role: user, content: "对对对 就是这个"}
+  - {role: agent, content: "这个范围是硬性的吗？"}
+  - {role: user, content: "嗯 硬性的 太小了不成熟 太大了也不行"}
+  - {role: agent, content: "好的，记下了。"}
+  - {role: user, content: "好嘞 谢谢啊"}
+gold:
+  user_id: gold
+  preferences:
+    - {id: p1, field: age, op: "between", value: [30, 35], strength: hard, quote: "三十到三十五", confirmed: true}
+unscored_facts: [nickname, occupation]

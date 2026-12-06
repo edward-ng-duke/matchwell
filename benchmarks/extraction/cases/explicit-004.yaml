@@ -1,0 +1,29 @@
+id: explicit-004
+category: explicit
+description: 男性有房有车，对年龄和孩子有硬性要求
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "你好，先简单说说你自己？"}
+  - {role: user, content: "男，88年的，在银行上班"}
+  - {role: agent, content: "好的。在上海有房有车吗？这些对方可能会关心"}
+  - {role: user, content: "房子有，车也有"}
+  - {role: agent, content: "了解。那你希望找什么样的？"}
+  - {role: user, content: "年龄32岁以下吧"}
+  - {role: agent, content: "如果有个人各方面都合适，但是33岁，你愿意认识吗？"}
+  - {role: user, content: "不太愿意，32是上限"}
+  - {role: agent, content: "好的，记成硬条件。还有吗？"}
+  - {role: user, content: "不能有孩子，这个也是硬的"}
+  - {role: agent, content: "明白了。"}
+  - {role: user, content: "其他都好说"}
+gold:
+  user_id: gold
+  facts:
+    gender: {value: male}
+    birth_year: {value: 1988}
+    industry: {value: finance}
+    has_property: {value: true}
+    has_car: {value: true}
+  preferences:
+    - {id: p1, field: age, op: "<=", value: 32, strength: hard, quote: "年龄32岁以下吧", confirmed: true}
+    - {id: p2, field: has_children, op: "==", value: false, strength: hard, quote: "不能有孩子，这个也是硬的", confirmed: true}
+unscored_facts: [nickname, occupation]

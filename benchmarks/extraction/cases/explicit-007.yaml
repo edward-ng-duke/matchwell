@@ -1,0 +1,25 @@
+id: explicit-007
+category: explicit
+description: 养猫的用户要求对方接受宠物、不抽烟，饮酒是加分项
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "你好呀，先聊聊你的生活？"}
+  - {role: user, content: "我养了两只猫，一只橘猫一只狸花"}
+  - {role: agent, content: "好可爱！那对另一半有什么要求吗？"}
+  - {role: user, content: "他必须能接受猫，这个没得商量"}
+  - {role: agent, content: "明白。还有吗？"}
+  - {role: user, content: "不抽烟，也是必须的"}
+  - {role: agent, content: "好。喝酒呢？"}
+  - {role: user, content: "喝酒的话别经常喝就行，这个不算硬性"}
+  - {role: agent, content: "收到。你自己是男生还是女生？"}
+  - {role: user, content: "女生"}
+gold:
+  user_id: gold
+  facts:
+    has_pet: {value: true}
+    gender: {value: female}
+  preferences:
+    - {id: p1, field: accepts_pets, op: "==", value: true, strength: hard, quote: "他必须能接受猫", confirmed: true}
+    - {id: p2, field: smoking, op: "==", value: never, strength: hard, quote: "不抽烟，也是必须的", confirmed: true}
+    - {id: p3, field: drinking, op: "!=", value: regularly, strength: soft, weight: 2, quote: "喝酒的话别经常喝就行", confirmed: true}
+unscored_facts: [nickname, occupation]

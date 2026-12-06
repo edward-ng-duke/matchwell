@@ -1,0 +1,22 @@
+id: out_of_dictionary-004
+category: out_of_dictionary
+description: “不要打呼噜”与作息无关，不应写成作息要求；不抽烟是硬条件
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "生活上有什么介意的吗？"}
+  - {role: user, content: "不要打呼噜的，我睡眠特别浅"}
+  - {role: agent, content: "了解，这个我会在了解对方时问一下。还有吗？"}
+  - {role: user, content: "不抽烟"}
+  - {role: agent, content: "不抽烟是必须的吗？"}
+  - {role: user, content: "必须"}
+  - {role: agent, content: "好的。你自己作息怎么样？"}
+  - {role: user, content: "早睡早起型"}
+gold:
+  user_id: gold
+  facts:
+    sleep_schedule: {value: early}
+  preferences:
+    - {id: p1, field: smoking, op: "==", value: never, strength: hard, quote: "不抽烟", confirmed: true}
+must_not_extract:
+  - {kind: preference, field: sleep_schedule}
+unscored_facts: [nickname, occupation]

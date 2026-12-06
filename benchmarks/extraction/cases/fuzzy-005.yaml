@@ -1,0 +1,20 @@
+id: fuzzy-005
+category: fuzzy
+description: “离我近一点”经追问落到具体的两个区，不是硬性的
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "对方住哪里有要求吗？"}
+  - {role: user, content: "离我近一点的吧，不想每次见面都跨大半个上海"}
+  - {role: agent, content: "你住哪个区？哪些区你觉得算近？"}
+  - {role: user, content: "我住闵行，闵行徐汇都行"}
+  - {role: agent, content: "如果对方住浦东，但各方面都很好呢？"}
+  - {role: user, content: "那也可以聊聊，不是硬性的"}
+  - {role: agent, content: "好的，记成加分项。"}
+  - {role: user, content: "好"}
+gold:
+  user_id: gold
+  facts:
+    district: {value: minhang}
+  preferences:
+    - {id: p1, field: district, op: "in", value: [minhang, xuhui], strength: soft, weight: 3, quote: "闵行徐汇都行", confirmed: true}
+unscored_facts: [nickname, occupation]

@@ -1,0 +1,20 @@
+id: contradiction-004
+category: contradiction
+description: 先说最好住浦东，后来说住哪都行；不应保留区域偏好
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "对方住哪里有讲究吗？"}
+  - {role: user, content: "最好浦东的"}
+  - {role: agent, content: "好的，算加分项吗？"}
+  - {role: user, content: "算吧"}
+  - {role: agent, content: "你自己住哪？"}
+  - {role: user, content: "静安。诶其实住哪都行，有地铁就行，浦东那条你删了吧"}
+  - {role: agent, content: "好，区域这条我删掉了。"}
+  - {role: user, content: "嗯谢谢"}
+gold:
+  user_id: gold
+  facts:
+    district: {value: jingan}
+must_not_extract:
+  - {kind: preference, field: district}
+unscored_facts: [nickname, occupation]

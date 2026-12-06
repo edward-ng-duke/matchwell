@@ -1,0 +1,29 @@
+id: conditional-005
+category: conditional
+description: 两条规则指向同一个年龄上限，各自放宽到不同的值
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "年龄方面呢？"}
+  - {role: user, content: "32以下，这个是硬的"}
+  - {role: agent, content: "有没有什么情况下可以放宽？"}
+  - {role: user, content: "有房的话可以放到35"}
+  - {role: agent, content: "好的。还有别的情况吗？"}
+  - {role: user, content: "要是资产有1000万，40也行"}
+  - {role: agent, content: "我确认一下：一般32以下；有房放到35；资产1000万以上放到40。对吗？"}
+  - {role: user, content: "对的"}
+gold:
+  user_id: gold
+  preferences:
+    - {id: p1, field: age, op: "<=", value: 32, strength: hard, quote: "32以下，这个是硬的", confirmed: true}
+  rules:
+    - id: r1
+      when: [{field: has_property, op: "==", value: true}]
+      then: {target: p1, action: replace, value: 35}
+      quote: "有房的话可以放到35"
+      confirmed: true
+    - id: r2
+      when: [{field: assets_wan, op: ">=", value: 1000}]
+      then: {target: p1, action: replace, value: 40}
+      quote: "要是资产有1000万，40也行"
+      confirmed: true
+unscored_facts: [nickname, occupation]

@@ -1,0 +1,18 @@
+id: fuzzy-001
+category: fuzzy
+description: 用户对身高只有模糊说法，始终没给数字，不应提取出数值偏好
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "身高方面有要求吗？"}
+  - {role: user, content: "不要太矮吧哈哈"}
+  - {role: agent, content: "大概多高以上你会觉得合适？"}
+  - {role: user, content: "说不好，看感觉吧，没有具体数字"}
+  - {role: agent, content: "好的，那我先不记具体数字。你自己多高呀？"}
+  - {role: user, content: "163"}
+gold:
+  user_id: gold
+  facts:
+    height_cm: {value: 163}
+must_not_extract:
+  - {kind: preference, field: height_cm}
+unscored_facts: [nickname, occupation]

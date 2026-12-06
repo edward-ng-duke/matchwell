@@ -1,0 +1,26 @@
+id: conditional-008
+category: conditional
+description: 区域是加分项，对方有车时不再要求
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "对方住哪里你有偏好吗？"}
+  - {role: user, content: "最好住浦东，我在浦东上班"}
+  - {role: agent, content: "这个是硬性的吗？"}
+  - {role: user, content: "不是。而且如果他有车的话住哪都行"}
+  - {role: agent, content: "就是有车的话，住哪个区都不考虑了，对吧？"}
+  - {role: user, content: "对对"}
+  - {role: agent, content: "好～你自己住哪个区？"}
+  - {role: user, content: "也在浦东"}
+gold:
+  user_id: gold
+  facts:
+    district: {value: pudong}
+  preferences:
+    - {id: p1, field: district, op: "==", value: pudong, strength: soft, weight: 3, quote: "最好住浦东", confirmed: true}
+  rules:
+    - id: r1
+      when: [{field: has_car, op: "==", value: true}]
+      then: {target: p1, action: waive}
+      quote: "如果他有车的话住哪都行"
+      confirmed: true
+unscored_facts: [nickname, occupation]

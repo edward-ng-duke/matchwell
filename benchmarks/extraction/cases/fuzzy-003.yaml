@@ -1,0 +1,20 @@
+id: fuzzy-003
+category: fuzzy
+description: 收入只有“不要太低”，没给数字；身高给了明确的硬性下限
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "对另一半的经济条件有要求吗？"}
+  - {role: user, content: "收入不要太低吧，能养活自己就行"}
+  - {role: agent, content: "大概年收入多少你会觉得可以？"}
+  - {role: user, content: "这个真说不上来，不想用数字卡"}
+  - {role: agent, content: "好，那收入我先不记数字。身高呢？"}
+  - {role: user, content: "身高170以上"}
+  - {role: agent, content: "169的你会考虑吗？"}
+  - {role: user, content: "不会，170是底线"}
+gold:
+  user_id: gold
+  preferences:
+    - {id: p1, field: height_cm, op: ">=", value: 170, strength: hard, quote: "身高170以上", confirmed: true}
+must_not_extract:
+  - {kind: preference, field: income_wan}
+unscored_facts: [nickname, occupation]

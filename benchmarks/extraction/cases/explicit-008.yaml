@@ -1,0 +1,32 @@
+id: explicit-008
+category: explicit
+description: 学历和生育意愿是硬条件；父母的意见不是用户自己的要求，不应提取
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "你好，先介绍下自己吧"}
+  - {role: user, content: "男，90年，博士，在高校当老师"}
+  - {role: agent, content: "厉害！对另一半有什么要求？"}
+  - {role: user, content: "学历硕士以上，这个是硬性的"}
+  - {role: agent, content: "好的。孩子方面怎么想？"}
+  - {role: user, content: "我以后想要孩子，所以对方也得想要"}
+  - {role: agent, content: "这个是必须的吗？"}
+  - {role: user, content: "必须的"}
+  - {role: agent, content: "了解。籍贯或者户口有要求吗？"}
+  - {role: user, content: "我爸妈希望找个上海本地的，但我自己无所谓"}
+  - {role: agent, content: "好，那我就不记这一条了。"}
+  - {role: user, content: "嗯对"}
+gold:
+  user_id: gold
+  facts:
+    gender: {value: male}
+    birth_year: {value: 1990}
+    education: {value: doctorate}
+    industry: {value: education}
+    wants_children: {value: "yes"}
+  preferences:
+    - {id: p1, field: education, op: ">=", value: master, strength: hard, quote: "学历硕士以上，这个是硬性的", confirmed: true}
+    - {id: p2, field: wants_children, op: "==", value: "yes", strength: hard, quote: "所以对方也得想要", confirmed: true}
+must_not_extract:
+  - {kind: preference, field: hukou}
+  - {kind: preference, field: hometown}
+unscored_facts: [nickname, occupation]

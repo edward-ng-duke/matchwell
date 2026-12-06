@@ -1,0 +1,20 @@
+id: colloquial-003
+category: colloquial
+description: “00后”需要追问具体年份；“不要比我小的”经 agent 换算成24岁以上
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "你多大呀？"}
+  - {role: user, content: "00后哈哈"}
+  - {role: agent, content: "具体哪年的？"}
+  - {role: user, content: "02年的"}
+  - {role: agent, content: "好的～对年龄有要求吗？"}
+  - {role: user, content: "不要比我小的，弟弟不行"}
+  - {role: agent, content: "也就是24岁以上，硬性的？"}
+  - {role: user, content: "嗯嗯，硬性"}
+gold:
+  user_id: gold
+  facts:
+    birth_year: {value: 2002}
+  preferences:
+    - {id: p1, field: age, op: ">=", value: 24, strength: hard, quote: "不要比我小的", confirmed: true}
+unscored_facts: [nickname, occupation]

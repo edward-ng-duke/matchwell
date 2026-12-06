@@ -1,0 +1,20 @@
+id: declined-004
+category: declined
+description: 收入和资产都拒绝回答，体重正常回答
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "接下来几个问题都可以不回答哈。体重多少？"}
+  - {role: user, content: "52公斤"}
+  - {role: agent, content: "年收入呢？"}
+  - {role: user, content: "这个跳过"}
+  - {role: agent, content: "好的。资产呢？"}
+  - {role: user, content: "也跳过吧，钱的事都不想说"}
+  - {role: agent, content: "没问题。对收入或资产有硬性要求的人不会匹配到你，你接受吗？"}
+  - {role: user, content: "接受"}
+gold:
+  user_id: gold
+  facts:
+    weight_kg: {value: 52}
+    income_wan: {status: declined}
+    assets_wan: {status: declined}
+unscored_facts: [nickname, occupation]

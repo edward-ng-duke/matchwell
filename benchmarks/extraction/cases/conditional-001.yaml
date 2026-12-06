@@ -1,0 +1,22 @@
+id: conditional-001
+category: conditional
+description: 资产达到门槛时放宽年龄上限，确认轮问清了放宽到多少
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "对另一半的年龄有什么想法吗？"}
+  - {role: user, content: "我希望对方30岁以下"}
+  - {role: agent, content: "好的。这个是一定要满足，还是可以商量？"}
+  - {role: user, content: "基本不能商量。不过如果对方有1000万，年龄不是问题"}
+  - {role: agent, content: "明白。资产1000万以上的话，年龄上限放到多少合适？还是完全不限？"}
+  - {role: user, content: "那也别超过45吧"}
+gold:
+  user_id: gold
+  preferences:
+    - {id: p1, field: age, op: "<=", value: 30, strength: hard, quote: "我希望对方30岁以下", confirmed: true}
+  rules:
+    - id: r1
+      when: [{field: assets_wan, op: ">=", value: 1000}]
+      then: {target: p1, action: replace, value: 45}
+      quote: "如果对方有1000万，年龄不是问题"
+      confirmed: true
+unscored_facts: [nickname, occupation]

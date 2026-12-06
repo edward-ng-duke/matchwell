@@ -1,0 +1,20 @@
+id: soft_hard-003
+category: soft_hard
+description: 嘴上说“最好不要离异”，追问后其实是硬条件
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "对对方的婚姻状况有要求吗？"}
+  - {role: user, content: "最好不要离异"}
+  - {role: agent, content: "如果对方离过婚、但其他都很合适，你会认识吗？"}
+  - {role: user, content: "嗯……说实话不会，其实是不考虑的"}
+  - {role: agent, content: "那我记成硬条件：不接受离异。对吗？"}
+  - {role: user, content: "对"}
+  - {role: agent, content: "好的。你自己是男生还是女生？"}
+  - {role: user, content: "男生"}
+gold:
+  user_id: gold
+  facts:
+    gender: {value: male}
+  preferences:
+    - {id: p1, field: marital_status, op: "!=", value: divorced, strength: hard, quote: "最好不要离异", confirmed: true}
+unscored_facts: [nickname, occupation]

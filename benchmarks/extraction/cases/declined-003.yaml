@@ -1,0 +1,21 @@
+id: declined-003
+category: declined
+description: 资产拒绝回答，收入正常回答，同时有一条偏好
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "年收入大概多少？"}
+  - {role: user, content: "税前50万"}
+  - {role: agent, content: "好的。资产方面呢？"}
+  - {role: user, content: "这个不太方便说"}
+  - {role: agent, content: "明白，我记成不想回答，之后不会再问。对方有什么要求吗？"}
+  - {role: user, content: "情绪稳定最重要，然后年龄35以下"}
+  - {role: agent, content: "35以下是硬性的吗？"}
+  - {role: user, content: "是硬性的"}
+gold:
+  user_id: gold
+  facts:
+    income_wan: {value: 50}
+    assets_wan: {status: declined}
+  preferences:
+    - {id: p1, field: age, op: "<=", value: 35, strength: hard, quote: "然后年龄35以下", confirmed: true}
+unscored_facts: [nickname, occupation]

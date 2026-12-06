@@ -1,0 +1,30 @@
+id: explicit-001
+category: explicit
+description: 年龄范围是硬条件，身高是加分项，基本信息一次说清
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "你好呀，我是你的红娘助手。先简单介绍下自己吧？"}
+  - {role: user, content: "我是女生，96年的，住徐汇，做会计"}
+  - {role: agent, content: "好的～身高和学历方便说一下吗？"}
+  - {role: user, content: "165，本科"}
+  - {role: agent, content: "了解。那你对另一半有什么要求呢？"}
+  - {role: user, content: "年龄的话希望在28到35岁之间"}
+  - {role: agent, content: "这个是一定要满足，还是可以商量？"}
+  - {role: user, content: "这个一定要"}
+  - {role: agent, content: "好的。还有别的吗？"}
+  - {role: user, content: "身高最好175以上，不过这个不强求"}
+  - {role: agent, content: "明白，身高算加分项。还有吗？"}
+  - {role: user, content: "暂时就这些"}
+gold:
+  user_id: gold
+  facts:
+    gender: {value: female}
+    birth_year: {value: 1996}
+    district: {value: xuhui}
+    occupation: {value: 会计}
+    height_cm: {value: 165}
+    education: {value: bachelor}
+  preferences:
+    - {id: p1, field: age, op: "between", value: [28, 35], strength: hard, quote: "年龄的话希望在28到35岁之间", confirmed: true}
+    - {id: p2, field: height_cm, op: ">=", value: 175, strength: soft, weight: 2, quote: "身高最好175以上", confirmed: true}
+unscored_facts: [nickname, occupation]

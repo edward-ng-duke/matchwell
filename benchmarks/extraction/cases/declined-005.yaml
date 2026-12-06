@@ -1,0 +1,20 @@
+id: declined-005
+category: declined
+description: 自己不说收入，却对对方收入有硬性要求——两者都要记
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "你的年收入方便说吗？"}
+  - {role: user, content: "不方便"}
+  - {role: agent, content: "好的，不说也可以。对对方有什么期待？"}
+  - {role: user, content: "我希望对方年收入30万以上"}
+  - {role: agent, content: "这个是硬性的吗？"}
+  - {role: user, content: "是"}
+  - {role: agent, content: "提醒一下：你自己不说收入，对收入有要求的人不会匹配到你。没关系吧？"}
+  - {role: user, content: "没关系"}
+gold:
+  user_id: gold
+  facts:
+    income_wan: {status: declined}
+  preferences:
+    - {id: p1, field: income_wan, op: ">=", value: 30, strength: hard, quote: "我希望对方年收入30万以上", confirmed: true}
+unscored_facts: [nickname, occupation]

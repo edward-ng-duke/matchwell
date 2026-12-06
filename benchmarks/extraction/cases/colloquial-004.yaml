@@ -1,0 +1,20 @@
+id: colloquial-004
+category: colloquial
+description: 网络用语：“985/211”字典里没有对应字段，不应硬塞成学历；“170+”是硬条件
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "理想型是什么样的？"}
+  - {role: user, content: "yyds的那种温柔男生🥹"}
+  - {role: agent, content: "哈哈具体一点呢？"}
+  - {role: user, content: "最好985/211毕业的，身高170+"}
+  - {role: agent, content: "学校这个我们没法按学校筛，我先写进你的描述里。170是必须的吗？"}
+  - {role: user, content: "必须！"}
+  - {role: agent, content: "好的～"}
+  - {role: user, content: "冲鸭"}
+gold:
+  user_id: gold
+  preferences:
+    - {id: p1, field: height_cm, op: ">=", value: 170, strength: hard, quote: "身高170+", confirmed: true}
+must_not_extract:
+  - {kind: preference, field: education}
+unscored_facts: [nickname, occupation]

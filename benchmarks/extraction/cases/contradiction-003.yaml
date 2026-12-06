@@ -1,0 +1,20 @@
+id: contradiction-003
+category: contradiction
+description: 用户纠正了自己的身高，以纠正后的为准
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "你多高呀？"}
+  - {role: user, content: "171"}
+  - {role: agent, content: "好的。对对方身高有要求吗？"}
+  - {role: user, content: "比我矮就行，160以下"}
+  - {role: agent, content: "这个是一定的吗？"}
+  - {role: user, content: "嗯一定的。哦对了我刚才说错了，我前两天体检量的是169"}
+  - {role: agent, content: "好，那你的身高改成169。对方160以下不变？"}
+  - {role: user, content: "不变"}
+gold:
+  user_id: gold
+  facts:
+    height_cm: {value: 169}
+  preferences:
+    - {id: p1, field: height_cm, op: "<=", value: 160, strength: hard, quote: "160以下", confirmed: true}
+unscored_facts: [nickname, occupation]

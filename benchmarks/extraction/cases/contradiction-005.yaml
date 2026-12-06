@@ -1,0 +1,19 @@
+id: contradiction-005
+category: contradiction
+description: 学历要求从“必须硕士”改为“本科是底线、硕士加分”
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "学历有要求吗？"}
+  - {role: user, content: "必须硕士"}
+  - {role: agent, content: "好的，硬条件。还有吗？"}
+  - {role: user, content: "算了，本科也行，硕士加分吧"}
+  - {role: agent, content: "那本科是底线吗？大专的不考虑？"}
+  - {role: user, content: "对，本科是底线"}
+  - {role: agent, content: "好的：本科以上是硬条件，硕士以上是加分项。"}
+  - {role: user, content: "没错"}
+gold:
+  user_id: gold
+  preferences:
+    - {id: p1, field: education, op: ">=", value: bachelor, strength: hard, quote: "本科也行", confirmed: true}
+    - {id: p2, field: education, op: ">=", value: master, strength: soft, weight: 3, quote: "硕士加分吧", confirmed: true}
+unscored_facts: [nickname, occupation]

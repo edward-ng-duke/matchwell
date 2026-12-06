@@ -1,0 +1,22 @@
+id: implicit-005
+category: implicit
+description: 每月回成都看爸妈推断出家乡四川（未确认）；户口推断不出来
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "平时假期怎么安排？"}
+  - {role: user, content: "每个月都要回趟成都看爸妈，顺便吃顿火锅"}
+  - {role: agent, content: "哈哈好幸福。对另一半有什么要求吗？"}
+  - {role: user, content: "能吃辣最好哈哈，开玩笑的。学历本科以上吧"}
+  - {role: agent, content: "本科以上是硬性的吗？"}
+  - {role: user, content: "是的"}
+  - {role: agent, content: "好的，记下了。"}
+  - {role: user, content: "嗯嗯"}
+gold:
+  user_id: gold
+  facts:
+    hometown: {value: sichuan, confirmed: false}
+  preferences:
+    - {id: p1, field: education, op: ">=", value: bachelor, strength: hard, quote: "学历本科以上吧", confirmed: true}
+must_not_extract:
+  - {kind: fact, field: hukou}
+unscored_facts: [nickname, occupation]

@@ -1,0 +1,20 @@
+id: fuzzy-002
+category: fuzzy
+description: “年纪别差太多”经追问变成上下五岁，换算成具体范围，且可以商量
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "对年龄有什么想法？"}
+  - {role: user, content: "年纪别差太多就行"}
+  - {role: agent, content: "你是哪年的呀？大概差多少以内你能接受？"}
+  - {role: user, content: "我94年的，上下五岁以内吧"}
+  - {role: agent, content: "那就是27到37岁，对吗？"}
+  - {role: user, content: "对"}
+  - {role: agent, content: "这个是一定要，还是可以商量？"}
+  - {role: user, content: "可以商量的，合眼缘最重要"}
+gold:
+  user_id: gold
+  facts:
+    birth_year: {value: 1994}
+  preferences:
+    - {id: p1, field: age, op: "between", value: [27, 37], strength: soft, weight: 3, quote: "上下五岁以内吧", confirmed: true}
+unscored_facts: [nickname, occupation]

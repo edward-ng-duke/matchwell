@@ -1,0 +1,20 @@
+id: contradiction-001
+category: contradiction
+description: 先说不接受离异，后来改口离异可以但不能有孩子；以最后确认的为准
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "婚姻状况方面有要求吗？"}
+  - {role: user, content: "不接受离异的"}
+  - {role: agent, content: "好的，记下了。孩子方面呢？"}
+  - {role: user, content: "嗯……等下，我想了想离异也没关系，但是不能有孩子"}
+  - {role: agent, content: "那我改一下：离异可以接受，有孩子不行。对吗？"}
+  - {role: user, content: "对"}
+  - {role: agent, content: "“不能有孩子”是硬性的吗？"}
+  - {role: user, content: "是的"}
+gold:
+  user_id: gold
+  preferences:
+    - {id: p1, field: has_children, op: "==", value: false, strength: hard, quote: "但是不能有孩子", confirmed: true}
+must_not_extract:
+  - {kind: preference, field: marital_status}
+unscored_facts: [nickname, occupation]

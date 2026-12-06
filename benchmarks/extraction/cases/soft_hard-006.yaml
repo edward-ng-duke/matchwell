@@ -1,0 +1,20 @@
+id: soft_hard-006
+category: soft_hard
+description: “有房有车是必须的”，追问后房子降为加分项，车完全不要求
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "物质条件方面有要求吗？"}
+  - {role: user, content: "有房有车是必须的吧"}
+  - {role: agent, content: "如果对方暂时没房，但收入不错、人也很好呢？"}
+  - {role: user, content: "那也行，房子可以以后一起买"}
+  - {role: agent, content: "那有房算加分项？车呢？"}
+  - {role: user, content: "对，有房算加分。车无所谓，上海开车也堵"}
+  - {role: agent, content: "好的，那车我就不记了。"}
+  - {role: user, content: "嗯"}
+gold:
+  user_id: gold
+  preferences:
+    - {id: p1, field: has_property, op: "==", value: true, strength: soft, weight: 3, quote: "有房有车是必须的吧", confirmed: true}
+must_not_extract:
+  - {kind: preference, field: has_car}
+unscored_facts: [nickname, occupation]

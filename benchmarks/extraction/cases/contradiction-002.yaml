@@ -1,0 +1,18 @@
+id: contradiction-002
+category: contradiction
+description: 年龄上限从30改到35，以最后确认的为准
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "年龄方面呢？"}
+  - {role: user, content: "30以下"}
+  - {role: agent, content: "好的。是硬性的吗？"}
+  - {role: user, content: "是"}
+  - {role: agent, content: "按30以下算，现在池子里符合的人比较少，要不要放宽一点？"}
+  - {role: user, content: "那35以下吧，30确实太少了"}
+  - {role: agent, content: "好，改成35以下，还是硬条件？"}
+  - {role: user, content: "对，35以下，硬的"}
+gold:
+  user_id: gold
+  preferences:
+    - {id: p1, field: age, op: "<=", value: 35, strength: hard, quote: "那35以下吧", confirmed: true}
+unscored_facts: [nickname, occupation]

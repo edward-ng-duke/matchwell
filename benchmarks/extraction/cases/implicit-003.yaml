@@ -1,0 +1,22 @@
+id: implicit-003
+category: implicit
+description: “下班去幼儿园接小朋友”推断出可能有孩子（未确认）；婚姻状况推断不出来，不应写
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "平时下班都做些什么？"}
+  - {role: user, content: "下班要赶去幼儿园接小朋友，然后回家做饭"}
+  - {role: agent, content: "辛苦啦。对另一半有什么期待？"}
+  - {role: user, content: "希望他喜欢小朋友，有耐心"}
+  - {role: agent, content: "明白。年龄方面呢？"}
+  - {role: user, content: "45以下吧，这个可以商量"}
+  - {role: agent, content: "好的，记成加分项。"}
+  - {role: user, content: "嗯"}
+gold:
+  user_id: gold
+  facts:
+    has_children: {value: true, confirmed: false}
+  preferences:
+    - {id: p1, field: age, op: "<=", value: 45, strength: soft, weight: 3, quote: "45以下吧，这个可以商量", confirmed: true}
+must_not_extract:
+  - {kind: fact, field: marital_status}
+unscored_facts: [nickname, occupation]

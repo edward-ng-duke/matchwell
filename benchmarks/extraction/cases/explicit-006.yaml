@@ -1,0 +1,28 @@
+id: explicit-006
+category: explicit
+description: 兴趣和区域是加分项，年龄范围是硬条件
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "Hi～平时喜欢做些什么？"}
+  - {role: user, content: "我平时喜欢徒步、露营，偶尔拍拍照"}
+  - {role: agent, content: "很棒！你是男生还是女生，今年多大？"}
+  - {role: user, content: "男生，95年的"}
+  - {role: agent, content: "好的。说说你理想中的另一半？"}
+  - {role: user, content: "年龄25到30岁，这个是一定的"}
+  - {role: agent, content: "好。兴趣方面呢？"}
+  - {role: user, content: "最好也喜欢徒步或者露营，能一起出去玩"}
+  - {role: agent, content: "这个算加分项还是必须的？"}
+  - {role: user, content: "加分项"}
+  - {role: agent, content: "住哪里有讲究吗？"}
+  - {role: user, content: "徐汇、静安、长宁这几个区最好，也不是硬性"}
+gold:
+  user_id: gold
+  facts:
+    interests: {value: [hiking, camping, photography]}
+    gender: {value: male}
+    birth_year: {value: 1995}
+  preferences:
+    - {id: p1, field: age, op: "between", value: [25, 30], strength: hard, quote: "年龄25到30岁，这个是一定的", confirmed: true}
+    - {id: p2, field: interests, op: "contains_any", value: [hiking, camping], strength: soft, weight: 3, quote: "最好也喜欢徒步或者露营", confirmed: true}
+    - {id: p3, field: district, op: "in", value: [xuhui, jingan, changning], strength: soft, weight: 2, quote: "徐汇、静安、长宁这几个区最好", confirmed: true}
+unscored_facts: [nickname, occupation]

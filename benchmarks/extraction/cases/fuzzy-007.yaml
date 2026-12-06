@@ -1,0 +1,20 @@
+id: fuzzy-007
+category: fuzzy
+description: “比我大就行”经 agent 换算后用户确认 29 岁以上，且不能商量
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "对年龄有什么想法？"}
+  - {role: user, content: "喜欢成熟一点的，比我大就行"}
+  - {role: agent, content: "你是哪年出生的？"}
+  - {role: user, content: "98"}
+  - {role: agent, content: "那就是对方29岁以上？"}
+  - {role: user, content: "对，29以上"}
+  - {role: agent, content: "如果对方和你同岁，你会考虑吗？"}
+  - {role: user, content: "不会，一定要比我大"}
+gold:
+  user_id: gold
+  facts:
+    birth_year: {value: 1998}
+  preferences:
+    - {id: p1, field: age, op: ">=", value: 29, strength: hard, quote: "对，29以上", confirmed: true}
+unscored_facts: [nickname, occupation]

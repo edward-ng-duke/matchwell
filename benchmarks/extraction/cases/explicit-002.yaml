@@ -1,0 +1,34 @@
+id: explicit-002
+category: explicit
+description: 男性用户，不抽烟和学历是硬条件，住得近是加分项
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "嗨，先认识一下你吧，多大啦？做什么工作的？"}
+  - {role: user, content: "92年，男，在互联网公司做产品经理"}
+  - {role: agent, content: "好的。住在哪个区呀？"}
+  - {role: user, content: "浦东，张江那边"}
+  - {role: agent, content: "身高和学历呢？"}
+  - {role: user, content: "178，硕士"}
+  - {role: agent, content: "收到。说说你希望找什么样的人？"}
+  - {role: user, content: "第一不抽烟，这个没得商量"}
+  - {role: agent, content: "好，记下了。学历有要求吗？"}
+  - {role: user, content: "本科以上吧，这个也是必须的"}
+  - {role: agent, content: "明白。住的地方呢？"}
+  - {role: user, content: "最好也在浦东或者闵行，不是必须，近一点见面方便"}
+  - {role: agent, content: "好的，这个算加分项。"}
+  - {role: user, content: "嗯差不多就这些"}
+gold:
+  user_id: gold
+  facts:
+    gender: {value: male}
+    birth_year: {value: 1992}
+    industry: {value: internet_tech}
+    occupation: {value: 产品经理}
+    district: {value: pudong}
+    height_cm: {value: 178}
+    education: {value: master}
+  preferences:
+    - {id: p1, field: smoking, op: "==", value: never, strength: hard, quote: "第一不抽烟，这个没得商量", confirmed: true}
+    - {id: p2, field: education, op: ">=", value: bachelor, strength: hard, quote: "本科以上吧，这个也是必须的", confirmed: true}
+    - {id: p3, field: district, op: "in", value: [minhang, pudong], strength: soft, weight: 2, quote: "最好也在浦东或者闵行", confirmed: true}
+unscored_facts: [nickname, occupation]

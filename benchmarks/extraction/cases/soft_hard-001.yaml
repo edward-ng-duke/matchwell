@@ -1,0 +1,21 @@
+id: soft_hard-001
+category: soft_hard
+description: “一定要本科以上，硕士更好，大专特别优秀也行”——追问后本科降为加分项，硕士另算一个加分项
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "学历方面有要求吗？"}
+  - {role: user, content: "一定要本科以上……硕士更好，大专特别优秀也行"}
+  - {role: agent, content: "我确认一下：如果是大专，但各方面都很合适，你愿意认识吗？"}
+  - {role: user, content: "愿意的，人好最重要"}
+  - {role: agent, content: "那“本科以上”我记成加分项，不是硬性的；“硕士更好”也是加分项。可以吗？"}
+  - {role: user, content: "可以"}
+  - {role: agent, content: "好的。你自己是什么学历？"}
+  - {role: user, content: "本科"}
+gold:
+  user_id: gold
+  facts:
+    education: {value: bachelor}
+  preferences:
+    - {id: p1, field: education, op: ">=", value: bachelor, strength: soft, weight: 3, quote: "一定要本科以上", confirmed: true}
+    - {id: p2, field: education, op: ">=", value: master, strength: soft, weight: 2, quote: "硕士更好", confirmed: true}
+unscored_facts: [nickname, occupation]

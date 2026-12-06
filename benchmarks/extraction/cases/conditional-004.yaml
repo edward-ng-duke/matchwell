@@ -1,0 +1,28 @@
+id: conditional-004
+category: conditional
+description: 不接受离异，除非同时满足没有孩子且35岁以下（多个触发条件）
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "婚姻状况方面你怎么想？"}
+  - {role: user, content: "离过婚的不考虑"}
+  - {role: agent, content: "一点余地都没有吗？"}
+  - {role: user, content: "嗯……除非他没孩子而且35岁以下"}
+  - {role: agent, content: "两个条件要同时满足，对吧？满足的话离异就可以接受？"}
+  - {role: user, content: "对，两个都要满足"}
+  - {role: agent, content: "好的。你自己有过婚史吗？"}
+  - {role: user, content: "没有，未婚"}
+gold:
+  user_id: gold
+  facts:
+    marital_status: {value: never_married}
+  preferences:
+    - {id: p1, field: marital_status, op: "!=", value: divorced, strength: hard, quote: "离过婚的不考虑", confirmed: true}
+  rules:
+    - id: r1
+      when:
+        - {field: has_children, op: "==", value: false}
+        - {field: age, op: "<=", value: 35}
+      then: {target: p1, action: waive}
+      quote: "除非他没孩子而且35岁以下"
+      confirmed: true
+unscored_facts: [nickname, occupation]

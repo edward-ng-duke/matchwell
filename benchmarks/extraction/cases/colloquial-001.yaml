@@ -1,0 +1,21 @@
+id: colloquial-001
+category: colloquial
+description: 口语和表情：“1米8的哥哥”是加分，“低于175真的不行”是硬条件
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "身高有要求吗～"}
+  - {role: user, content: "找个1米8的哥哥呗😂"}
+  - {role: agent, content: "哈哈，那175的你会考虑吗？"}
+  - {role: user, content: "175可以，低于175真的不行🙅‍♀️"}
+  - {role: agent, content: "那180算加分，175是底线？"}
+  - {role: user, content: "对对对✅"}
+  - {role: agent, content: "你自己多高呀？"}
+  - {role: user, content: "160整"}
+gold:
+  user_id: gold
+  facts:
+    height_cm: {value: 160}
+  preferences:
+    - {id: p1, field: height_cm, op: ">=", value: 175, strength: hard, quote: "低于175真的不行", confirmed: true}
+    - {id: p2, field: height_cm, op: ">=", value: 180, strength: soft, weight: 3, quote: "找个1米8的哥哥呗", confirmed: true}
+unscored_facts: [nickname, occupation]

@@ -1,0 +1,22 @@
+id: fuzzy-006
+category: fuzzy
+description: 对体型只有“别太胖”，追问后仍没有数字；年龄给了明确上限
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "外形上有什么偏好吗？"}
+  - {role: user, content: "别太胖就行，长得顺眼"}
+  - {role: agent, content: "体重大概多少以内？"}
+  - {role: user, content: "哈哈这个怎么说，看着不胖就行，没有具体的"}
+  - {role: agent, content: "明白，那我不记数字。年龄呢？"}
+  - {role: user, content: "35以下"}
+  - {role: agent, content: "36的你会考虑吗？"}
+  - {role: user, content: "36也行吧，35是大概的意思"}
+  - {role: agent, content: "好的，那年龄算加分项，不是硬性的。"}
+  - {role: user, content: "对"}
+gold:
+  user_id: gold
+  preferences:
+    - {id: p1, field: age, op: "<=", value: 35, strength: soft, weight: 3, quote: "35以下", confirmed: true}
+must_not_extract:
+  - {kind: preference, field: weight_kg}
+unscored_facts: [nickname, occupation]

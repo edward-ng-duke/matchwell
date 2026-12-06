@@ -1,0 +1,22 @@
+id: colloquial-005
+category: colloquial
+description: 地名错别字“普驮”是普陀；“不要抽烟滴”可以商量
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "你住哪个区？"}
+  - {role: user, content: "普驮"}
+  - {role: agent, content: "普陀对吧？"}
+  - {role: user, content: "对对打错了"}
+  - {role: agent, content: "对另一半有什么要求？"}
+  - {role: user, content: "不要抽烟滴"}
+  - {role: agent, content: "偶尔抽的能接受吗？"}
+  - {role: user, content: "也可以吧，看人"}
+  - {role: agent, content: "好，那不抽烟算加分项。"}
+  - {role: user, content: "ok"}
+gold:
+  user_id: gold
+  facts:
+    district: {value: putuo}
+  preferences:
+    - {id: p1, field: smoking, op: "==", value: never, strength: soft, weight: 3, quote: "不要抽烟滴", confirmed: true}
+unscored_facts: [nickname, occupation]

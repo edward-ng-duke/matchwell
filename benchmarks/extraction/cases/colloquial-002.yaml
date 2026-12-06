@@ -1,0 +1,19 @@
+id: colloquial-002
+category: colloquial
+description: 错别字和语气词：“学力”“必须滴”“35以内”
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "对对方有啥要求？"}
+  - {role: user, content: "学力本科以上吧，不要太老，35以内"}
+  - {role: agent, content: "这两条是必须的还是可以商量？"}
+  - {role: user, content: "必须滴"}
+  - {role: agent, content: "两条都是必须的？"}
+  - {role: user, content: "嗯呐都是"}
+  - {role: agent, content: "好嘞，记下了。"}
+  - {role: user, content: "么么哒"}
+gold:
+  user_id: gold
+  preferences:
+    - {id: p1, field: education, op: ">=", value: bachelor, strength: hard, quote: "学力本科以上吧", confirmed: true}
+    - {id: p2, field: age, op: "<=", value: 35, strength: hard, quote: "35以内", confirmed: true}
+unscored_facts: [nickname, occupation]

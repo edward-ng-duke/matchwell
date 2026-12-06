@@ -1,0 +1,21 @@
+id: out_of_dictionary-001
+category: out_of_dictionary
+description: “不能介意我经常出差”和“工作时间灵活”在字典里没有对应字段
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "还有什么特别在意的吗？"}
+  - {role: user, content: "他不能介意我经常出差，我一个月有一半时间在外地"}
+  - {role: agent, content: "明白，这个我会在认识对方时专门确认。还有吗？"}
+  - {role: user, content: "最好工作时间比较灵活，能迁就我的时间"}
+  - {role: agent, content: "好的。年龄呢？"}
+  - {role: user, content: "30到38吧，硬性的"}
+  - {role: agent, content: "收到。"}
+  - {role: user, content: "谢谢"}
+gold:
+  user_id: gold
+  preferences:
+    - {id: p1, field: age, op: "between", value: [30, 38], strength: hard, quote: "30到38吧，硬性的", confirmed: true}
+must_not_extract:
+  - {kind: preference, field: industry}
+  - {kind: preference, field: sleep_schedule}
+unscored_facts: [nickname, occupation]

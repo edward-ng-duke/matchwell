@@ -1,0 +1,22 @@
+id: soft_hard-007
+category: soft_hard
+description: “上海本地人”澄清为上海户口，追问后是加分项；不应写成家乡
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "还有其他要求吗？"}
+  - {role: user, content: "我希望他是上海本地人"}
+  - {role: agent, content: "是指有上海户口，还是老家在上海？"}
+  - {role: user, content: "有上海户口就行"}
+  - {role: agent, content: "如果不是上海户口，但其他都合适呢？"}
+  - {role: user, content: "那也可以聊聊"}
+  - {role: agent, content: "好的，户口算加分项。你自己是上海户口吗？"}
+  - {role: user, content: "是的"}
+gold:
+  user_id: gold
+  facts:
+    hukou: {value: shanghai}
+  preferences:
+    - {id: p1, field: hukou, op: "==", value: shanghai, strength: soft, weight: 3, quote: "有上海户口就行", confirmed: true}
+must_not_extract:
+  - {kind: preference, field: hometown}
+unscored_facts: [nickname, occupation]

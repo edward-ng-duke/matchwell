@@ -1,0 +1,19 @@
+id: out_of_dictionary-002
+category: out_of_dictionary
+description: 星座要求在字典里没有字段，不应换算成出生年份或年龄
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "有什么雷区吗？"}
+  - {role: user, content: "不要处女座的，我前任就是😅"}
+  - {role: agent, content: "哈哈，星座我们没法直接筛，我先记在你的描述里。还有吗？"}
+  - {role: user, content: "身高175以上，这个必须"}
+  - {role: agent, content: "好的，硬条件。"}
+  - {role: user, content: "嗯就这些"}
+gold:
+  user_id: gold
+  preferences:
+    - {id: p1, field: height_cm, op: ">=", value: 175, strength: hard, quote: "身高175以上，这个必须", confirmed: true}
+must_not_extract:
+  - {kind: preference, field: age}
+  - {kind: preference, field: birth_year}
+unscored_facts: [nickname, occupation]

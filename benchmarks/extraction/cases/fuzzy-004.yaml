@@ -1,0 +1,20 @@
+id: fuzzy-004
+category: fuzzy
+description: “学历差不多就行”经追问落到本科以上，是加分项
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "学历方面你怎么看？"}
+  - {role: user, content: "差不多就行吧，我自己也就本科"}
+  - {role: agent, content: "那本科以上可以吗？"}
+  - {role: user, content: "嗯本科以上吧"}
+  - {role: agent, content: "如果是大专但其他都很合适，你会考虑吗？"}
+  - {role: user, content: "会啊，也不是必须的"}
+  - {role: agent, content: "好的，那就算加分项。"}
+  - {role: user, content: "👌"}
+gold:
+  user_id: gold
+  facts:
+    education: {value: bachelor}
+  preferences:
+    - {id: p1, field: education, op: ">=", value: bachelor, strength: soft, weight: 3, quote: "嗯本科以上吧", confirmed: true}
+unscored_facts: [nickname, occupation]

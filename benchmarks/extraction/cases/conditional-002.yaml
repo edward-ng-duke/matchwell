@@ -1,0 +1,27 @@
+id: conditional-002
+category: conditional
+description: 收入达到门槛时学历要求失效（waive）
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "学历方面有要求吗？"}
+  - {role: user, content: "必须本科以上"}
+  - {role: agent, content: "大专但各方面都很好的，也不考虑吗？"}
+  - {role: user, content: "一般不考虑。除非他年收入能到100万，那学历无所谓"}
+  - {role: agent, content: "也就是年收入100万以上的话，学历就完全不看了？"}
+  - {role: user, content: "对，完全不看"}
+  - {role: agent, content: "好的，记下了。你自己呢，学历和收入方便说吗？"}
+  - {role: user, content: "硕士，收入一年40万左右"}
+gold:
+  user_id: gold
+  facts:
+    education: {value: master}
+    income_wan: {value: 40}
+  preferences:
+    - {id: p1, field: education, op: ">=", value: bachelor, strength: hard, quote: "必须本科以上", confirmed: true}
+  rules:
+    - id: r1
+      when: [{field: income_wan, op: ">=", value: 100}]
+      then: {target: p1, action: waive}
+      quote: "除非他年收入能到100万，那学历无所谓"
+      confirmed: true
+unscored_facts: [nickname, occupation]

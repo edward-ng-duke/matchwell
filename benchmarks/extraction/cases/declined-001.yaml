@@ -1,0 +1,20 @@
+id: declined-001
+category: declined
+description: 拒绝透露收入；资产只说“没多少”，既不是数值也不是拒绝
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "方便说下你的年收入吗？"}
+  - {role: user, content: "收入就不说了吧"}
+  - {role: agent, content: "可以的。不过对收入有硬性要求的人就不会匹配到你，没关系吗？"}
+  - {role: user, content: "没关系，不想说"}
+  - {role: agent, content: "好的，以后也不会再问。资产方面呢？"}
+  - {role: user, content: "资产也没多少，刚工作几年"}
+  - {role: agent, content: "大概多少呢？"}
+  - {role: user, content: "不知道怎么算诶，下次再说吧"}
+gold:
+  user_id: gold
+  facts:
+    income_wan: {status: declined}
+must_not_extract:
+  - {kind: fact, field: assets_wan}
+unscored_facts: [nickname, occupation]

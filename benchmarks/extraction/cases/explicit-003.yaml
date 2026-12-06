@@ -1,0 +1,28 @@
+id: explicit-003
+category: explicit
+description: 以结婚为目的，只考虑未婚且同样想结婚的人
+as_of: 2026-12-06
+transcript:
+  - {role: agent, content: "你好～先问问，你现在找对象是什么想法呀？"}
+  - {role: user, content: "我是奔着结婚去的，年纪也不小了"}
+  - {role: agent, content: "理解。方便说下你的年龄和婚姻状况吗？"}
+  - {role: user, content: "93年的，没结过婚，也没有孩子"}
+  - {role: agent, content: "好的。那对对方有什么要求？"}
+  - {role: user, content: "对方也得是以结婚为目的的，只想谈谈恋爱的就算了"}
+  - {role: agent, content: "这个是硬性要求对吧？"}
+  - {role: user, content: "对，硬性的"}
+  - {role: agent, content: "好。婚姻状况方面呢？"}
+  - {role: user, content: "只考虑未婚的"}
+  - {role: agent, content: "离异的完全不考虑吗？"}
+  - {role: user, content: "嗯，不考虑"}
+gold:
+  user_id: gold
+  facts:
+    relationship_goal: {value: marriage}
+    birth_year: {value: 1993}
+    marital_status: {value: never_married}
+    has_children: {value: false}
+  preferences:
+    - {id: p1, field: relationship_goal, op: "==", value: marriage, strength: hard, quote: "对方也得是以结婚为目的的", confirmed: true}
+    - {id: p2, field: marital_status, op: "==", value: never_married, strength: hard, quote: "只考虑未婚的", confirmed: true}
+unscored_facts: [nickname, occupation]
