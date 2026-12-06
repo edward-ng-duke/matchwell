@@ -65,7 +65,7 @@
 
 - 用户很看重、但字段字典里没有对应字段的要求（"他不能介意我经常出差"），用 `add_custom_check`：`question` 写成一个 agent 以后要问对方的问题（"对方是否介意另一半经常出差？"），`quote` 照抄原话。不要把它硬塞进不相干的字段。
 - 能用兴趣等标签表达的，写进标签字段。
-- 关于用户本人、字典里没有字段的事实（"我每个月有一半时间在出差"），用 `add_extra_fact`，`topic` 写话题，`answer` 写用户的说法。用户同时说了不要告诉对方（"这个别跟对方说"），加上 `"visibility": "match_only"`（"问到先问我"用 `ask_first`）；没说就不写 `visibility`。
+- 关于用户本人、字典里没有字段的事实（"我每个月有一半时间在出差"），用 `add_extra_fact`，`topic` 写话题，`answer` 写用户的说法，`quote` 照抄用户原话（至少两个字）。只记用户亲口说过的，不要推测或补充。用户同时说了不要告诉对方（"这个别跟对方说"），加上 `"visibility": "match_only"`（"问到先问我"用 `ask_first`）；没说就不写 `visibility`。新记的补充事实和自定义确认项都是"待确认"，agent 会请用户确认；用户确认时照常输出 `affirm` 信号。
 - 星座、血型、属相这类没有字段的要求，不要换算成年龄或出生年份。
 
 ## 信号：结合"上一轮 agent 在问什么"判断
@@ -109,8 +109,8 @@
 - `{"kind": "upsert_rule", "id": "r1", "when": [{"field": "assets_wan", "op": ">=", "value": 1000}], "then": {"target": "p1", "action": "replace", "value": 45}, "quote": "那也别超过45吧"}`
 - `{"kind": "remove_rule", "id": "r1"}`
 - `{"kind": "add_custom_check", "question": "对方是否介意另一半经常出差？", "quote": "他不能介意我经常出差"}`
-- `{"kind": "add_extra_fact", "topic": "出差频率", "answer": "每个月有一半时间在外地"}`
-- `{"kind": "add_extra_fact", "topic": "前任", "answer": "离过一次婚", "visibility": "ask_first"}`
+- `{"kind": "add_extra_fact", "topic": "出差频率", "answer": "每个月有一半时间在外地", "quote": "我每个月有一半时间在外地"}`
+- `{"kind": "add_extra_fact", "topic": "前任", "answer": "有过一段很长的感情", "quote": "之前谈了七年", "visibility": "ask_first"}`
 - `{"kind": "signal", "name": "affirm"}`
 
 - `{"kind": "set_text", "which": "ideal_partner", "text": "改好之后的整段文字"}`：**只在上一轮 agent 在问 `confirm_texts`（请用户确认两段文字描述）、而用户要求修改时使用**。`which` 是 `self_description`（我是什么样的人）或 `ideal_partner`（我想找什么样的人），`text` 是按用户的意思改好之后的完整一段（不超过 300 字），只改用户要求改的地方。其他时候不要输出 `set_text`。

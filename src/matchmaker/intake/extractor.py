@@ -59,10 +59,11 @@ def render_profile(profile: Profile, dictionary: FieldDictionary) -> str:
         lines.append("- （暂无）")
     if profile.custom_checks:
         lines.append("自定义确认项：")
-        lines += [f"- {c.id}：{c.question}" for c in profile.custom_checks]
+        lines += [f"- {c.id}：{c.question}，{'已确认' if c.confirmed else '待确认'}" for c in profile.custom_checks]
     if profile.extra_facts:
         lines.append("补充事实：")
-        lines += [f"- {e.topic}：{e.answer}，可见性 {e.visibility.value}" for e in profile.extra_facts]
+        lines += [f"- {e.topic}：{e.answer}，可见性 {e.visibility.value}，{'已确认' if e.confirmed else '待确认'}"
+                  for e in profile.extra_facts]
     lines.append(f"新编号：本次新增的偏好依次编号为 {_next_ids('p', [p.id for p in profile.preferences])}……；"
                  f"新增的规则依次编号为 {_next_ids('r', [r.id for r in profile.rules])}……")
     return "\n".join(lines)

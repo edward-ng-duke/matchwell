@@ -108,7 +108,8 @@ class AddExtraFact(_Op):
     kind: Literal["add_extra_fact"] = "add_extra_fact"
     topic: str
     answer: str
-    visibility: Visibility | None = None    # 不给时：新增的为 sayable，更新已有话题时保持原来的可见性
+    quote: str                              # 用户原话（至少两个字，逐字核对），防止编造
+    visibility: Visibility | None = None    # 用户自己说了才给；不给时新增的先"只用于匹配"（确认后由 controller 改成可以说）
 
 
 class SetText(_Op):
@@ -404,20 +405,24 @@ def _apply_one(p: Profile, op: Any, said: Sequence[str], dictionary: FieldDictio
             return "自定义确认项的问题不能为空"
         if not any(c.question == question for c in p.custom_checks):
             p.custom_checks.append(CustomCheck(id=_next_id("c", [c.id for c in p.custom_checks]),
-                                               question=question, quote=quote))
+                                               question=question, quote=quote, confirmed=False))
         return None
     if isinstance(op, AddExtraFact):
         topic, answer = op.topic.strip(), op.answer.strip()
         if not topic or not answer:
             return "补充事实的话题和回答都不能为空"
+        quote, err = _find_quote(op.quote, said)
+        if err:
+            return err
         for e in p.extra_facts:
             if e.topic == topic:
-                e.answer = answer
+                if e.answer != answer:
+                    e.answer, e.quote, e.confirmed = answer, quote, False
                 if op.visibility is not None:
                     e.visibility = op.visibility
                 return None
-        p.extra_facts.append(ExtraFact(topic=topic, answer=answer,
-                                       visibility=op.visibility or Visibility.SAYABLE))
+        p.extra_facts.append(ExtraFact(topic=topic, answer=answer, quote=quote, confirmed=False,
+                                       visibility=op.visibility or Visibility.MATCH_ONLY))
         return None
     if isinstance(op, SetText):
         text = op.text.strip()

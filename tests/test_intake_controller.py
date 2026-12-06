@@ -4,7 +4,10 @@ from datetime import date
 
 from matchmaker.intake.controller import absorb, next_goal
 from matchmaker.intake.params import IntakeParams
+from matchmaker.dictionary import Visibility
 from matchmaker.intake.patch import (
+    AddCustomCheck,
+    AddExtraFact,
     DeclineFact,
     RemoveFact,
     RemovePreference,
@@ -14,7 +17,8 @@ from matchmaker.intake.patch import (
     apply_patch,
 )
 from matchmaker.intake.state import Goal, IntakeState, Turn
-from matchmaker.profile import Fact, Preference, Profile, Rule, Texts, pool_entry_gaps, validate_profile
+from matchmaker.intake.texts import readback_text
+from matchmaker.profile import ExtraFact, Fact, Preference, Profile, Rule, Texts, pool_entry_gaps, validate_profile
 from tests.intake_helpers import AS_OF, D, PARAMS, REQUIRED_VALUES, pref, rule
 
 ASK_AT_INTAKE = [k for k, fd in D.fields.items() if fd.ask_at_intake]
@@ -709,3 +713,63 @@ def test_photos_removed_after_pool_entry_asks_to_upload_again():
     s = s.model_copy(update={"photo_count": 1})
     s, g = step(s, "传好了")
     assert g.kind == "ongoing_ack" and s.ready_for_pool
+
+
+# ================================================================ 负责人决定 B：补充事实和自定义确认项要确认
+
+TRAVEL = "我一个月有一半时间在外地出差，他不能介意这个"
+
+
+def _travel_ops(visibility=None):
+    return (AddExtraFact(topic="出差频率", answer="一个月一半时间在外地出差", quote="一个月有一半时间在外地出差",
+                         visibility=visibility),
+            AddCustomCheck(question="对方是否介意另一半经常出差？", quote="他不能介意这个"))
+
+
+def test_extra_facts_and_custom_checks_are_confirmed_before_use():
+    s = at("needs", profile_with())
+    s, g = step(s, TRAVEL, *_travel_ops())
+    assert g.kind == "confirm_items" and g.ids == ["c1", "extra:出差频率"]
+    assert "对方是否介意另一半经常出差" in g.content and "一个月一半时间在外地出差" in g.content
+    assert s.profile.extra_facts[0].visibility is Visibility.MATCH_ONLY
+    s, g = step(s, "对", *sig("affirm"))
+    e, c = s.profile.extra_facts[0], s.profile.custom_checks[0]
+    assert e.confirmed and e.visibility is Visibility.SAYABLE and c.confirmed
+
+
+def test_extra_fact_the_user_wants_private_stays_private_after_confirm():
+    s = at("needs", profile_with())
+    s, g = step(s, TRAVEL + "，出差这事别跟对方说", *_travel_ops("match_only"))
+    s, g = step(s, "对", *sig("affirm"))
+    e = s.profile.extra_facts[0]
+    assert e.confirmed and e.visibility is Visibility.MATCH_ONLY
+
+
+def test_denied_extra_fact_and_custom_check_are_removed():
+    s = at("needs", profile_with())
+    s, g = step(s, TRAVEL, *_travel_ops())
+    s, g = step(s, "不对", *sig("deny"))
+    assert s.profile.extra_facts == [] and s.profile.custom_checks == []
+
+
+def test_denied_change_of_confirmed_extra_fact_restores_it():
+    p = profile_with()
+    p.extra_facts = [ExtraFact(topic="出差频率", answer="一个月一半时间在外地出差", quote="一半时间")]
+    s = at("needs", p, history=["我一个月有一半时间在外地出差"])
+    s, g = step(s, "现在基本不出差了", AddExtraFact(topic="出差频率", answer="基本不出差", quote="基本不出差"))
+    assert g.kind == "confirm_items" and g.ids == ["extra:出差频率"]
+    assert s.profile.extra_facts[0].visibility is Visibility.MATCH_ONLY
+    s, g = step(s, "不对", *sig("deny"))
+    e = s.profile.extra_facts[0]
+    assert (e.answer, e.confirmed, e.visibility) == ("一个月一半时间在外地出差", True, Visibility.SAYABLE)
+    assert g.kind == "ask_change" and "一个月一半时间在外地出差" in g.content
+
+
+def test_custom_check_added_after_readback_is_confirmed_and_readback_lists_extra_facts():
+    s = at("texts", profile_with(texts=TEXTS), history=["我一个月有一半时间在外地出差"])
+    s, g = step(s, TRAVEL, *_travel_ops())
+    assert g.kind == "confirm_items" and "c1" in g.ids
+    s, g = step(s, "对", *sig("affirm"))
+    assert s.profile.custom_checks[0].confirmed
+    text = readback_text(s.profile, D)
+    assert "一个月一半时间在外地出差" in text and "对方是否介意另一半经常出差" in text

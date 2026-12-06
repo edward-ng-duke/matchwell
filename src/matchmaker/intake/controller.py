@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Callable
 
-from matchmaker.dictionary import FieldDictionary
+from matchmaker.dictionary import FieldDictionary, Visibility
 from matchmaker.intake.params import IntakeParams
 from matchmaker.intake.patch import AddExtraFact, PatchResult, SetVisibility, is_underage_birth_year
 from matchmaker.intake.state import Goal, IntakeState
@@ -27,7 +27,7 @@ from matchmaker.intake.texts import (
     visibility_notice_text,
 )
 from matchmaker.intake.tradeoff import apply_tradeoff, next_tradeoff
-from matchmaker.profile import Preference, Profile, Rule, pool_entry_gaps
+from matchmaker.profile import ExtraFact, Preference, Profile, Rule, pool_entry_gaps
 
 PoolCounter = Callable[[Profile], int]       # 当前池子里与这个档案双向可配的人数（阶段三接上 2a 的实现）
 
@@ -42,8 +42,25 @@ def _same_fact(a, b) -> bool:
     return a is not None and b is not None and a.status == b.status and a.value == b.value
 
 
-def _confirm(p: Profile, old: Profile, ids: list[str], changed: set[str]) -> None:
-    """awaiting.ids 里仍然存在、本轮没有被改动的偏好、规则、事实设为已确认。"""
+EXTRA = "extra:"        # 待确认列表里补充事实的 id 前缀（后面接话题）
+
+
+def _old_extra(old: Profile, topic: str):
+    return next((e for e in old.extra_facts if e.topic == topic), None)
+
+
+def _untouched_checks_and_extras(p: Profile, old: Profile, ids: list[str]):
+    """ids 里本轮没有被改动的自定义确认项和补充事实。"""
+    old_checks = {c.id: c.question for c in old.custom_checks}
+    checks = [c for c in p.custom_checks if c.id in ids and old_checks.get(c.id) == c.question]
+    extras = [e for e in p.extra_facts if EXTRA + e.topic in ids
+              and (o := _old_extra(old, e.topic)) is not None and o.answer == e.answer]
+    return checks, extras
+
+
+def _confirm(p: Profile, old: Profile, ids: list[str], changed: set[str], explicit: list[str]) -> None:
+    """awaiting.ids 里仍然存在、本轮没有被改动的偏好、规则、事实、自定义确认项、补充事实设为已确认。
+    补充事实确认后变成"可以说"，用户自己说过可见性的除外（负责人决定 B）。"""
     for x in [*p.preferences, *p.rules]:
         if x.id in ids and x.id not in changed:
             x.confirmed = True
@@ -51,6 +68,13 @@ def _confirm(p: Profile, old: Profile, ids: list[str], changed: set[str]) -> Non
         fact = p.facts.get(key)
         if fact is not None and fact.status == "known" and _same_fact(fact, old.facts.get(key)):
             fact.confirmed = True
+    checks, extras = _untouched_checks_and_extras(p, old, ids)
+    for c in checks:
+        c.confirmed = True
+    for e in extras:
+        if not e.confirmed and e.topic not in explicit:
+            e.visibility = Visibility.SAYABLE
+        e.confirmed = True
 
 
 def _deny(p: Profile, old: Profile, ids: list[str], changed: set[str], backup: dict[str, dict]) -> list[str]:
@@ -74,6 +98,16 @@ def _deny(p: Profile, old: Profile, ids: list[str], changed: set[str], backup: d
         fact = p.facts.get(key)
         if fact is not None and fact.status == "known" and not fact.confirmed and _same_fact(fact, old.facts.get(key)):
             del p.facts[key]
+    checks, extras = _untouched_checks_and_extras(p, old, ids)
+    drop_checks = {c.id for c in checks if not c.confirmed}
+    p.custom_checks = [c for c in p.custom_checks if c.id not in drop_checks]
+    for e in [e for e in extras if not e.confirmed]:
+        key = EXTRA + e.topic
+        if key in backup:
+            p.extra_facts = [ExtraFact.model_validate(backup[key]["item"]) if x is e else x for x in p.extra_facts]
+            restored.append(key)
+        else:
+            p.extra_facts = [x for x in p.extra_facts if x is not e]
     return restored
 
 
@@ -100,11 +134,16 @@ def absorb(state: IntakeState, result: PatchResult, dictionary: FieldDictionary,
             if isinstance(before, Preference):
                 entry["rules"] = [r.model_dump(mode="json") for r in old.rules if r.then.target == i]
             s.confirmed_backup[i] = entry
+    for e in p.extra_facts:
+        before = _old_extra(old, e.topic)
+        if before is not None and before.confirmed and not e.confirmed and EXTRA + e.topic not in s.confirmed_backup:
+            s.confirmed_backup[EXTRA + e.topic] = {"item": before.model_dump(mode="json")}
+    s.extra_visibility_set += [t for t in _explicit_visibility(result) if t not in s.extra_visibility_set]
 
     # ---- absorb 表
     if kind == "confirm_items":
         if "affirm" in signals and "deny" not in signals:
-            _confirm(p, old, ids, changed)
+            _confirm(p, old, ids, changed, s.extra_visibility_set)
         elif "deny" in signals and "affirm" not in signals:
             s.restored = _deny(p, old, ids, changed, s.confirmed_backup)
     elif kind == "probe_hard" and ids:
@@ -166,18 +205,29 @@ def absorb(state: IntakeState, result: PatchResult, dictionary: FieldDictionary,
     if prefs_changed and s.stage in _AFTER_CONFIRM:
         s.stage = "confirm"                              # 总结要重念
     _apply_pending_visibility(s, result, p)
+    topics = {e.topic for e in p.extra_facts}
+    s.extra_visibility_set = [t for t in s.extra_visibility_set if t in topics]
+    for e in p.extra_facts:            # 未确认的补充事实只用于匹配，用户自己说过可见性的除外
+        if not e.confirmed and e.topic not in s.extra_visibility_set:
+            e.visibility = Visibility.MATCH_ONLY
     _drop_stale_records(s, old, p)
     now = {x.id: x for x in [*p.preferences, *p.rules]}
+    now.update({EXTRA + e.topic: e for e in p.extra_facts})
     s.confirmed_backup = {i: e for i, e in s.confirmed_backup.items() if i in now and not now[i].confirmed}
     s.profile = p
     return s
 
 
+def _explicit_visibility(result: PatchResult) -> set[str]:
+    """这一轮用户明确说了可见性的字段或补充事实话题。"""
+    explicit = {op.field.strip() for op in result.applied if isinstance(op, SetVisibility)}
+    return explicit | {op.topic.strip() for op in result.applied if isinstance(op, AddExtraFact) and op.visibility is not None}
+
+
 def _apply_pending_visibility(s: IntakeState, result: PatchResult, p: Profile) -> None:
     """跨消息的可见性要求（负责人决定 H）：指向还不存在的事实的 set_visibility 记下来，事实写入时应用；
     用户这一轮又明确设了这项的可见性时，以这一轮的为准。"""
-    explicit = {op.field.strip() for op in result.applied if isinstance(op, SetVisibility)}
-    explicit |= {op.topic.strip() for op in result.applied if isinstance(op, AddExtraFact) and op.visibility is not None}
+    explicit = _explicit_visibility(result)
     for key in list(s.pending_visibility):
         if key in explicit:
             del s.pending_visibility[key]
@@ -187,6 +237,7 @@ def _apply_pending_visibility(s: IntakeState, result: PatchResult, p: Profile) -
             extra = next((e for e in p.extra_facts if e.topic == key), None)
             if extra is not None:
                 extra.visibility = s.pending_visibility.pop(key)
+                s.extra_visibility_set.append(key)
     for rej in result.rejected:
         op = rej.op
         if isinstance(op, SetVisibility) and op.field not in p.facts \
@@ -250,6 +301,8 @@ def _decide(s: IntakeState, dictionary: FieldDictionary, as_of: date, params: In
     pending = [x.id for x in p.preferences if not x.confirmed] + [r.id for r in p.rules if not r.confirmed]
     pending += [k for k in dictionary.fields
                 if k in p.facts and p.facts[k].status == "known" and not p.facts[k].confirmed]
+    pending += [c.id for c in p.custom_checks if not c.confirmed]          # 负责人决定 B
+    pending += [EXTRA + e.topic for e in p.extra_facts if not e.confirmed]
     if pending:
         ids = pending[:params.max_confirm_items_per_turn]
         return Goal(kind="confirm_items", ids=ids, content=confirm_items_text(p, ids, dictionary))

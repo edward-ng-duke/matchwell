@@ -78,3 +78,5 @@ class IntakeState(_Model):
     # 用户要求某项不告诉对方、但那时还没说这项（负责人决定 H）：字段或补充事实话题 → 可见性，事实写入时应用
     pending_visibility: dict[str, Visibility] = {}
     restored: list[str] = []            # 刚刚恢复了修改前版本的条目：下一步问用户想怎么改
+    # 用户亲口说过可见性的补充事实话题：确认时不再默认改成"可以说"（负责人决定 B）
+    extra_visibility_set: list[str] = []

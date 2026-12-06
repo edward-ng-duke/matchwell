@@ -153,7 +153,8 @@ def readback_text(profile: Profile, dictionary: FieldDictionary) -> str:
         ("加分项", [f"- {describe_preference(p, dictionary)}{_pending(p)}"
                  for p in profile.preferences if p.strength == "soft"]),
         ("特殊情况", [f"- {_rule_line(profile, r, dictionary)}{_pending(r)}" for r in profile.rules]),
-        ("我会替你问对方的事", [f"- {c.question}" for c in profile.custom_checks]),
+        ("我会替你问对方的事", [f"- {c.question}{_pending(c)}" for c in profile.custom_checks]),
+        ("你说的关于自己的其他情况", [f"- {e.topic}：{e.answer}{_pending(e)}" for e in profile.extra_facts]),
     ]
     blocks = [f"{title}：\n" + "\n".join(lines) for title, lines in groups if lines]
     if not blocks:
@@ -185,6 +186,10 @@ def confirm_items_text(profile: Profile, ids: Sequence[str], dictionary: FieldDi
             lines.append(f"- {_rule_line(profile, rules[i], dictionary)}")
         elif i in profile.facts:
             lines.append(f"- {_fact_line(profile, i, dictionary)}")
+        elif (c := next((c for c in profile.custom_checks if c.id == i), None)) is not None:
+            lines.append(f"- 替你问对方：{c.question}")
+        elif (e := next((e for e in profile.extra_facts if f"extra:{e.topic}" == i), None)) is not None:
+            lines.append(f"- 关于你：{e.topic}，{e.answer}")
     return "我记一下：\n" + "\n".join(lines) + "\n这样对吗？"
 
 

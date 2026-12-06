@@ -198,3 +198,11 @@ def test_birth_year_upper_bound_follows_as_of_instead_of_a_fixed_year():
     assert validate_profile(make_profile(facts={"birth_year": 2009}), D, date(2027, 1, 1)) == []
     assert any("18" in e for e in validate_profile(make_profile(facts={"birth_year": 2010}), D, date(2027, 1, 1)))
     assert any("18" in e for e in validate_profile(make_profile(facts={"birth_year": 2030}), D, date(2027, 1, 1)))
+
+
+def test_unconfirmed_custom_check_blocks_pool_entry():
+    # 负责人决定 B：自定义确认项也要用户确认过才用
+    p = make_profile(custom_checks=[{"id": "c1", "question": "对方是否介意另一半经常出差？", "confirmed": False}])
+    assert "c1" in pool_entry_gaps(p, D, photo_count=1)
+    p.custom_checks[0].confirmed = True
+    assert pool_entry_gaps(p, D, photo_count=1) == []

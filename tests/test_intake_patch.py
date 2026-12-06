@@ -160,8 +160,8 @@ def test_custom_checks_extra_facts_and_texts():
         AddCustomCheck(question="对方是否介意另一半经常出差？", quote="他不能介意我经常出差"),
         AddCustomCheck(question="对方是否愿意养猫？", quote="喜欢猫"),          # 原话里没有
         AddCustomCheck(question="  ", quote="他不能介意我经常出差"),
-        AddExtraFact(topic="出差频率", answer="一个月有一半时间在外地"),
-        AddExtraFact(topic="", answer="x"),
+        AddExtraFact(topic="出差频率", answer="一个月有一半时间在外地", quote="一个月有一半时间在外地"),
+        AddExtraFact(topic="", answer="x", quote="经常出差"),
         SetText(which="self_description", text="慢热，熟了话很多。"),
         SetText(which="ideal_partner", text="x" * 301),
         SetText(which="ideal_partner", text=" "),
@@ -171,7 +171,7 @@ def test_custom_checks_extra_facts_and_texts():
     assert [(e.topic, e.answer) for e in r.profile.extra_facts] == [("出差频率", "一个月有一半时间在外地")]
     assert r.profile.texts.self_description == "慢热，熟了话很多。" and r.profile.texts.ideal_partner == ""
     # 同话题的补充事实被替换
-    r2 = apply_patch(r.profile, [AddExtraFact(topic="出差频率", answer="现在不怎么出差了")], said, D, AS_OF, PARAMS)
+    r2 = apply_patch(r.profile, [AddExtraFact(topic="出差频率", answer="现在不怎么出差了", quote="出差")], said, D, AS_OF, PARAMS)
     assert [(e.topic, e.answer) for e in r2.profile.extra_facts] == [("出差频率", "现在不怎么出差了")]
 
 
@@ -311,14 +311,17 @@ def test_inferred_value_cannot_overwrite_a_confirmed_fact():
 
 def test_extra_fact_visibility_can_be_set_when_added_and_changed_later():
     # PRD 7.1：补充事实同样带可见性标记；7.3：用户可以改任何一条事实的可见性
-    r = apply(base(), [AddExtraFact(topic="出差", answer="每个月一半时间在出差", visibility="match_only")])
-    assert r.rejected == () and r.profile.extra_facts[0].visibility is Visibility.MATCH_ONLY
-    r = apply(r.profile, [AddExtraFact(topic="出差", answer="每个月大概一半时间出差")])
-    assert r.profile.extra_facts[0].visibility is Visibility.MATCH_ONLY       # 只改回答时可见性不变
-    r = apply(r.profile, [SetVisibility(field="出差", visibility="ask_first")])
+    said = ["每个月大概一半时间在出差", "阳台上养了很多花"]
+    r = apply(base(), [AddExtraFact(topic="出差", answer="每个月一半时间在出差", quote="一半时间在出差",
+                                    visibility="ask_first")], said)
     assert r.rejected == () and r.profile.extra_facts[0].visibility is Visibility.ASK_FIRST
-    plain = apply(base(), [AddExtraFact(topic="养花", answer="阳台上养了很多花")]).profile
-    assert plain.extra_facts[0].visibility is Visibility.SAYABLE
+    r = apply(r.profile, [AddExtraFact(topic="出差", answer="每个月大概一半时间出差", quote="大概一半时间")], said)
+    assert r.profile.extra_facts[0].visibility is Visibility.ASK_FIRST        # 只改回答时可见性不变
+    r = apply(r.profile, [SetVisibility(field="出差", visibility="match_only")], said)
+    assert r.rejected == () and r.profile.extra_facts[0].visibility is Visibility.MATCH_ONLY
+    # 负责人决定 B：没说可见性的新补充事实先"只用于匹配"，确认后才变成可以说（见 controller 的测试）
+    plain = apply(base(), [AddExtraFact(topic="养花", answer="阳台上养了很多花", quote="养了很多花")], said).profile
+    assert plain.extra_facts[0].visibility is Visibility.MATCH_ONLY
 
 
 def test_inferred_underage_birth_year_is_rejected():
@@ -352,9 +355,9 @@ def test_visibility_request_before_the_fact_in_the_same_message_still_applies():
     # "我年薪50万，别告诉对方"：模型先输出 set_visibility、后输出 set_fact 时，不能因为顺序把收入存成"可以说"
     r = apply(base(), [SetVisibility(field="income_wan", visibility="match_only"), SetFact(field="income_wan", value=50)])
     assert r.rejected == () and r.profile.facts["income_wan"].visibility is Visibility.MATCH_ONLY
-    r = apply(base(), [SetVisibility(field="出差", visibility="match_only"),
-                       AddExtraFact(topic="出差", answer="每个月一半时间出差")])
-    assert r.rejected == () and r.profile.extra_facts[0].visibility is Visibility.MATCH_ONLY
+    r = apply(base(), [SetVisibility(field="出差", visibility="ask_first"),
+                       AddExtraFact(topic="出差", answer="每个月一半时间出差", quote="对方30岁")])
+    assert r.rejected == () and r.profile.extra_facts[0].visibility is Visibility.ASK_FIRST
     # 整条消息里都没有这项事实：照常拒绝
     r = apply(base(), [SetVisibility(field="income_wan", visibility="match_only")])
     assert len(r.rejected) == 1 and "income_wan" not in r.profile.facts
@@ -415,3 +418,34 @@ def test_upsert_by_id_keeps_weight_when_omitted_and_changes_only_weight_without_
     r = apply(p, [pref("p1", "height_cm", ">=", 180, "soft", "180吧")], said=said)      # 改值、权重为空
     (x,) = r.profile.preferences
     assert (x.value, x.weight, x.confirmed) == (180, 4, False)
+
+
+def test_extra_fact_needs_a_quote_and_is_stored_unconfirmed_and_match_only():
+    # 负责人决定 B：补充事实必须带原话（逐字核对），写成未确认、"只用于匹配"，用户确认后才算数
+    said = ["我一个月有一半时间在外地出差"]
+    r = apply_patch(base(), [
+        AddExtraFact(topic="出差频率", answer="一个月一半时间在外地", quote="一半时间在外地 出差"),
+        AddExtraFact(topic="养猫", answer="养了两只猫", quote="养了两只猫"),          # 原话里没有
+        AddExtraFact(topic="出差", answer="经常出差", quote="我"),                     # 原话太短
+    ], said, D, AS_OF, PARAMS)
+    assert len(r.rejected) == 2
+    [e] = r.profile.extra_facts
+    assert (e.quote, e.confirmed, e.visibility) == ("一半时间在外地出差", False, Visibility.MATCH_ONLY)
+    # 用户自己说了可见性的照用
+    r = apply_patch(base(), [AddExtraFact(topic="出差频率", answer="一半时间出差", quote="一半时间在外地出差",
+                                          visibility="ask_first")], said, D, AS_OF, PARAMS)
+    assert r.profile.extra_facts[0].visibility is Visibility.ASK_FIRST
+    # 已确认的补充事实改了回答：重新变成未确认；回答没变则不动
+    done = r.profile.model_copy(deep=True)
+    done.extra_facts[0].confirmed = True
+    r = apply_patch(done, [AddExtraFact(topic="出差频率", answer="一半时间出差", quote="一半时间")], said, D, AS_OF, PARAMS)
+    assert r.profile.extra_facts[0].confirmed
+    r = apply_patch(done, [AddExtraFact(topic="出差频率", answer="经常在外地", quote="在外地")], said, D, AS_OF, PARAMS)
+    assert not r.profile.extra_facts[0].confirmed and r.profile.extra_facts[0].quote == "在外地"
+
+
+def test_custom_check_is_stored_unconfirmed():
+    said = ["他不能介意我经常出差"]
+    r = apply_patch(base(), [AddCustomCheck(question="对方是否介意另一半经常出差？", quote="不能介意我经常出差")],
+                    said, D, AS_OF, PARAMS)
+    assert r.profile.custom_checks[0].confirmed is False
