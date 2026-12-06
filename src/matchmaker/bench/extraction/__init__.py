@@ -1,0 +1,35 @@
+"""提取准确率 benchmark（PRD 13.1）。"""
+
+from __future__ import annotations
+
+import sys
+
+from matchmaker.bench.extraction.cases import CATEGORIES, Case, CaseError, Trap, Turn, load_cases
+from matchmaker.bench.extraction.extractors import (
+    BaselineLLMExtractor,
+    EmptyExtractor,
+    Extractor,
+    GoldEchoExtractor,
+)
+from matchmaker.bench.extraction.scoring import METRICS, THRESHOLDS, ExtractionReport, score
+from matchmaker.dictionary import FieldDictionary
+from matchmaker.profile import Profile
+
+
+def run(cases: list[Case], extractor: Extractor, dictionary: FieldDictionary) -> ExtractionReport:
+    """对每个用例调用提取器并评分。某个用例出错（模型输出不是合法 JSON、形状不对、调用失败）时记为提取失败，继续跑其余用例。"""
+    extracted: dict[str, Profile | None] = {}
+    for case in cases:
+        try:
+            extracted[case.id] = extractor.extract(case.transcript, dictionary, case.as_of)
+        except Exception as e:   # noqa: BLE001 — 一个用例失败不能中断整次评测
+            print(f"[提取失败] {case.id}：{type(e).__name__}: {e}", file=sys.stderr)
+            extracted[case.id] = None
+    return score(cases, extracted, dictionary, extractor=getattr(extractor, "name", type(extractor).__name__))
+
+
+__all__ = [
+    "CATEGORIES", "Case", "CaseError", "Trap", "Turn", "load_cases",
+    "BaselineLLMExtractor", "EmptyExtractor", "Extractor", "GoldEchoExtractor",
+    "METRICS", "THRESHOLDS", "ExtractionReport", "score", "run",
+]
