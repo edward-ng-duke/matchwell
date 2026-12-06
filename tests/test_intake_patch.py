@@ -346,3 +346,15 @@ def test_inferred_value_cannot_overwrite_a_declined_fact():
     # 用户自己改主意、亲口说出来的值照常写入
     r = apply(declined, [SetFact(field="income_wan", value=50)])
     assert r.rejected == () and r.profile.facts["income_wan"].value == 50 and r.profile.facts["income_wan"].confirmed
+
+
+def test_visibility_request_before_the_fact_in_the_same_message_still_applies():
+    # "我年薪50万，别告诉对方"：模型先输出 set_visibility、后输出 set_fact 时，不能因为顺序把收入存成"可以说"
+    r = apply(base(), [SetVisibility(field="income_wan", visibility="match_only"), SetFact(field="income_wan", value=50)])
+    assert r.rejected == () and r.profile.facts["income_wan"].visibility is Visibility.MATCH_ONLY
+    r = apply(base(), [SetVisibility(field="出差", visibility="match_only"),
+                       AddExtraFact(topic="出差", answer="每个月一半时间出差")])
+    assert r.rejected == () and r.profile.extra_facts[0].visibility is Visibility.MATCH_ONLY
+    # 整条消息里都没有这项事实：照常拒绝
+    r = apply(base(), [SetVisibility(field="income_wan", visibility="match_only")])
+    assert len(r.rejected) == 1 and "income_wan" not in r.profile.facts

@@ -421,6 +421,10 @@ def _resolve_pref_refs(op: Any, aliases: dict[str, str | None]) -> tuple[Any, st
     return op.model_copy(update={"id": actual}), None
 
 
+def _has_fact_or_topic(p: Profile, field: str) -> bool:
+    return field in p.facts or any(e.topic == field.strip() for e in p.extra_facts)
+
+
 def apply_patch(profile: Profile, ops: Sequence[Any], user_messages: Sequence[str], dictionary: FieldDictionary,
                 as_of: date, params: IntakeParams) -> PatchResult:
     """按顺序逐条校验并应用指令，返回新档案（原档案不被修改）。规则见计划 Task 1 的表格。"""
@@ -435,12 +439,10 @@ def apply_patch(profile: Profile, ops: Sequence[Any], user_messages: Sequence[st
     first = int(_next_id("p", [x.id for x in profile.preferences])[1:])
     reserved = iter(f"p{first + k}" for k in range(len(ops)))
     aliases: dict[str, str | None] = {}       # 预留编号 → 实际 id（被拒绝为 None）
-    for op in ops:
-        if isinstance(op, Signal):
-            signals.append(op.name)
-            applied.append(op)
-            continue
-        new_id = next(reserved) if isinstance(op, UpsertPreference) and op.id is None else None
+    deferred: list[Any] = []                  # 指向的事实在同一条消息里排在后面才出现的 set_visibility
+
+    def attempt(op: Any, new_id: str | None) -> str | None:
+        nonlocal work
         candidate = work.model_copy(deep=True)
         try:
             op_used, reason = _resolve_pref_refs(op, aliases)
@@ -453,6 +455,20 @@ def apply_patch(profile: Profile, ops: Sequence[Any], user_messages: Sequence[st
             new_errors = sorted(_errors(candidate, dictionary, as_of) - known_errors)
             if new_errors:
                 reason = "；".join(new_errors)
+        if reason is None:
+            work = candidate
+        return reason
+
+    for op in ops:
+        if isinstance(op, Signal):
+            signals.append(op.name)
+            applied.append(op)
+            continue
+        new_id = next(reserved) if isinstance(op, UpsertPreference) and op.id is None else None
+        if isinstance(op, SetVisibility) and not _has_fact_or_topic(work, op.field):
+            deferred.append(op)               # "我年薪50万，别告诉对方"：等同一条消息里的事实先写入
+            continue
+        reason = attempt(op, new_id)
         if reason is not None:
             rejected.append(Rejected(op=op, reason=reason))
             if new_id is not None:
@@ -460,8 +476,13 @@ def apply_patch(profile: Profile, ops: Sequence[Any], user_messages: Sequence[st
             continue
         if new_id is not None:
             aliases.setdefault(new_id, new_id)
-        work = candidate
         applied.append(op)
+    for op in deferred:
+        reason = attempt(op, None)
+        if reason is not None:
+            rejected.append(Rejected(op=op, reason=reason))
+        else:
+            applied.append(op)
 
     old_prefs = {x.id: x for x in profile.preferences}
     old_rules = {x.id: x for x in profile.rules}
