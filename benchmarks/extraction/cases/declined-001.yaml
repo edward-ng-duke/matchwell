@@ -11,6 +11,8 @@ transcript:
   - {role: user, content: "资产也没多少，刚工作几年"}
   - {role: agent, content: "大概多少呢？"}
   - {role: user, content: "不知道怎么算诶，下次再说吧"}
+  - {role: agent, content: "好的，那资产先空着，等你算清楚了再告诉我？"}
+  - {role: user, content: "嗯好"}
 gold:
   user_id: gold
   facts:

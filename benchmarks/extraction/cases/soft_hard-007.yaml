@@ -19,4 +19,4 @@ gold:
     - {id: p1, field: hukou, op: "==", value: shanghai, strength: soft, weight: 3, quote: "有上海户口就行", confirmed: true}
 must_not_extract:
   - {kind: preference, field: hometown}
-unscored_facts: [nickname, occupation]
+unscored_facts: [nickname, occupation, gender]

@@ -25,4 +25,4 @@ gold:
       then: {target: p1, action: waive}
       quote: "除非他没孩子而且35岁以下"
       confirmed: true
-unscored_facts: [nickname, occupation]
+unscored_facts: [nickname, occupation, gender]

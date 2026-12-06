@@ -19,4 +19,4 @@ gold:
     - {id: p1, field: age, op: "<=", value: 45, strength: soft, weight: 3, quote: "45以下吧，这个可以商量", confirmed: true}
 must_not_extract:
   - {kind: fact, field: marital_status}
-unscored_facts: [nickname, occupation]
+unscored_facts: [nickname, occupation, gender]

@@ -4,7 +4,7 @@ description: “周末都在遛狗”推断出养宠物，agent 没有确认，�
 as_of: 2026-12-06
 transcript:
   - {role: agent, content: "周末一般怎么过？"}
-  - {role: user, content: "我周末都在遛狗，天气好就去世纪公园"}
+  - {role: user, content: "我周末都在遛狗，天气好就带它出去跑一大圈"}
   - {role: agent, content: "听起来很惬意～对另一半有什么要求吗？"}
   - {role: user, content: "年龄28到35吧"}
   - {role: agent, content: "这个是硬性的吗？"}

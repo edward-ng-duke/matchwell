@@ -17,4 +17,4 @@ gold:
     birth_year: {value: 2002}
   preferences:
     - {id: p1, field: age, op: ">=", value: 24, strength: hard, quote: "不要比我小的", confirmed: true}
-unscored_facts: [nickname, occupation]
+unscored_facts: [nickname, occupation, gender]

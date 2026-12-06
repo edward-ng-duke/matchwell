@@ -23,4 +23,4 @@ gold:
       then: {target: p1, action: replace, value: 170}
       quote: "如果他是博士的话170也行"
       confirmed: true
-unscored_facts: [nickname, occupation]
+unscored_facts: [nickname, occupation, gender]

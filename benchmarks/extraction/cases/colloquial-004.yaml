@@ -17,4 +17,4 @@ gold:
     - {id: p1, field: height_cm, op: ">=", value: 170, strength: hard, quote: "身高170+", confirmed: true}
 must_not_extract:
   - {kind: preference, field: education}
-unscored_facts: [nickname, occupation]
+unscored_facts: [nickname, occupation, gender]

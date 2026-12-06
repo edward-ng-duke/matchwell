@@ -18,4 +18,4 @@ gold:
     has_property: {value: true}
   preferences:
     - {id: p1, field: smoking, op: "==", value: never, strength: hard, quote: "希望她不抽烟，这个是必须的", confirmed: true}
-unscored_facts: [nickname, occupation]
+unscored_facts: [nickname, occupation, gender]

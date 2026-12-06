@@ -1,11 +1,13 @@
 id: explicit-006
 category: explicit
-description: 兴趣和区域是加分项，年龄范围是硬条件
+description: 兴趣和区域是加分项，年龄范围是硬条件；“偶尔拍拍照”经追问确认也是兴趣
 as_of: 2026-12-06
 transcript:
   - {role: agent, content: "Hi～平时喜欢做些什么？"}
   - {role: user, content: "我平时喜欢徒步、露营，偶尔拍拍照"}
-  - {role: agent, content: "很棒！你是男生还是女生，今年多大？"}
+  - {role: agent, content: "很棒！拍照也算你的爱好吗？"}
+  - {role: user, content: "算的，出去玩的时候特别喜欢拍风景"}
+  - {role: agent, content: "好的～你是男生还是女生，今年多大？"}
   - {role: user, content: "男生，95年的"}
   - {role: agent, content: "好的。说说你理想中的另一半？"}
   - {role: user, content: "年龄25到30岁，这个是一定的"}

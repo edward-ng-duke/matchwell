@@ -1,3 +1,4 @@
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -62,3 +63,17 @@ def test_conditional_cases_have_rules():
 def test_gold_echo_is_perfect_on_real_cases():
     r = run(CASES, GoldEchoExtractor(CASES), D)
     assert all(r.metrics[k] == 1.0 for k in THRESHOLDS) and r.metrics["trap_hits"] == 0 and all(r.passed.values())
+
+
+# 用户提到对方时用的称呼（"他""她""哥哥""男生"……）；"其他"里的"他"不算
+GENDERED_ADDRESS = re.compile(r"(?<!其)[他她]|男生|女生|男的|女的|哥哥|弟弟|姐姐|妹妹")
+
+
+def test_gender_inferred_only_from_address_is_unscored():
+    # README 约定：性别只能从称呼推断时，标准答案不写性别，并把 gender 放进 unscored_facts
+    for c in CASES:
+        if "gender" in c.unscored_facts:
+            assert "gender" not in c.gold.facts, c.id
+        user_said = " ".join(t.content for t in c.transcript if t.role == "user")
+        if GENDERED_ADDRESS.search(user_said) and "gender" not in c.gold.facts:
+            assert "gender" in c.unscored_facts, c.id

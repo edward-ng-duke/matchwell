@@ -24,4 +24,4 @@ gold:
       then: {target: p1, action: waive}
       quote: "除非他年收入能到100万，那学历无所谓"
       confirmed: true
-unscored_facts: [nickname, occupation]
+unscored_facts: [nickname, occupation, gender]

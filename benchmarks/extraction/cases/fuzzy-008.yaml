@@ -11,6 +11,8 @@ transcript:
   - {role: user, content: "我不太想说身高诶，跳过吧"}
   - {role: agent, content: "好的。那不抽烟是必须的吗？"}
   - {role: user, content: "不是必须，抽的话少抽点也行"}
+  - {role: agent, content: "那经常抽的呢？是不考虑，还是也能聊聊？"}
+  - {role: user, content: "也能聊，不是一票否决，就是减分"}
 gold:
   user_id: gold
   facts:

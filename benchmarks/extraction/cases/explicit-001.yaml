@@ -5,7 +5,9 @@ as_of: 2026-12-06
 transcript:
   - {role: agent, content: "你好呀，我是你的红娘助手。先简单介绍下自己吧？"}
   - {role: user, content: "我是女生，96年的，住徐汇，做会计"}
-  - {role: agent, content: "好的～身高和学历方便说一下吗？"}
+  - {role: agent, content: "好的～在什么行业的公司做会计呀？"}
+  - {role: user, content: "一家做汽车零部件的工厂"}
+  - {role: agent, content: "了解。身高和学历方便说一下吗？"}
   - {role: user, content: "165，本科"}
   - {role: agent, content: "了解。那你对另一半有什么要求呢？"}
   - {role: user, content: "年龄的话希望在28到35岁之间"}
@@ -22,6 +24,7 @@ gold:
     birth_year: {value: 1996}
     district: {value: xuhui}
     occupation: {value: 会计}
+    industry: {value: manufacturing}
     height_cm: {value: 165}
     education: {value: bachelor}
   preferences:

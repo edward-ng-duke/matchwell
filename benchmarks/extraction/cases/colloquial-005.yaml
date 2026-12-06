@@ -11,6 +11,8 @@ transcript:
   - {role: user, content: "不要抽烟滴"}
   - {role: agent, content: "偶尔抽的能接受吗？"}
   - {role: user, content: "也可以吧，看人"}
+  - {role: agent, content: "那经常抽的呢？"}
+  - {role: user, content: "也不是不行 主要看人 就是减分"}
   - {role: agent, content: "好，那不抽烟算加分项。"}
   - {role: user, content: "ok"}
 gold:
