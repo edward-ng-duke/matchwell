@@ -12,7 +12,7 @@ from matchmaker.profile import Profile
 Stage = Literal["basics", "needs", "confirm", "texts", "notice", "done", "blocked"]
 GoalKind = Literal["greet", "ask_fact", "explain_decline", "ask_needs", "confirm_items", "probe_hard",
                    "clarify_rule", "tradeoff", "readback", "pool_small", "draft_texts", "confirm_texts",
-                   "visibility_notice", "upload_photo", "done", "ongoing_ack", "underage"]
+                   "visibility_notice", "upload_photo", "done", "ongoing_ack", "underage", "ask_change"]
 
 
 _SURROGATES = re.compile(r"[\ud800-\udfff]")
@@ -69,3 +69,6 @@ class IntakeState(_Model):
     notice_acked: bool = False
     photo_count: int = 0
     ready_for_pool: bool = False
+    # 已确认的偏好、规则被改动、还没确认时，修改前的版本（偏好连同当时指向它的规则）；用户否认修改时据此恢复
+    confirmed_backup: dict[str, dict] = {}
+    restored: list[str] = []            # 刚刚恢复了修改前版本的条目：下一步问用户想怎么改

@@ -654,3 +654,24 @@ def test_affirm_with_weight_only_change_still_confirms():
            history=["最好175以上"], awaiting=Goal(kind="confirm_items", ids=["p1"]))
     s2, _ = step(s, "对，这条挺重要的", pref("p1", "height_cm", ">=", 175, "soft", "这条挺重要的", weight=5), *sig("affirm"))
     assert s2.profile.preferences[0].confirmed and s2.profile.preferences[0].weight == 5
+
+
+def test_denying_a_change_to_a_confirmed_item_restores_it_and_asks_what_to_change():
+    # 负责人决定 A：被否认的是"对已确认条目的修改"时，恢复修改前的已确认版本（连同原来指向它的规则），再问用户想怎么改
+    base_state = at("done", profile_with(prefs=[P("p1", "age", "<=", 30, quote="我希望对方30岁以下")],
+                                         rules=[R("r1", "p1", "replace", 45, quote="有1000万的话45也行")], texts=TEXTS),
+                    history=["我希望对方30岁以下", "有1000万的话45也行"], photo_count=1, texts_confirmed=True,
+                    notice_acked=True, awaiting=Goal(kind="ongoing_ack"))
+    for change in (pref("p1", "age", "<=", 35, "hard", "35也行"),
+                   pref("p1", "height_cm", ">=", 175, "hard", "35也行")):        # 换字段：规则也被删了
+        s, g = step(base_state, "35也行", change)
+        assert g.kind == "confirm_items" and g.ids == ["p1"]
+        s, g = step(s, "不对", *sig("deny"))
+        assert s.profile.preferences == base_state.profile.preferences
+        assert s.profile.rules == base_state.profile.rules
+        assert g.kind == "ask_change" and "年龄不超过 30" in g.content
+        assert not s.confirmed_backup
+    # 全新的条目被否认：照旧删除
+    s, g = step(base_state, "最好不抽烟", pref(None, "smoking", "==", "never", "soft", "最好不抽烟"))
+    s, g = step(s, "不对", *sig("deny"))
+    assert [x.id for x in s.profile.preferences] == ["p1"] and g.kind != "ask_change"

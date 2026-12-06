@@ -14,6 +14,7 @@ from matchmaker.intake.params import IntakeParams
 from matchmaker.intake.patch import PatchResult, is_underage_birth_year
 from matchmaker.intake.state import Goal, IntakeState
 from matchmaker.intake.texts import (
+    ask_change_text,
     borderline_example,
     clarify_rule_text,
     confirm_items_text,
@@ -25,7 +26,7 @@ from matchmaker.intake.texts import (
     visibility_notice_text,
 )
 from matchmaker.intake.tradeoff import apply_tradeoff, next_tradeoff
-from matchmaker.profile import Profile, pool_entry_gaps
+from matchmaker.profile import Preference, Profile, Rule, pool_entry_gaps
 
 PoolCounter = Callable[[Profile], int]       # 当前池子里与这个档案双向可配的人数（阶段三接上 2a 的实现）
 
@@ -51,16 +52,28 @@ def _confirm(p: Profile, old: Profile, ids: list[str], changed: set[str]) -> Non
             fact.confirmed = True
 
 
-def _deny(p: Profile, old: Profile, ids: list[str], changed: set[str]) -> None:
-    """删除 ids 里未确认、本轮没有被改动的偏好和规则（连同指向被删偏好的规则），以及未确认的事实。"""
-    drop_prefs = {x.id for x in p.preferences if x.id in ids and not x.confirmed and x.id not in changed}
-    drop_rules = {r.id for r in p.rules if r.id in ids and not r.confirmed and r.id not in changed}
+def _deny(p: Profile, old: Profile, ids: list[str], changed: set[str], backup: dict[str, dict]) -> list[str]:
+    """ids 里未确认、本轮没有被改动的偏好和规则：是对已确认条目的修改的，恢复修改前的版本（偏好连同当时指向它的规则）；
+    全新的删除（连同指向被删偏好的规则）。未确认的事实删除。返回恢复了的 id。"""
+    pending = [x for x in [*p.preferences, *p.rules] if x.id in ids and not x.confirmed and x.id not in changed]
+    restored = [x.id for x in pending if x.id in backup]
+    for i in restored:
+        entry = backup[i]
+        if isinstance(next(x for x in pending if x.id == i), Preference):
+            p.preferences = [Preference.model_validate(entry["item"]) if x.id == i else x for x in p.preferences]
+            present = {r.id for r in p.rules}
+            p.rules += [Rule.model_validate(r) for r in entry.get("rules", []) if r["id"] not in present]
+        else:
+            p.rules = [Rule.model_validate(entry["item"]) if r.id == i else r for r in p.rules]
+    drop_prefs = {x.id for x in pending if isinstance(x, Preference) and x.id not in restored}
+    drop_rules = {x.id for x in pending if isinstance(x, Rule) and x.id not in restored}
     p.preferences = [x for x in p.preferences if x.id not in drop_prefs]
     p.rules = [r for r in p.rules if r.id not in drop_rules and r.then.target not in drop_prefs]
     for key in ids:
         fact = p.facts.get(key)
         if fact is not None and fact.status == "known" and not fact.confirmed and _same_fact(fact, old.facts.get(key)):
             del p.facts[key]
+    return restored
 
 
 def absorb(state: IntakeState, result: PatchResult, dictionary: FieldDictionary, as_of: date,
@@ -76,12 +89,23 @@ def absorb(state: IntakeState, result: PatchResult, dictionary: FieldDictionary,
     kind = aw.kind if aw is not None else None
     ids = list(aw.ids) if aw is not None else []
 
+    # 已确认的条目这一轮被改成未确认：记下修改前的版本，用户否认修改时恢复（同一条只记最早的已确认版本）
+    old_items = {x.id: x for x in [*old.preferences, *old.rules]}
+    new_items = {x.id: x for x in [*p.preferences, *p.rules]}
+    for i in changed:
+        before = old_items.get(i)
+        if before is not None and before.confirmed and i not in s.confirmed_backup and not new_items[i].confirmed:
+            entry: dict = {"item": before.model_dump(mode="json")}
+            if isinstance(before, Preference):
+                entry["rules"] = [r.model_dump(mode="json") for r in old.rules if r.then.target == i]
+            s.confirmed_backup[i] = entry
+
     # ---- absorb 表
     if kind == "confirm_items":
         if "affirm" in signals and "deny" not in signals:
             _confirm(p, old, ids, changed)
         elif "deny" in signals and "affirm" not in signals:
-            _deny(p, old, ids, changed)
+            s.restored = _deny(p, old, ids, changed, s.confirmed_backup)
     elif kind == "probe_hard" and ids:
         if "flexible" in signals and "firm" not in signals:
             for x in p.preferences:
@@ -135,6 +159,8 @@ def absorb(state: IntakeState, result: PatchResult, dictionary: FieldDictionary,
     if prefs_changed and s.stage in _AFTER_CONFIRM:
         s.stage = "confirm"                              # 总结要重念
     _drop_stale_records(s, old, p)
+    now = {x.id: x for x in [*p.preferences, *p.rules]}
+    s.confirmed_backup = {i: e for i, e in s.confirmed_backup.items() if i in now and not now[i].confirmed}
     s.profile = p
     return s
 
@@ -187,6 +213,10 @@ def _decide(s: IntakeState, dictionary: FieldDictionary, as_of: date, params: In
         if fact is not None and fact.status == "declined" and key not in s.explained_declines:
             s.explained_declines.append(key)
             return Goal(kind="explain_decline", field=key, content=decline_consequence_text(key, dictionary))
+    # 第 3 行之后（负责人决定 A）：用户刚否认了对已确认条目的修改，已恢复原来的版本，问他到底想怎么改
+    if s.restored:
+        ids, s.restored = list(s.restored), []
+        return Goal(kind="ask_change", ids=ids, content=ask_change_text(p, ids, dictionary))
     # 第 4 行：未确认的偏好、规则、事实
     pending = [x.id for x in p.preferences if not x.confirmed] + [r.id for r in p.rules if not r.confirmed]
     pending += [k for k in dictionary.fields

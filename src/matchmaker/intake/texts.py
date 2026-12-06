@@ -184,6 +184,13 @@ def confirm_items_text(profile: Profile, ids: Sequence[str], dictionary: FieldDi
     return "我记一下：\n" + "\n".join(lines) + "\n这样对吗？"
 
 
+def ask_change_text(profile: Profile, ids: Sequence[str], dictionary: FieldDictionary) -> str:
+    """用户否认了对已确认条目的修改：说明已恢复原来的说法，问他到底想怎么改（负责人决定 A）。"""
+    lines = confirm_items_text(profile, ids, dictionary).splitlines()[1:-1]
+    return ("好，那我先按原来的记着：\n" + "\n".join(lines)
+            + "\n你想怎么改？直接告诉我新的说法就行；不想改的话也跟我说一声。")
+
+
 def clarify_rule_text(profile: Profile, rule_id: str, dictionary: FieldDictionary) -> str:
     """"年龄不是问题"这类没有边界的规则：问清放宽到多少，还是完全不限。"""
     rule = next(r for r in profile.rules if r.id == rule_id)
@@ -296,7 +303,8 @@ _FIXED = {
 }
 
 # content 本身就是完整的一段话、不需要再加开场白的 Goal
-_CONTENT_ONLY = frozenset({"confirm_items", "clarify_rule", "pool_small", "visibility_notice", "explain_decline"})
+_CONTENT_ONLY = frozenset({"confirm_items", "clarify_rule", "pool_small", "visibility_notice", "explain_decline",
+                           "ask_change"})
 
 
 def fallback_text(goal: Goal, dictionary: FieldDictionary) -> str:
